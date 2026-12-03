@@ -6,7 +6,9 @@
 <meta name="theme-color" content="#0b1410">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Maç Analiz</title>
-<link rel="manifest" href='data:application/manifest+json,{"name":"Maç Analiz","short_name":"Maç Analiz","display":"standalone","background_color":"%230b1410","theme_color":"%230b1410","start_url":"https://strouch.github.io/Oran-analiz/","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22%3E%3Crect width=%2296%22 height=%2296%22 rx=%2220%22 fill=%22%230b1410%22/%3E%3Ccircle cx=%2248%22 cy=%2248%22 r=%2230%22 fill=%22none%22 stroke=%22%237ee2a8%22 stroke-width=%228%22/%3E%3Cpath d=%22M33 52l10 10 20-24%22 fill=%22none%22 stroke=%22%237ee2a8%22 stroke-width=%228%22/%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml"}]}'>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="ikon-192.png">
+<link rel="apple-touch-icon" href="ikon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 :root{--bg:#0b1410;--kart:#111c16;--kart2:#152019;--cizgi:#1d2a22;--yazi:#e8f1ec;--sonuk:#8fa89a;--acik:#b9cbc1;--yesil:#7ee2a8;--turuncu:#f0a35e;--kirmizi:#f08080}
@@ -121,7 +123,7 @@ function rozet(m){
 // ---- liste ----
 function liste(){
   const M=(veri&&veri.maclar)||[];
-  if(!M.length)return '<div class="bos">Bu gün için henüz analiz yok.<br><span class="not">Maç notları maçtan yaklaşık 20 dakika önce burada belirir.</span></div>';
+  if(!M.length)return '<div class="bos">Bu gün için henüz analiz yok.<br><span class="not">Maç notu ilk 11 açıklanınca hemen gelir; ilk 11 gelmeyen maçlarda maçtan 20 dakika önce.</span></div>';
   const L={};for(const m of M){(L[m.lig]=L[m.lig]||[]).push(m)}
   return Object.entries(L).sort((a,b)=>a[1][0].bas-b[1][0].bas).map(([lig,ms])=>{
     const S={};for(const m of ms){(S[m.saat]=S[m.saat]||[]).push(m)}
@@ -201,5 +203,6 @@ setInterval(()=>yukle(true),120000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)yukle(true)});
 }
 </script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}</script>
 </body>
 </html>
