@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1410">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Maç Analiz</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"Maç Analiz","short_name":"Maç Analiz","display":"standalone","background_color":"%230b1410","theme_color":"%230b1410","start_url":"https://strouch.github.io/Oran-analiz/","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22%3E%3Crect width=%2296%22 height=%2296%22 rx=%2220%22 fill=%22%230b1410%22/%3E%3Ccircle cx=%2248%22 cy=%2248%22 r=%2230%22 fill=%22none%22 stroke=%22%237ee2a8%22 stroke-width=%228%22/%3E%3Cpath d=%22M33 52l10 10 20-24%22 fill=%22none%22 stroke=%22%237ee2a8%22 stroke-width=%228%22/%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml"}]}'>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#0b1410;--kart:#111c16;--kart2:#152019;--cizgi:#1d2a22;--yazi:#e8f1ec;--sonuk:#8fa89a;--acik:#b9cbc1;--yesil:#7ee2a8;--turuncu:#f0a35e;--kirmizi:#f08080}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--yazi);font:15px/1.45 Inter,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer}
+.ust{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 16px 10px}
+.kucuk{font-size:12px;color:var(--sonuk);font-weight:600}
+h1{margin:2px 0 10px;font-size:26px;font-weight:800}
+.gunler{display:flex;gap:8px;overflow-x:auto}
+.gun{border:0;background:var(--kart2);color:var(--sonuk);font-size:13px;font-weight:700;padding:9px 14px;border-radius:99px;white-space:nowrap;min-height:40px}
+.gun.sec{background:var(--yesil);color:#0b1410}
+main{padding:4px 12px 28px;display:flex;flex-direction:column;gap:12px;max-width:640px;margin:0 auto}
+.lig{background:var(--kart);border-radius:16px;overflow:hidden}
+.lig-bas{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--cizgi);font-weight:700}
+.lig-bas span:last-child{margin-left:auto;font-size:12px;color:var(--sonuk);font-weight:600}
+.saat{padding:8px 14px 2px;font-size:11px;font-weight:800;color:var(--yesil);letter-spacing:.06em}
+.mac{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:58px;cursor:pointer;border-top:1px solid #16231c}
+.mac:first-of-type{border-top:0}
+.takimlar{flex:1;display:flex;flex-direction:column;gap:2px;font-weight:600}
+.sag{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+.rozet{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:#1d3a2b;color:var(--yesil);max-width:150px}
+.rozet.gri{background:var(--cizgi);color:var(--acik)}
+.skor{font-size:16px;font-weight:800}
+.bos{background:var(--kart);border-radius:16px;padding:22px;color:var(--acik);text-align:center;line-height:1.6}
+.geri{all:unset;cursor:pointer;width:44px;height:44px;border-radius:12px;background:var(--kart2);display:flex;align-items:center;justify-content:center}
+.kafa{background:linear-gradient(160deg,#173526,#0f1d16);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.karsi{display:flex;align-items:center;gap:8px}
+.tk{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-weight:700}
+.arma{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff}
+.orta{display:flex;flex-direction:column;align-items:center}
+.orta b{font-size:24px}
+.cubuk{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--cizgi)}
+.cubuk-yazi{display:flex;justify-content:space-between;font-size:12px;color:var(--acik);margin-top:6px}
+.sekmeler{display:flex;gap:6px;position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0}
+.sekme{flex:1;border:0;padding:11px 0;border-radius:12px;font-size:13px;font-weight:700;background:var(--kart2);color:var(--acik);min-height:44px}
+.sekme.sec{background:var(--yesil);color:#0b1410}
+.kart{background:var(--kart);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.baslik{font-size:12px;font-weight:700;color:var(--sonuk);letter-spacing:.05em}
+.ikili{display:flex;gap:8px}
+.kutu{flex:1;background:var(--kart2);border-radius:12px;padding:10px}
+.kutu span{display:block;font-size:11px;color:var(--sonuk)}
+.kutu b{font-size:20px}
+.satir{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.satir b{color:var(--yesil);white-space:nowrap}
+.bar{height:6px;border-radius:99px;background:var(--cizgi);margin-top:5px}
+.bar i{display:block;height:6px;border-radius:99px;background:var(--yesil)}
+.liste div{padding:7px 0;border-bottom:1px solid var(--cizgi);font-size:14px;display:flex;justify-content:space-between;gap:10px}
+.liste div:last-child{border-bottom:0}
+.etiket{font-weight:700;background:#1d3a2b;color:var(--yesil);padding:2px 8px;border-radius:6px;white-space:nowrap;font-size:13px}
+.metin{font-size:14px;color:#d4e2da;white-space:pre-line}
+.saha{background:#14532d;border:2px solid #1f7a45;border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;gap:10px}
+.sira{display:flex;justify-content:space-around;gap:2px}
+.oy{display:flex;flex-direction:column;align-items:center;gap:3px;width:70px;font-size:10px;font-weight:600;text-align:center;line-height:1.15}
+.oy i{width:26px;height:26px;border-radius:50%;display:block}
+.cizgi-orta{height:0;border-top:2px dashed #2f9c5c;margin:2px 0}
+details summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--acik);min-height:32px;display:flex;align-items:center}
+.not{font-size:12px;color:var(--sonuk)}
+.ok{color:var(--yesil);font-weight:800}.no{color:var(--kirmizi);font-weight:800}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="ust" id="ust"><div class="kucuk" id="tarih">Yükleniyor…</div><h1 id="bas">Günün maçları</h1><div class="gunler" id="gunler"></div></div>
+<main id="ana"><div class="bos">Analizler yükleniyor…</div></main>
+<script>
+{
+const DEPO='strouch/Oran-analiz';
+const $=s=>document.querySelector(s);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=v=>v==null?'–':'%'+Math.round(v*100);
+const yerel=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
+let gunler=[],gun=yerel(new Date()),veri=null,sekme='Analiz',zaman=null;
+const AYLAR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const GUNAD=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const gunYaz=g=>{const d=new Date(g+'T12:00:00');return d.getDate()+' '+AYLAR[d.getMonth()]+' '+GUNAD[d.getDay()]};
+const RENK=['#1e3a8a','#15803d','#7c2d12','#334155','#9d174d','#4338ca','#0f766e','#a16207','#b91c1c','#57534e'];
+const renk=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return RENK[h%RENK.length]};
+const kisa=s=>String(s).replace(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9 ]/g,'').trim().slice(0,3).toUpperCase();
+
+async function al(yol){
+  try{const r=await fetch('https://api.github.com/repos/'+DEPO+'/contents/'+yol+'?ref=main&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'}});if(r.ok)return await r.json()}catch(e){}
+  const r=await fetch(yol+'?t='+Date.now());if(!r.ok)throw new Error(r.status);return await r.json();
+}
+async function yukle(sessiz){
+  try{const g=await al('veri/gunler.json');gunler=g.gunler||[]}catch(e){}
+  try{veri=await al('veri/'+gun+'.json');zaman=new Date()}catch(e){veri={gun,maclar:[]};zaman=new Date()}
+  ciz();
+}
+
+// ---- not satirlarini bolumlere ayir ----
+const ISARET=[['⚔️','derbi'],['🚑','eksik'],['🧩','kadro'],['👨‍⚖️','hakem'],['🤝','h2h'],['🔋','dinlenme'],['🔍','benzer'],['✅','ortak'],['📌','kural'],['⚽','gol'],['⭐','favori'],['🎯','skor'],['🧮','golmodel'],['🧪','deneme'],['⏰','atla'],['🏆','atla']];
+function bolumle(satirlar){
+  const B={};let cur=null;
+  for(const ham of satirlar||[]){
+    const s=ham.trimEnd();if(!s.trim())continue;
+    const t=s.trim();const ii=ISARET.find(([e])=>t.startsWith(e));
+    if(ii){cur=ii[1];if(cur==='atla')continue;(B[cur]=B[cur]||{bas:[],mad:[]});B[cur].bas.push(t.slice(ii[0].length).trim());continue}
+    if(cur&&cur!=='atla'){(B[cur]=B[cur]||{bas:[],mad:[]});B[cur].mad.push(t.replace(/^•\s*/,''))}
+  }
+  return B;
+}
+function ortakler(B){return (B.ortak?.mad||[]).map(x=>{const m=x.match(/^(.*?):.*?~%(\d+)/);return m?{ad:m[1],y:+m[2]}:null}).filter(Boolean).sort((a,b)=>b.y-a.y)}
+function kurallar(B){return (B.kural?.mad||[]).map(x=>{const m=x.match(/^(.*?):.*?%(\d+)/);return m?{ad:m[1],y:+m[2]}:{ad:x,y:null}})}
+function rozet(m){
+  if(m.sonuc&&m.sonuc.skor)return{t:m.sonuc.skor.split(' ')[0],gri:true,skor:true};
+  const B=bolumle(m.satirlar);const o=ortakler(B)[0];if(o)return{t:o.ad.replace(/\s*\(.*?\)/,'')+' %'+o.y};
+  const k=kurallar(B)[0];if(k&&k.y)return{t:k.ad+' %'+k.y};
+  return{t:m.sk?('Skor '+m.sk[0]):'Analiz',gri:true};
+}
+
+// ---- liste ----
+function liste(){
+  const M=(veri&&veri.maclar)||[];
+  if(!M.length)return '<div class="bos">Bu gün için henüz analiz yok.<br><span class="not">Maç notları maçtan yaklaşık 20 dakika önce burada belirir.</span></div>';
+  const L={};for(const m of M){(L[m.lig]=L[m.lig]||[]).push(m)}
+  return Object.entries(L).sort((a,b)=>a[1][0].bas-b[1][0].bas).map(([lig,ms])=>{
+    const S={};for(const m of ms){(S[m.saat]=S[m.saat]||[]).push(m)}
+    return `<section class="lig"><div class="lig-bas"><span>${esc(lig)}</span><span>${ms.length} maç</span></div>`+
+      Object.entries(S).sort().map(([sa,xs])=>`<div class="saat">${esc(sa)}</div>`+xs.map(m=>{const r=rozet(m);
+        return `<button class="mac" data-kod="${esc(m.kod)}"><span class="takimlar"><span>${esc(m.ev)}</span><span>${esc(m.dep)}</span></span><span class="sag">${r.skor?`<span class="skor">${esc(r.t)}</span>`:`<span class="rozet${r.gri?' gri':''}">${esc(r.t)}</span>`}${m.derbi?'<span class="not">derbi</span>':''}${m.ilk11_ek||(m.mk&&m.mk.ilk11)?'<span class="not">ilk 11 geldi</span>':''}</span></button>`}).join('')).join('')+'</section>';
+  }).join('');
+}
+
+// ---- detay ----
+function saha(mk,ev,dep){
+  const I=mk.ilk11,D=mk.dizilis||[];
+  const sirala=(adlar,diz)=>{const n=(diz||'').split('-').map(Number).filter(Boolean);if(!n.length||n.reduce((a,b)=>a+b,0)!==adlar.length-1)return[adlar];const r=[[adlar[0]]];let i=1;for(const k of n){r.push(adlar.slice(i,i+k));i+=k}return r};
+  const sira=(xs,c)=>`<div class="sira">${xs.map(a=>`<div class="oy"><i style="background:${c}"></i>${esc(a)}</div>`).join('')}</div>`;
+  const e=sirala(I.ev||[],D[0]),d=sirala(I.dep||[],D[1]);
+  return `<div class="saha">${e.map(x=>sira(x,'#7ee2a8')).join('')}<div class="cizgi-orta"></div>${d.slice().reverse().map(x=>sira(x,'#f0a35e')).join('')}</div><div class="not" style="text-align:center">${esc(ev)} ${esc(D[0]||'')} (yeşil, üstte) · ${esc(dep)} ${esc(D[1]||'')} (turuncu, altta)</div>`;
+}
+function detay(m){
+  const B=bolumle(m.satirlar);const p=m.p||[null,null,null];const O=ortakler(B),Kr=kurallar(B);
+  let h=`<div style="display:flex;align-items:center;gap:10px"><button class="geri" id="geri" aria-label="Geri"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e8f1ec" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button><span class="kucuk">${esc(m.lig)} · ${esc(m.saat)}</span></div>`;
+  h+=`<div class="kafa"><div class="karsi"><div class="tk"><span class="arma" style="background:${renk(m.ev)}">${esc(kisa(m.ev))}</span>${esc(m.ev)}</div><div class="orta"><b>${esc(m.sonuc&&m.sonuc.skor?m.sonuc.skor.split(' ')[0]:m.saat)}</b><span class="not">${m.sonuc?'bitti':'başlamadı'}</span></div><div class="tk"><span class="arma" style="background:${renk(m.dep)}">${esc(kisa(m.dep))}</span>${esc(m.dep)}</div></div>`;
+  if(m.p)h+=`<div><div class="not" style="margin-bottom:6px;font-weight:600">GOL MODELİNE GÖRE SONUÇ</div><div class="cubuk"><span style="width:${p[0]*100}%;background:#7ee2a8"></span><span style="width:${p[1]*100}%;background:#5b6f64"></span><span style="width:${p[2]*100}%;background:#f0a35e"></span></div><div class="cubuk-yazi"><span>1 · ${pct(p[0])}</span><span>X · ${pct(p[1])}</span><span>2 · ${pct(p[2])}</span></div></div>`;
+  h+='</div>';
+  if(B.derbi)h+=`<div class="kart" style="background:#3a1d1d"><div class="baslik" style="color:#f5b3b3">DERBİ</div><div class="metin">${esc(B.derbi.bas.join(' ')+'\n'+B.derbi.mad.join('\n'))}</div></div>`;
+  const sek=['Analiz','Kadro','Eksikler'].concat(m.sonuc?['Sonuç']:[]);
+  if(!sek.includes(sekme))sekme='Analiz';
+  h+=`<div class="sekmeler">${sek.map(s=>`<button class="sekme${s===sekme?' sec':''}" data-sekme="${s}">${s}</button>`).join('')}</div>`;
+  if(sekme==='Analiz'){
+    if(m.lh!=null)h+=`<div class="kart"><div class="baslik">MAÇ NASIL BİTER</div><div class="ikili"><div class="kutu"><span>Beklenen gol</span><b>${String(m.lh).replace('.',',')} – ${String(m.la).replace('.',',')}</b></div><div class="kutu"><span>En olası skor</span><b>${esc((m.sk||[])[0]||'–')}</b></div></div>${m.sk&&m.sk.length>1?`<div class="not">Sonra: ${esc(m.sk.slice(1).join(', '))}</div>`:''}${B.golmodel&&B.golmodel.mad.length?`<div class="metin">${esc(B.golmodel.mad.join('\n'))}</div>`:''}</div>`;
+    if(O.length)h+=`<div class="kart"><div class="baslik">ORTAK NOKTALAR · GERÇEKTE TUTMA</div>${O.map(o=>`<div><div class="satir"><span>${esc(o.ad)}</span><b>%${o.y}</b></div><div class="bar"><i style="width:${o.y}%"></i></div></div>`).join('')}</div>`;
+    if(Kr.length)h+=`<div class="kart"><div class="baslik">UYAN KURALLAR · ARŞİVDE</div><div class="liste">${Kr.map(k=>`<div><span>${esc(k.ad)}</span>${k.y!=null?`<span class="etiket">%${k.y}</span>`:''}</div>`).join('')}</div></div>`;
+    for(const [k,ad] of [['gol','GOL'],['favori','FAVORİ'],['skor','EN SIK SKORLAR'],['benzer','BENZER MAÇLAR'],['h2h','ARALARINDAKİ MAÇLAR'],['dinlenme','DİNLENME']])
+      if(B[k])h+=`<div class="kart"><div class="baslik">${ad}</div><div class="metin">${esc(B[k].bas.join('\n')+(B[k].mad.length?'\n'+B[k].mad.join('\n'):''))}</div></div>`;
+    if(B.deneme)h+=`<div class="kart"><details><summary>Denemedeki kurallar (${B.deneme.mad.length||1})</summary><div class="metin" style="margin-top:8px">${esc(B.deneme.bas.join('\n')+'\n'+B.deneme.mad.map(x=>'• '+x).join('\n'))}</div></details></div>`;
+  }else if(sekme==='Kadro'){
+    const mk=m.mk||{};
+    const hk=B.hakem?B.hakem.bas.join(' '):(mk.hakem?'Hakem: '+mk.hakem:'');
+    h+=`<div class="kart"><div class="baslik">HAKEM</div><div class="metin">${esc(hk||'Henüz belli değil')}</div></div>`;
+    if(mk.ilk11)h+=saha(mk,m.ev,m.dep);
+    const kg=m.ilk11_ek?m.ilk11_ek.satirlar:(B.kadro?B.kadro.bas.concat(B.kadro.mad):null);
+    if(kg&&kg.length)h+=`<div class="kart"><div class="baslik">KADRO GÜCÜ${m.ilk11_ek?' · '+esc(m.ilk11_ek.zaman)+' GÜNCELLEMESİ':''}</div><div class="metin">${esc(kg.map(x=>x.replace(/^\s*•\s*/,'• ')).join('\n'))}</div></div>`;
+    if(!mk.ilk11&&!(kg&&kg.length))h+=`<div class="bos">İlk 11 henüz açıklanmadı. Açıklandığı anda burası kendiliğinden dolar.</div>`;
+  }else if(sekme==='Eksikler'){
+    const mk=m.mk||{};const S=mk.sakat||{};let var_=false;
+    if(B.eksik){var_=true;h+=`<div class="kart"><div class="baslik">SAKAT / CEZALI</div><div class="liste">${B.eksik.bas.join(' ').split(' · ').map(x=>`<div><span>${esc(x)}</span></div>`).join('')}</div></div>`}
+    for(const [t,ad] of [['ev',m.ev],['dep',m.dep]]){const L=S[t]||[];if(!L.length)continue;var_=true;
+      h+=`<div class="kart"><div class="baslik">${esc(ad)} · MACKOLİK</div><div class="liste">${L.map(x=>`<div><span>${esc(x.ad)}</span><span style="color:var(--turuncu);text-align:right">${esc(x.neden)}</span></div>`).join('')}</div></div>`}
+    if(!var_)h+=`<div class="bos">Bu maç için eksik listesi yok.</div>`;
+  }else if(sekme==='Sonuç'){
+    const T=m.sonuc.tahminler||[];const t=T.filter(x=>x.sonuc==='tuttu').length;
+    h+=`<div class="kart"><div class="baslik">SONUÇ · ${esc(m.sonuc.skor||'')}</div><div class="satir"><span>Tutan tahmin</span><b>${t} / ${T.length}</b></div><div class="liste">${T.map(x=>`<div><span>${esc(x.secim)}</span><span class="${x.sonuc==='tuttu'?'ok':'no'}">${x.sonuc==='tuttu'?'✓ tuttu':'✗ yattı'}</span></div>`).join('')}</div></div>`;
+  }
+  return h;
+}
+
+// ---- cizim ----
+function ciz(){
+  const kod=(location.hash.match(/^#m-(\d+)$/)||[])[1];
+  const ust=$('#ust'),ana=$('#ana');
+  $('#tarih').textContent=gunYaz(gun)+(zaman?' · '+zaman.toTimeString().slice(0,5)+' güncellendi':'');
+  const G=[...new Set([...gunler,gun,yerel(new Date())])].sort().slice(-5);
+  $('#gunler').innerHTML=G.map(g=>`<button class="gun${g===gun?' sec':''}" data-gun="${g}">${g===yerel(new Date())?'Bugün':gunYaz(g).split(' ').slice(0,2).join(' ')}</button>`).join('');
+  const m=kod&&veri&&veri.maclar.find(x=>String(x.kod)===kod);
+  ust.style.display=m?'none':'';
+  ana.innerHTML=m?detay(m):liste();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.kod){sekme='Analiz';location.hash='m-'+b.dataset.kod;window.scrollTo(0,0)}
+  else if(b.id==='geri'){history.length>1?history.back():(location.hash='')}
+  else if(b.dataset.sekme){sekme=b.dataset.sekme;ciz()}
+  else if(b.dataset.gun){gun=b.dataset.gun;location.hash='';yukle()}
+});
+window.addEventListener('hashchange',ciz);
+yukle();
+setInterval(()=>yukle(true),120000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)yukle(true)});
+}
+</script>
+</body>
+</html>
