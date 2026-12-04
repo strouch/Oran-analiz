@@ -101,10 +101,12 @@ const RENK=['#1e3a8a','#15803d','#7c2d12','#334155','#9d174d','#4338ca','#0f766e
 const renk=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return RENK[h%RENK.length]};
 const kisa=s=>String(s).replace(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9 ]/g,'').trim().slice(0,3).toUpperCase();
 
+// 4 Aralik 23:10: GitHub sifresiz okumaya saatte ~60 izin veriyor; o hak canli veriye kalsin diye mac dosyalari once sayfanin kendisinden okunur
 async function al(yol){
-  try{const r=await fetch('https://api.github.com/repos/'+DEPO+'/contents/'+yol+'?ref=main&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'}});if(r.ok)return await r.json()}catch(e){}
-  const r=await fetch(yol+'?t='+Date.now());if(!r.ok)throw new Error(r.status);return await r.json();
+  try{const r=await fetch(yol+'?t='+Date.now());if(r.ok)return await r.json()}catch(e){}
+  const r=await fetch('https://api.github.com/repos/'+DEPO+'/contents/'+yol+'?ref=main&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'}});if(!r.ok)throw new Error(r.status);return await r.json();
 }
+function canliVar(){const n=Date.now();return !!(veri&&(veri.maclar||[]).some(m=>m.bas&&n-m.bas<3.5*3600000&&m.bas-n<5*60000))}
 async function canliAl(){
   const u='veri/canli.json';
   try{const r=await fetch('https://api.github.com/repos/'+DEPO+'/contents/'+u+'?ref=canli&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'}});if(r.ok){canli=await r.json();return}}catch(e){}
@@ -220,7 +222,7 @@ function detay(m){
     const CO=c.oran||{};const ad={'MS':['1','X','2'],'2,5 Alt/Üst':['Alt','Üst']};
     const ks=Object.keys(CO);
     if(ks.length&&c.d!=='post')h+=`<div class="kart"><div class="baslik">CANLI ORANLAR</div>${ks.map(k=>{const L=ad[k]||(k.startsWith('Sıradaki')?['Ev','Olmaz','Dep']:CO[k].map((_,i)=>i+1));return `<div class="or"><span style="font-weight:700">${esc(k)}</span><span></span>${CO[k].map((v,i)=>`<span>${esc(L[i]||'')}</span><span>${v>1?Number(v).toFixed(2):'kapalı'}</span>`).join('')}</div>`}).join('')}</div>`;
-    h+=`<div class="not">Güncelleme ${esc((canli&&canli.zaman)||'')} · 1-2 dakika gecikmeli · Nesine ve Mackolik</div>`;
+    h+=`<div class="not">Güncelleme ${esc((canli&&canli.zaman)||'')} · yaklaşık 1 dakika gecikmeli · Nesine ve Mackolik</div>`;
   }else if(sekme==='Analiz'){
     if(m.lh!=null)h+=`<div class="kart"><div class="baslik">MAÇ NASIL BİTER</div><div class="ikili"><div class="kutu"><span>Beklenen gol</span><b>${String(m.lh).replace('.',',')} – ${String(m.la).replace('.',',')}</b></div><div class="kutu"><span>En olası skor</span><b>${esc((m.sk||[])[0]||'–')}</b></div></div>${m.sk&&m.sk.length>1?`<div class="not">Sonra: ${esc(m.sk.slice(1).join(', '))}</div>`:''}${B.golmodel&&B.golmodel.mad.length?`<div class="metin">${esc(B.golmodel.mad.join('\n'))}</div>`:''}</div>`;
     const SK=skorlar(m);
@@ -356,7 +358,7 @@ window.addEventListener('hashchange',ciz);
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='ligsec'){fLig=e.target.value;sakla('fLig',fLig);ciz()}});
 yukle();
 setInterval(()=>yukle(true),120000);
-setInterval(async()=>{if(gun===yerel(new Date())&&!document.hidden){await canliAl();canliIsle();if(!(location.hash&&sekme!=='Canlı'))ciz()}},90000);
+setInterval(async()=>{if(gun===yerel(new Date())&&!document.hidden&&canliVar()){await canliAl();canliIsle();if(!(location.hash&&sekme!=='Canlı'))ciz()}},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)yukle(true)});
 }
 </script>
