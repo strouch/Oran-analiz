@@ -35,6 +35,11 @@ main{padding:4px 12px 28px;display:flex;flex-direction:column;gap:12px;max-width
 .rozet.gri{background:var(--cizgi);color:var(--acik)}
 .skor{font-size:16px;font-weight:800}
 .canli-bas{font-weight:800;color:#ff8a8a;font-size:13px;letter-spacing:.04em;padding:2px 4px}
+.canli-kutu summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border:1px solid #7a2a2a;border-radius:12px;padding:10px 12px}
+.canli-kutu summary::-webkit-details-marker{display:none}
+.canli-dug{font-size:12px;color:#fff;background:#7a2a2a;border-radius:99px;padding:3px 10px;letter-spacing:0}
+.canli-kutu[open] .canli-dug{background:#333}
+.canli-kutu .kp{display:none}.canli-kutu[open] .kp{display:inline}.canli-kutu[open] .ac{display:none}
 .filtre{display:flex;gap:8px;margin-top:8px;align-items:center}.filtre button,.filtre select{border:0;background:var(--kart2);color:var(--acik);font:inherit;font-size:13px;font-weight:700;padding:8px 12px;border-radius:99px;min-height:36px}.filtre .sec{background:#3a3214;color:#f5c86b}.filtre select{flex:1;min-width:0}
 .yildiz{all:unset;cursor:pointer;font-size:22px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--kart2);margin-left:auto}
 .bos{background:var(--kart);border-radius:16px;padding:22px;color:var(--acik);text-align:center;line-height:1.6}
@@ -175,7 +180,9 @@ function liste(){
         return `<button class="mac" data-kod="${esc(m.kod)}"><span class="takimlar"><span>${esc(m.ev)}</span><span>${esc(m.dep)}</span></span><span class="sag">${r.skor?`<span class="skor">${esc(r.t)}</span>`:`<span class="rozet${r.gri?' gri':''}${r.canli?' canli':''}">${esc(r.t)}</span>`}${m.derbi?'<span class="not">derbi</span>':''}${m.sabah&&!m.sonuc?'<span class="not">ön analiz</span>':''}${takip.has(String(m.kod))?'<span class="not" style="color:#f5c86b">⭐ takipte</span>':''}${m.cn&&m.cn.uyari&&m.cn.uyari.length&&canliMi(m)?'<span class="not" style="color:#f5c86b">🧪 canlı kural</span>':''}${m.ilk11_ek||(m.mk&&m.mk.ilk11)?'<span class="not">ilk 11 geldi</span>':''}</span></button>`}).join('')).join('')+'</section>';
   }).join('');};
   const C=M.filter(m=>canliMi(m)&&!bitti(m)),A=M.filter(m=>!bitti(m)&&!canliMi(m)),Bt=M.filter(bitti);
-  return (C.length?`<div class="canli-bas">🔴 CANLI · ${C.length} maç${canli&&canli.zaman?' · '+esc(canli.zaman)+' güncellendi':''}</div>`+grupla(C):'')+(A.length?grupla(A):'<div class="bos">Bugünün maçları bitti.</div>')+(Bt.length?`<details class="bitenler" ${window.bitAcik?'open':''} ontoggle="window.bitAcik=this.open"><summary>Bitenler (${Bt.length})</summary><div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">${grupla(Bt)}</div></details>`:'');
+  // 4 Aralik 23:20 (Ersoy 'canli maclari acip kapatabilecegim bir buton'): kapali baslar, secim telefonda saklanir
+  let cA=false;try{cA=localStorage.getItem('canliAcik')==='1'}catch(e){}
+  return (C.length?`<details class="canli-kutu" ${cA?'open':''} ontoggle="try{localStorage.setItem('canliAcik',this.open?'1':'0')}catch(e){}"><summary class="canli-bas">🔴 CANLI · ${C.length} maç${canli&&canli.zaman?' · '+esc(canli.zaman):''}<span class="canli-dug"><span class="ac">Göster ▼</span><span class="kp">Gizle ▲</span></span></summary><div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">${grupla(C)}</div></details>`:'')+(A.length?grupla(A):'<div class="bos">Bugünün maçları bitti.</div>')+(Bt.length?`<details class="bitenler" ${window.bitAcik?'open':''} ontoggle="window.bitAcik=this.open"><summary>Bitenler (${Bt.length})</summary><div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">${grupla(Bt)}</div></details>`:'');
 }
 
 // ---- detay ----
