@@ -65,6 +65,7 @@ main{padding:4px 12px 28px;display:flex;flex-direction:column;gap:12px;max-width
 .oy{display:flex;flex-direction:column;align-items:center;gap:3px;width:70px;font-size:10px;font-weight:600;text-align:center;line-height:1.15}
 .oy i{width:26px;height:26px;border-radius:50%;display:block}
 .cizgi-orta{height:0;border-top:2px dashed #2f9c5c;margin:2px 0}
+details.bitenler{background:var(--kart);border-radius:16px;padding:10px 14px}details.bitenler>summary{font-size:15px;color:var(--acik)}
 details summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--acik);min-height:32px;display:flex;align-items:center}
 .not{font-size:12px;color:var(--sonuk)}
 .tablo{width:100%;border-collapse:collapse;font-size:12px}.tablo th{color:var(--sonuk);font-weight:600;text-align:right;padding:4px 3px}.tablo th:nth-child(2),.tablo td:nth-child(2){text-align:left}.tablo td{padding:5px 3px;text-align:right;border-top:1px solid var(--cizgi)}.tablo tr.biz td{background:#1d3a2b;color:var(--yesil);font-weight:700}
@@ -115,7 +116,9 @@ function bolumle(satirlar){
 }
 function ortakler(B){return (B.ortak?.mad||[]).map(x=>{const m=x.match(/^(.*?):.*?~%(\d+)/);return m?{ad:m[1],y:+m[2]}:null}).filter(Boolean).sort((a,b)=>b.y-a.y)}
 function kurallar(B){return (B.kural?.mad||[]).map(x=>{const m=x.match(/^(.*?):.*?%(\d+)/);return m?{ad:m[1],y:+m[2]}:{ad:x,y:null}})}
+function bitti(m){return (m.mds&&m.mds.d==='post')||(!m.mds&&m.sonuc&&m.sonuc.skor)||(!m.mds&&m.bas&&Date.now()-m.bas>150*60000)}
 function rozet(m){
+  if(m.mds&&m.mds.d==='post'&&m.mds.s)return{t:m.mds.s,gri:true,skor:true};
   if(m.sonuc&&m.sonuc.skor)return{t:m.sonuc.skor.split(' ')[0],gri:true,skor:true};
   const B=bolumle(m.satirlar);const o=ortakler(B)[0];if(o)return{t:o.ad.replace(/\s*\(.*?\)/,'')+' %'+o.y};
   const k=kurallar(B)[0];if(k&&k.y)return{t:k.ad+' %'+k.y};
@@ -126,13 +129,15 @@ function rozet(m){
 function liste(){
   const M=(veri&&veri.maclar)||[];
   if(!M.length)return '<div class="bos">Bu gün için henüz analiz yok.<br><span class="not">Günün maçları her gün 09.05 ve 15.05’te gelir. Maç notu ilk 11 açıklanınca hemen gelir; ilk 11 gelmeyen maçlarda maçtan 20 dakika önce.</span></div>';
-  const L={};for(const m of M){(L[m.lig]=L[m.lig]||[]).push(m)}
+  const grupla=ML=>{const L={};for(const m of ML){(L[m.lig]=L[m.lig]||[]).push(m)}
   return Object.entries(L).sort((a,b)=>a[1][0].bas-b[1][0].bas).map(([lig,ms])=>{
     const S={};for(const m of ms){(S[m.saat]=S[m.saat]||[]).push(m)}
     return `<section class="lig"><div class="lig-bas"><span>${esc(lig)}</span><span>${ms.length} maç</span></div>`+
       Object.entries(S).sort().map(([sa,xs])=>`<div class="saat">${esc(sa)}</div>`+xs.map(m=>{const r=rozet(m);
         return `<button class="mac" data-kod="${esc(m.kod)}"><span class="takimlar"><span>${esc(m.ev)}</span><span>${esc(m.dep)}</span></span><span class="sag">${r.skor?`<span class="skor">${esc(r.t)}</span>`:`<span class="rozet${r.gri?' gri':''}">${esc(r.t)}</span>`}${m.derbi?'<span class="not">derbi</span>':''}${m.sabah&&!m.sonuc?'<span class="not">ön analiz</span>':''}${m.ilk11_ek||(m.mk&&m.mk.ilk11)?'<span class="not">ilk 11 geldi</span>':''}</span></button>`}).join('')).join('')+'</section>';
-  }).join('');
+  }).join('');};
+  const A=M.filter(m=>!bitti(m)),Bt=M.filter(bitti);
+  return (A.length?grupla(A):'<div class="bos">Bugünün maçları bitti.</div>')+(Bt.length?`<details class="bitenler" ${window.bitAcik?'open':''} ontoggle="window.bitAcik=this.open"><summary>Bitenler (${Bt.length})</summary><div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">${grupla(Bt)}</div></details>`:'');
 }
 
 // ---- detay ----
@@ -146,7 +151,7 @@ function saha(mk,ev,dep){
 function detay(m){
   const B=bolumle(m.satirlar);const p=m.p||[null,null,null];const O=ortakler(B),Kr=kurallar(B);
   let h=`<div style="display:flex;align-items:center;gap:10px"><button class="geri" id="geri" aria-label="Geri"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e8f1ec" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button><span class="kucuk">${esc(m.lig)} · ${esc(m.saat)}</span></div>`;
-  h+=`<div class="kafa"><div class="karsi"><div class="tk"><span class="arma" style="background:${renk(m.ev)}">${esc(kisa(m.ev))}</span>${esc(m.ev)}</div><div class="orta"><b>${esc(m.sonuc&&m.sonuc.skor?m.sonuc.skor.split(' ')[0]:m.saat)}</b><span class="not">${m.sonuc?'bitti':'başlamadı'}</span></div><div class="tk"><span class="arma" style="background:${renk(m.dep)}">${esc(kisa(m.dep))}</span>${esc(m.dep)}</div></div>`;
+  h+=`<div class="kafa"><div class="karsi"><div class="tk"><span class="arma" style="background:${renk(m.ev)}">${esc(kisa(m.ev))}</span>${esc(m.ev)}</div><div class="orta"><b>${esc(m.mds&&m.mds.s&&m.mds.d!=='pre'?m.mds.s:(m.sonuc&&m.sonuc.skor?m.sonuc.skor.split(' ')[0]:m.saat))}</b><span class="not">${bitti(m)?'bitti'+(m.mds&&m.mds.iy?' · İY '+esc(m.mds.iy):''):(m.mds&&m.mds.d==='live'?'canlı':'başlamadı')}</span></div><div class="tk"><span class="arma" style="background:${renk(m.dep)}">${esc(kisa(m.dep))}</span>${esc(m.dep)}</div></div>`;
   if(m.p)h+=`<div><div class="not" style="margin-bottom:6px;font-weight:600">GOL MODELİNE GÖRE SONUÇ</div><div class="cubuk"><span style="width:${p[0]*100}%;background:#7ee2a8"></span><span style="width:${p[1]*100}%;background:#5b6f64"></span><span style="width:${p[2]*100}%;background:#f0a35e"></span></div><div class="cubuk-yazi"><span>1 · ${pct(p[0])}</span><span>X · ${pct(p[1])}</span><span>2 · ${pct(p[2])}</span></div></div>`;
   h+='</div>';
   if(m.sabah&&!m.sonuc)h+=`<div class="kart"><div class="baslik">ÖN ANALİZ · ${esc(m.sabah)} ORANLARIYLA</div><div class="metin">İlk 11 açıklanınca maç notu gelir ve bu analiz son oranlarla kendiliğinden yenilenir.</div></div>`;
