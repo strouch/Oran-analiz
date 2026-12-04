@@ -190,6 +190,16 @@ function detay(m){
         for(const r of H){const x=sonuc(r,ea);if(x==='G')g++;else if(x==='B')b++;else if(x==='M')y++;const s=(r[2]||'').split('-').map(Number);if(s.length===2&&!isNaN(s[0])&&!isNaN(s[1])){gol+=s[0]+s[1];n++}}
         h+=`<div class="kart"><div class="baslik">ARALARINDAKİ SON ${H.length} MAÇ</div><div class="ikili"><div class="kutu"><span>${esc(ea)} kazandı</span><b>${g}</b></div><div class="kutu"><span>Berabere</span><b>${b}</b></div><div class="kutu"><span>${esc(mb.dep_ad||m.dep)} kazandı</span><b>${y}</b></div></div>${n?`<div class="not">Maç başı ortalama ${(gol/n).toFixed(1).replace('.',',')} gol</div>`:''}<div>${H.map(r=>satir(r,ea)).join('')}</div></div>`;
       }
+      const TK=mb.takim;
+      const tab=(baslik,A,B,not_)=>{if(!A&&!B)return'';const s=(X,k,y)=>X?(y?X[k]+y:X[k]):'–';
+        const sat=[['Maç',x=>x?x.n:'–'],['G-B-M',x=>x?`${x.g}-${x.b}-${x.m}`:'–'],['Attığı gol (ort.)',x=>x?String(x.atilan).replace('.',','):'–'],['Yediği gol (ort.)',x=>x?String(x.yenen).replace('.',','):'–'],['1,5 Üst',x=>s(x,'u15','%')],['2,5 Üst',x=>s(x,'u25','%')],['3,5 Üst',x=>s(x,'u35','%')],['Karşılıklı gol',x=>s(x,'kg','%')],['Gol yemediği',x=>s(x,'golsuz')],['Gol atamadığı',x=>s(x,'atamadi')]];
+        return `<div class="kart"><div class="baslik">${baslik}</div><div class="ik" style="border-top:0"><span></span><span class="not">${esc(kisa(m.ev))}</span><span class="not">${esc(kisa(m.dep))}</span></div>${sat.map(([e,f])=>`<div class="ik"><span>${e}</span><span>${f(A)}</span><span>${f(B)}</span></div>`).join('')}${not_?`<div class="not">${not_}</div>`:''}</div>`};
+      if(TK){
+        h+=tab('SON 10 MAÇ · TÜM KARŞILAŞMALAR',(TK.ev||{}).son10,(TK.dep||{}).son10,'Lig, kupa ve Avrupa maçları dahil · Mackolik');
+        h+=tab(`${esc(m.ev)} EVİNDE · ${esc(m.dep)} DEPLASMANDA`,(TK.ev||{}).yerde,(TK.dep||{}).yerde,'Son 10 iç saha / deplasman maçı');
+        for(const [t,ad,yer] of [['ev',m.ev,'EVİNDEKİ'],['dep',m.dep,'DEPLASMANDAKİ']]){const F=(TK[t]||{}).yerde5||[];if(!F.length)continue;
+          h+=`<div class="kart"><div class="baslik">${esc(ad)} · ${yer} SON ${F.length} MAÇ</div><div>${F.map(r=>`<div class="fm"><span class="not">${esc(r[0])}</span><span class="e">${esc(r[1])}</span><b>${esc(r[2])}</b><span>${esc(r[3])}</span><span class="h h${r[4]}">${r[4]}</span></div>`).join('')}</div></div>`}
+      }
       const LI=mb.lig_ist;
       if(LI&&((LI.ev&&LI.ev.ist)||(LI.dep&&LI.dep.ist))){
         const et=[];for(const t of ['ev','dep'])for(const x of ((LI[t]||{}).ist||[]))if(!et.includes(x[0]))et.push(x[0]);
