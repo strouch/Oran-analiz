@@ -296,6 +296,20 @@ function detay(m){
     const hk=B.hakem?B.hakem.bas.join(' '):(mk.hakem?'Hakem: '+mk.hakem:'');const mb=m.mb||{};
     if(mb.hakemler&&mb.hakemler.length)h+=`<div class="kart"><div class="baslik">HAKEMLER</div><div class="liste">${mb.hakemler.map(x=>`<div><span>${esc(x[0])}</span><span class="not">${esc(x[1])}</span></div>`).join('')}</div>${B.hakem?`<div class="not">${esc(B.hakem.bas.join(' '))}</div>`:''}</div>`;
     else h+=`<div class="kart"><div class="baslik">HAKEM</div><div class="metin">${esc(hk||'Henüz belli değil')}</div></div>`;
+    const hi=mb.hakem_ist;
+    if(hi){const lo=hi.lig_ort||{};const lo_=(k,s)=>lo[k]!=null&&lo.n>=10?` <span class="not">(lig ort. ${lo[k]}${s||''})</span>`:'';
+      if(!hi.n)h+=`<div class="kart"><div class="baslik">HAKEM KAYDIMIZ · ${esc(hi.ad)}</div><div class="metin">Bu hakemin kaydımızda henüz maçı yok. Geçmiş maçlar taranıyor, dolunca burada görünecek.</div></div>`;
+      else h+=`<div class="kart"><div class="baslik">HAKEM KAYDIMIZ · ${esc(hi.ad)}</div><div class="liste">
+        <div><span>Yönettiği maç</span><span>${hi.n}${hi.ligler&&hi.ligler.length?' <span class="not">('+esc(hi.ligler.join(', '))+')</span>':''}</span></div>
+        <div><span>Maç başı sarı kart</span><span>${hi.sari}${lo_('sari')}</span></div>
+        <div><span>Maç başı kırmızı kart</span><span>${hi.kirmizi} <span class="not">· maçların %${hi.kirmizi_mac}'inde</span>${lo_('kirmizi')}</span></div>
+        <div><span>Penaltı</span><span>${hi.pen} <span class="not">· maçların %${hi.pen_mac}'inde</span>${lo_('pen')}</span></div>
+        <div><span>Maç başı gol</span><span>${hi.gol}${lo_('gol')}</span></div>
+        <div><span>2,5 Üst · KG Var</span><span>%${hi.u25} · %${hi.kg}${lo_('u25','% Üst')}</span></div>
+        <div><span>Ev / Beraberlik / Dep</span><span>%${hi.ev} / %${hi.x} / %${hi.dep}</span></div>
+        <div><span>Sarı kart ev / dep</span><span>${hi.sari_ev} / ${hi.sari_dep}</span></div>
+        ${(hi.son||[]).map(r=>`<div><span class="not">${esc(r[0])} ${esc(r[1])} <b>${esc(r[2])}</b> ${esc(r[3])}</span><span class="not">🟨${r[4]}${r[5]?' 🟥'+r[5]:''}${r[6]?' P'+r[6]:''}</span></div>`).join('')}
+      </div><div class="not">Kendi kaydımız: bizim liglerde bu sezon bu hakemin yönettiği biten maçlar.${hi.n<5?' Maç sayısı az, temkinli bak.':''}</div></div>`;}
     if(mb.td&&(mb.td.ev||mb.td.dep))h+=`<div class="kart"><div class="baslik">TEKNİK DİREKTÖRLER</div><div class="liste"><div><span>${esc(m.ev)}</span><span>${esc(mb.td.ev||'–')}</span></div><div><span>${esc(m.dep)}</span><span>${esc(mb.td.dep||'–')}</span></div></div></div>`;
     if(mk.ilk11)h+=saha(mk,m.ev,m.dep);
     const kg=m.ilk11_ek?m.ilk11_ek.satirlar:(B.kadro?B.kadro.bas.concat(B.kadro.mad):null);
