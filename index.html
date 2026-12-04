@@ -67,6 +67,8 @@ main{padding:4px 12px 28px;display:flex;flex-direction:column;gap:12px;max-width
 .cizgi-orta{height:0;border-top:2px dashed #2f9c5c;margin:2px 0}
 details summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--acik);min-height:32px;display:flex;align-items:center}
 .not{font-size:12px;color:var(--sonuk)}
+.tablo{width:100%;border-collapse:collapse;font-size:12px}.tablo th{color:var(--sonuk);font-weight:600;text-align:right;padding:4px 3px}.tablo th:nth-child(2),.tablo td:nth-child(2){text-align:left}.tablo td{padding:5px 3px;text-align:right;border-top:1px solid var(--cizgi)}.tablo tr.biz td{background:#1d3a2b;color:var(--yesil);font-weight:700}
+.fm{display:grid;grid-template-columns:62px 1fr auto 1fr 22px;gap:6px;align-items:center;font-size:13px;padding:6px 0;border-top:1px solid var(--cizgi)}.fm:first-of-type{border-top:0}.fm .e{text-align:right}.fm b{text-align:center}.fm .h{font-weight:800;text-align:center;border-radius:5px;font-size:11px;padding:2px 0;color:#0b1410}.hG{background:var(--yesil)}.hB{background:#b9cbc1}.hM{background:var(--kirmizi)}
 .ok{color:var(--yesil);font-weight:800}.no{color:var(--kirmizi);font-weight:800}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -149,7 +151,7 @@ function detay(m){
   h+='</div>';
   if(m.sabah&&!m.sonuc)h+=`<div class="kart"><div class="baslik">ÖN ANALİZ · ${esc(m.sabah)} ORANLARIYLA</div><div class="metin">İlk 11 açıklanınca maç notu gelir ve bu analiz son oranlarla kendiliğinden yenilenir.</div></div>`;
   if(B.derbi)h+=`<div class="kart" style="background:#3a1d1d"><div class="baslik" style="color:#f5b3b3">DERBİ</div><div class="metin">${esc(B.derbi.bas.join(' ')+'\n'+B.derbi.mad.join('\n'))}</div></div>`;
-  const sek=['Analiz','Kadro','Eksikler'].concat(m.sonuc?['Sonuç']:[]);
+  const sek=['Analiz','Form','Kadro','Eksikler'].concat(m.sonuc?['Sonuç']:[]);
   if(!sek.includes(sekme))sekme='Analiz';
   h+=`<div class="sekmeler">${sek.map(s=>`<button class="sekme${s===sekme?' sec':''}" data-sekme="${s}">${s}</button>`).join('')}</div>`;
   if(sekme==='Analiz'){
@@ -159,13 +161,40 @@ function detay(m){
     for(const [k,ad] of [['gol','GOL'],['favori','FAVORİ'],['skor','EN SIK SKORLAR'],['benzer','BENZER MAÇLAR'],['h2h','ARALARINDAKİ MAÇLAR'],['dinlenme','DİNLENME']])
       if(B[k])h+=`<div class="kart"><div class="baslik">${ad}</div><div class="metin">${esc(B[k].bas.join('\n')+(B[k].mad.length?'\n'+B[k].mad.join('\n'):''))}</div></div>`;
     if(B.deneme)h+=`<div class="kart"><details><summary>Denemedeki kurallar (${B.deneme.mad.length||1})</summary><div class="metin" style="margin-top:8px">${esc(B.deneme.bas.join('\n')+'\n'+B.deneme.mad.map(x=>'• '+x).join('\n'))}</div></details></div>`;
+  }else if(sekme==='Form'){
+    const mb=m.mb;
+    if(!mb)h+=`<div class="bos">Form ve puan durumu hazırlanıyor.<br><span class="not">Mackolik'ten 15 dakika içinde gelir.</span></div>`;
+    else{
+      const sonuc=(r,ad)=>{const s=(r[2]||'').split('-').map(Number);if(s.length<2||isNaN(s[0])||isNaN(s[1]))return'';const ev=r[1]===ad,dep=r[3]===ad;if(!ev&&!dep)return'';const a=ev?s[0]:s[1],b=ev?s[1]:s[0];return a>b?'G':a<b?'M':'B'};
+      const satir=(r,ad)=>{const x=ad?sonuc(r,ad):'';return `<div class="fm"><span class="not">${esc(r[0])}</span><span class="e">${esc(r[1])}</span><b>${esc(r[2])}</b><span>${esc(r[3])}</span>${x?`<span class="h h${x}">${x}</span>`:'<span></span>'}</div>`};
+      const T=mb.tablo;
+      if(T&&T.satirlar&&T.satirlar.length){
+        h+=`<div class="kart"><div class="baslik">PUAN DURUMU · ${esc(T.lig||'')}</div><table class="tablo"><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Av</th><th>P</th></tr>${T.satirlar.map(s=>`<tr class="${s[2]===T.ev_id||s[2]===T.dep_id?'biz':''}"><td>${s[0]}</td><td>${esc(s[1])}</td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td>${esc(s[9])}</td><td><b>${esc(s[10])}</b></td></tr>`).join('')}</table><div class="not">Mackolik · ${esc(T.zaman||'')}</div></div>`;
+      }
+      for(const [t,ad] of [['ev',mb.ev_ad||m.ev],['dep',mb.dep_ad||m.dep]]){
+        const F=(mb.form||{})[t]||[];if(!F.length)continue;
+        const ozet=F.map(r=>sonuc(r,ad)).join('');
+        h+=`<div class="kart"><div class="baslik">${esc(ad)} · SON ${F.length} MAÇ</div><div style="display:flex;gap:4px">${[...ozet].map(x=>`<span class="h h${x}" style="width:24px;font-weight:800;text-align:center;border-radius:5px;font-size:12px;color:#0b1410">${x}</span>`).join('')}</div><div>${F.map(r=>satir(r,ad)).join('')}</div></div>`;
+      }
+      const H=mb.h2h||[];
+      if(H.length){
+        const ea=mb.ev_ad||m.ev;let g=0,b=0,y=0,gol=0,n=0;
+        for(const r of H){const x=sonuc(r,ea);if(x==='G')g++;else if(x==='B')b++;else if(x==='M')y++;const s=(r[2]||'').split('-').map(Number);if(s.length===2&&!isNaN(s[0])&&!isNaN(s[1])){gol+=s[0]+s[1];n++}}
+        h+=`<div class="kart"><div class="baslik">ARALARINDAKİ SON ${H.length} MAÇ</div><div class="ikili"><div class="kutu"><span>${esc(ea)} kazandı</span><b>${g}</b></div><div class="kutu"><span>Berabere</span><b>${b}</b></div><div class="kutu"><span>${esc(mb.dep_ad||m.dep)} kazandı</span><b>${y}</b></div></div>${n?`<div class="not">Maç başı ortalama ${(gol/n).toFixed(1).replace('.',',')} gol</div>`:''}<div>${H.map(r=>satir(r,ea)).join('')}</div></div>`;
+      }
+      if(mb.notlar&&mb.notlar.length)h+=`<div class="kart"><div class="baslik">OPTA NOTLARI</div><div class="liste">${mb.notlar.map(x=>`<div><span>${esc(x)}</span></div>`).join('')}</div></div>`;
+    }
   }else if(sekme==='Kadro'){
     const mk=m.mk||{};
-    const hk=B.hakem?B.hakem.bas.join(' '):(mk.hakem?'Hakem: '+mk.hakem:'');
-    h+=`<div class="kart"><div class="baslik">HAKEM</div><div class="metin">${esc(hk||'Henüz belli değil')}</div></div>`;
+    const hk=B.hakem?B.hakem.bas.join(' '):(mk.hakem?'Hakem: '+mk.hakem:'');const mb=m.mb||{};
+    if(mb.hakemler&&mb.hakemler.length)h+=`<div class="kart"><div class="baslik">HAKEMLER</div><div class="liste">${mb.hakemler.map(x=>`<div><span>${esc(x[0])}</span><span class="not">${esc(x[1])}</span></div>`).join('')}</div>${B.hakem?`<div class="not">${esc(B.hakem.bas.join(' '))}</div>`:''}</div>`;
+    else h+=`<div class="kart"><div class="baslik">HAKEM</div><div class="metin">${esc(hk||'Henüz belli değil')}</div></div>`;
+    if(mb.td&&(mb.td.ev||mb.td.dep))h+=`<div class="kart"><div class="baslik">TEKNİK DİREKTÖRLER</div><div class="liste"><div><span>${esc(m.ev)}</span><span>${esc(mb.td.ev||'–')}</span></div><div><span>${esc(m.dep)}</span><span>${esc(mb.td.dep||'–')}</span></div></div></div>`;
     if(mk.ilk11)h+=saha(mk,m.ev,m.dep);
     const kg=m.ilk11_ek?m.ilk11_ek.satirlar:(B.kadro?B.kadro.bas.concat(B.kadro.mad):null);
     if(kg&&kg.length)h+=`<div class="kart"><div class="baslik">KADRO GÜCÜ${m.ilk11_ek?' · '+esc(m.ilk11_ek.zaman)+' GÜNCELLEMESİ':''}</div><div class="metin">${esc(kg.map(x=>x.replace(/^\s*•\s*/,'• ')).join('\n'))}</div></div>`;
+    const yd=(m.mb||{}).yedek;
+    if(yd&&((yd.ev||[]).length||(yd.dep||[]).length))h+=`<div class="kart"><div class="baslik">YEDEKLER</div><div class="ikili"><div class="kutu"><span>${esc(m.ev)}</span><div class="metin" style="font-size:13px">${esc((yd.ev||[]).join('\n'))}</div></div><div class="kutu"><span>${esc(m.dep)}</span><div class="metin" style="font-size:13px">${esc((yd.dep||[]).join('\n'))}</div></div></div></div>`;
     if(!mk.ilk11&&!(kg&&kg.length))h+=`<div class="bos">İlk 11 henüz açıklanmadı. Açıklandığı anda burası kendiliğinden dolar.</div>`;
   }else if(sekme==='Eksikler'){
     const mk=m.mk||{};const S=mk.sakat||{};let var_=false;
