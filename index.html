@@ -131,11 +131,23 @@ function bolumle(satirlar){
 }
 function ortakler(B){return (B.ortak?.mad||[]).map(x=>{const m=x.match(/^(.*?):.*?~%(\d+)/);return m?{ad:m[1],y:+m[2]}:null}).filter(Boolean).sort((a,b)=>b.y-a.y)}
 function kurallar(B){return (B.kural?.mad||[]).map(x=>{const m=x.match(/^(.*?):.*?%(\d+)/);return m?{ad:m[1],y:+m[2]}:{ad:x,y:null}})}
+function skorlar(m){const s=m.mds&&m.mds.s;if(!s||!bitti(m))return null;const a=s.split('-').map(Number);if(a.length!==2||a.some(isNaN))return null;const b=(m.mds.iy||'').split('-').map(Number);return {e:a[0],d:a[1],ie:b.length===2&&!b.some(isNaN)?b[0]:null,id:b.length===2&&!b.some(isNaN)?b[1]:null}}
+function tek(p,S){const t=S.e+S.d;let x;
+  if((x=p.match(/^(Ev sahibi|Deplasman) (kazanır|kaybetmez|gol atar|ilk yarıyı kaybetmez)$/i))){const ev=x[1].toLowerCase()==='ev sahibi',a=ev?S.e:S.d,b=ev?S.d:S.e,f=x[2].toLowerCase();
+    if(f==='kazanır')return a>b;if(f==='kaybetmez')return a>=b;if(f==='gol atar')return a>0;if(S.ie==null)return null;const ia=ev?S.ie:S.id,ib=ev?S.id:S.ie;return ia>=ib}
+  if((x=p.match(/^en az (\d+) gol/i)))return t>=+x[1];if((x=p.match(/^en fazla (\d+) gol/i)))return t<=+x[1];
+  if(/^berabere bitmez/i.test(p))return S.e!==S.d;if(/^berabere$/i.test(p))return S.e===S.d;
+  if(/^KG Var/i.test(p))return S.e>0&&S.d>0;if(/^KG Yok/i.test(p))return !(S.e>0&&S.d>0);
+  if(/^(i|İ)lk yarıda gol olur/i.test(p))return S.ie==null?null:S.ie+S.id>0;if(/^2\. yarıda gol olur/i.test(p))return S.ie==null?null:t-S.ie-S.id>0;
+  return null}
+function tutar(ad,S){if(!S)return null;const t=String(ad).split(' – ')[0].replace(/\s*\([^)]*\)/g,'').trim();let ok=true;for(const p of t.split(' + ')){const v=tek(p.trim(),S);if(v===null)return null;ok=ok&&v}return ok}
+const isaret=v=>v===true?' <span class="ok">✓</span>':v===false?' <span class="no">✗</span>':'';
+function tutanSay(m){const S=skorlar(m);if(!S)return null;const B=bolumle(m.satirlar);let n=0,t=0;for(const x of [...ortakler(B),...kurallar(B)]){const v=tutar(x.ad,S);if(v===null)continue;n++;if(v)t++}return n?[t,n]:null}
 function canliMi(m){return !!(m.mds&&m.mds.d==='live')}
 function bitti(m){return (m.mds&&m.mds.d==='post')||(!m.mds&&m.sonuc&&m.sonuc.skor)||(!m.mds&&m.bas&&Date.now()-m.bas>150*60000)}
 function rozet(m){
   if(canliMi(m))return{t:(m.mds.s||'0-0')+' · '+(m.mds.dk||'canlı'),canli:true};
-  if(m.mds&&m.mds.d==='post'&&m.mds.s)return{t:m.mds.s,gri:true,skor:true};
+  if(m.mds&&m.mds.d==='post'&&m.mds.s){const ts=tutanSay(m);return{t:m.mds.s+(ts?' · ✓'+ts[0]+'/'+ts[1]:''),gri:true,skor:true}}
   if(m.sonuc&&m.sonuc.skor)return{t:m.sonuc.skor.split(' ')[0],gri:true,skor:true};
   const B=bolumle(m.satirlar);const o=ortakler(B)[0];if(o)return{t:o.ad.replace(/\s*\(.*?\)/,'')+' %'+o.y};
   const k=kurallar(B)[0];if(k&&k.y)return{t:k.ad+' %'+k.y};
@@ -151,7 +163,7 @@ function liste(){
     const S={};for(const m of ms){(S[m.saat]=S[m.saat]||[]).push(m)}
     return `<section class="lig"><div class="lig-bas"><span>${esc(lig)}</span><span>${ms.length} maç</span></div>`+
       Object.entries(S).sort().map(([sa,xs])=>`<div class="saat">${esc(sa)}</div>`+xs.map(m=>{const r=rozet(m);
-        return `<button class="mac" data-kod="${esc(m.kod)}"><span class="takimlar"><span>${esc(m.ev)}</span><span>${esc(m.dep)}</span></span><span class="sag">${r.skor?`<span class="skor">${esc(r.t)}</span>`:`<span class="rozet${r.gri?' gri':''}${r.canli?' canli':''}">${esc(r.t)}</span>`}${m.derbi?'<span class="not">derbi</span>':''}${m.sabah&&!m.sonuc?'<span class="not">ön analiz</span>':''}${m.ilk11_ek||(m.mk&&m.mk.ilk11)?'<span class="not">ilk 11 geldi</span>':''}</span></button>`}).join('')).join('')+'</section>';
+        return `<button class="mac" data-kod="${esc(m.kod)}"><span class="takimlar"><span>${esc(m.ev)}</span><span>${esc(m.dep)}</span></span><span class="sag">${r.skor?`<span class="skor">${esc(r.t)}</span>`:`<span class="rozet${r.gri?' gri':''}${r.canli?' canli':''}">${esc(r.t)}</span>`}${m.derbi?'<span class="not">derbi</span>':''}${m.sabah&&!m.sonuc?'<span class="not">ön analiz</span>':''}${m.cn&&m.cn.uyari&&m.cn.uyari.length&&canliMi(m)?'<span class="not" style="color:#f5c86b">🧪 canlı kural</span>':''}${m.ilk11_ek||(m.mk&&m.mk.ilk11)?'<span class="not">ilk 11 geldi</span>':''}</span></button>`}).join('')).join('')+'</section>';
   }).join('');};
   const C=M.filter(m=>canliMi(m)&&!bitti(m)),A=M.filter(m=>!bitti(m)&&!canliMi(m)),Bt=M.filter(bitti);
   return (C.length?`<div class="canli-bas">🔴 CANLI · ${C.length} maç${canli&&canli.zaman?' · '+esc(canli.zaman)+' güncellendi':''}</div>`+grupla(C):'')+(A.length?grupla(A):'<div class="bos">Bugünün maçları bitti.</div>')+(Bt.length?`<details class="bitenler" ${window.bitAcik?'open':''} ontoggle="window.bitAcik=this.open"><summary>Bitenler (${Bt.length})</summary><div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">${grupla(Bt)}</div></details>`:'');
@@ -186,6 +198,15 @@ function detay(m){
     if(!N['Topla oynama %']&&MI.ev&&MI.ev.possesionPercentage)ek('Topla oynama %',MI.ev.possesionPercentage,100-MI.ev.possesionPercentage);
     if(!N['Kırmızı kart']&&c.kk&&(c.kk.home||c.kk.away))ek('Kırmızı kart',c.kk.home||0,c.kk.away||0);
     if(ist.length)h+=`<div class="kart"><div class="baslik">İSTATİSTİKLER</div>${ist.map(([ad,a,b])=>{const t=a+b||1;return `<div><div class="satir"><b style="color:var(--yesil)">${a}</b><span>${esc(ad)}</span><b style="color:var(--turuncu)">${b}</b></div><div class="cubuk" style="height:6px;margin-top:4px"><span style="width:${100*a/t}%;background:#7ee2a8"></span><span style="width:${100*b/t}%;background:#f0a35e"></span></div></div>`}).join('')}</div>`;
+    const U=c.uyari||[];
+    if(U.length)h+=`<div class="kart" style="border:1px solid #7a5b1d"><div class="baslik" style="color:#f5c86b">🧪 CANLI KURALLAR</div><div class="liste">${U.map(x=>`<div><span>${esc(x)}</span></div>`).join('')}</div><div class="not">Bilgi amaçlı; bu kurallar kâğıt üzerinde / denemede ölçülüyor.</div></div>`;
+    const TH=c.tahmin;
+    if(TH&&c.d==='live')h+=`<div class="kart"><div class="baslik">KALAN SÜRE TAHMİNİ · ${TH.kalan} DK</div><div class="ikili"><div class="kutu"><span>Gol olur</span><b>${pct(TH.gol)}</b></div><div class="kutu"><span>${esc(kisa(m.ev))} atar</span><b>${pct(TH.ev_gol)}</b></div><div class="kutu"><span>${esc(kisa(m.dep))} atar</span><b>${pct(TH.dep_gol)}</b></div></div><div class="satir"><span>Maç sonu</span><span>1 ${pct(TH.ms[0])} · X ${pct(TH.ms[1])} · 2 ${pct(TH.ms[2])}</span></div><div class="satir"><span>2,5 Üst biter</span><span>${pct(TH.u25)}</span></div><div class="satir"><span>En olası skor</span><span>${TH.skor.map(z=>esc(z[0])+' '+pct(z[1])).join(' · ')}</span></div><div class="not">Maç önü gol modeli; dakika, skor ve kırmızı karta göre güncellendi.</div></div>`;
+    const BK=c.baski;
+    if(BK&&c.d==='live'){const a=BK.son10[0],b=BK.son10[1],t=(a+b)||1;h+=`<div class="kart"><div class="baslik">BASKI · SON 10 DAKİKA</div><div class="satir"><b style="color:var(--yesil)">${a}</b><span>Tehlikeli atak</span><b style="color:var(--turuncu)">${b}</b></div><div class="cubuk" style="height:10px"><span style="width:${100*a/t}%;background:#7ee2a8"></span><span style="width:${100*b/t}%;background:#f0a35e"></span></div><div class="not">Maç boyunca: ${BK.top[0]} – ${BK.top[1]} · ${a>b*1.5?esc(m.ev)+' baskılı':b>a*1.5?esc(m.dep)+' baskılı':'dengeli'}</div></div>`}
+    const SR=c.seri||[];
+    if(SR.length>=2){const W=300,H=110,x=d=>8+(W-16)*Math.min(d,100)/100,y=p=>H-8-(H-16)*p;const yol=i=>SR.map((z,j)=>(j?'L':'M')+x(z[0]).toFixed(1)+' '+y(z[i]).toFixed(1)).join(' ');
+      h+=`<div class="kart"><div class="baslik">CANLI ORAN HAREKETİ · KAZANMA İHTİMALİ</div><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Maç boyunca 1, X, 2 ihtimali"><line x1="${x(45)}" y1="4" x2="${x(45)}" y2="${H-4}" stroke="#1d2a22" stroke-dasharray="3 3"/><path d="${yol(1)}" fill="none" stroke="#7ee2a8" stroke-width="2"/><path d="${yol(2)}" fill="none" stroke="#8fa89a" stroke-width="2"/><path d="${yol(3)}" fill="none" stroke="#f0a35e" stroke-width="2"/></svg><div class="cubuk-yazi"><span style="color:#7ee2a8">1 ${pct(SR[SR.length-1][1])}</span><span>X ${pct(SR[SR.length-1][2])}</span><span style="color:#f0a35e">2 ${pct(SR[SR.length-1][3])}</span></div><div class="not">Nesine canlı oranlarından · kesik çizgi devre arası</div></div>`}
     const O=(c.olay||[]).slice().sort((x,y)=>(parseInt(x[0])||0)-(parseInt(y[0])||0));
     const ik=(t,s)=>t==='goal'?'⚽'+(s==='og'?' (KK)':s==='pen'||s==='penalty'?' (P)':''):t==='card'?(s==='rc'?'🟥':s==='y2c'||s==='yrc'?'🟨🟥':'🟨'):t==='substitution'||t==='sub'?'🔄':'•';
     if(O.length)h+=`<div class="kart"><div class="baslik">MAÇ OLAYLARI</div><div class="liste">${O.map(o=>`<div><span>${esc(o[0]||'')}' ${ik(o[1],o[2])} ${esc(o[3]==='home'?m.ev:o[3]==='away'?m.dep:'')}${o[4]?' · '+esc(o[4]):''}</span></div>`).join('')}</div></div>`;
@@ -195,8 +216,9 @@ function detay(m){
     h+=`<div class="not">Güncelleme ${esc((canli&&canli.zaman)||'')} · 1-2 dakika gecikmeli · Nesine ve Mackolik</div>`;
   }else if(sekme==='Analiz'){
     if(m.lh!=null)h+=`<div class="kart"><div class="baslik">MAÇ NASIL BİTER</div><div class="ikili"><div class="kutu"><span>Beklenen gol</span><b>${String(m.lh).replace('.',',')} – ${String(m.la).replace('.',',')}</b></div><div class="kutu"><span>En olası skor</span><b>${esc((m.sk||[])[0]||'–')}</b></div></div>${m.sk&&m.sk.length>1?`<div class="not">Sonra: ${esc(m.sk.slice(1).join(', '))}</div>`:''}${B.golmodel&&B.golmodel.mad.length?`<div class="metin">${esc(B.golmodel.mad.join('\n'))}</div>`:''}</div>`;
-    if(O.length)h+=`<div class="kart"><div class="baslik">ORTAK NOKTALAR · GERÇEKTE TUTMA</div>${O.map(o=>`<div><div class="satir"><span>${esc(o.ad)}</span><b>%${o.y}</b></div><div class="bar"><i style="width:${o.y}%"></i></div></div>`).join('')}</div>`;
-    if(Kr.length)h+=`<div class="kart"><div class="baslik">UYAN KURALLAR · ARŞİVDE</div><div class="liste">${Kr.map(k=>`<div><span>${esc(k.ad)}</span>${k.y!=null?`<span class="etiket">%${k.y}</span>`:''}</div>`).join('')}</div></div>`;
+    const SK=skorlar(m);
+    if(O.length)h+=`<div class="kart"><div class="baslik">ORTAK NOKTALAR · GERÇEKTE TUTMA${SK?' · MAÇ BİTTİ '+esc(m.mds.s):''}</div>${O.map(o=>`<div><div class="satir"><span>${esc(o.ad)}${isaret(tutar(o.ad,SK))}</span><b>%${o.y}</b></div><div class="bar"><i style="width:${o.y}%"></i></div></div>`).join('')}</div>`;
+    if(Kr.length)h+=`<div class="kart"><div class="baslik">UYAN KURALLAR · ARŞİVDE</div><div class="liste">${Kr.map(k=>`<div><span>${esc(k.ad)}${isaret(tutar(k.ad,SK))}</span>${k.y!=null?`<span class="etiket">%${k.y}</span>`:''}</div>`).join('')}</div></div>`;
     for(const [k,ad] of [['gol','GOL'],['favori','FAVORİ'],['skor','EN SIK SKORLAR'],['benzer','BENZER MAÇLAR'],['h2h','ARALARINDAKİ MAÇLAR'],['dinlenme','DİNLENME']])
       if(B[k])h+=`<div class="kart"><div class="baslik">${ad}</div><div class="metin">${esc(B[k].bas.join('\n')+(B[k].mad.length?'\n'+B[k].mad.join('\n'):''))}</div></div>`;
     if(B.deneme)h+=`<div class="kart"><details><summary>Denemedeki kurallar (${B.deneme.mad.length||1})</summary><div class="metin" style="margin-top:8px">${esc(B.deneme.bas.join('\n')+'\n'+B.deneme.mad.map(x=>'• '+x).join('\n'))}</div></details></div>`;
