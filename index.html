@@ -123,13 +123,13 @@ function rozet(m){
 // ---- liste ----
 function liste(){
   const M=(veri&&veri.maclar)||[];
-  if(!M.length)return '<div class="bos">Bu gün için henüz analiz yok.<br><span class="not">Maç notu ilk 11 açıklanınca hemen gelir; ilk 11 gelmeyen maçlarda maçtan 20 dakika önce.</span></div>';
+  if(!M.length)return '<div class="bos">Bu gün için henüz analiz yok.<br><span class="not">Günün maçları her gün 09.05 ve 15.05’te gelir. Maç notu ilk 11 açıklanınca hemen gelir; ilk 11 gelmeyen maçlarda maçtan 20 dakika önce.</span></div>';
   const L={};for(const m of M){(L[m.lig]=L[m.lig]||[]).push(m)}
   return Object.entries(L).sort((a,b)=>a[1][0].bas-b[1][0].bas).map(([lig,ms])=>{
     const S={};for(const m of ms){(S[m.saat]=S[m.saat]||[]).push(m)}
     return `<section class="lig"><div class="lig-bas"><span>${esc(lig)}</span><span>${ms.length} maç</span></div>`+
       Object.entries(S).sort().map(([sa,xs])=>`<div class="saat">${esc(sa)}</div>`+xs.map(m=>{const r=rozet(m);
-        return `<button class="mac" data-kod="${esc(m.kod)}"><span class="takimlar"><span>${esc(m.ev)}</span><span>${esc(m.dep)}</span></span><span class="sag">${r.skor?`<span class="skor">${esc(r.t)}</span>`:`<span class="rozet${r.gri?' gri':''}">${esc(r.t)}</span>`}${m.derbi?'<span class="not">derbi</span>':''}${m.ilk11_ek||(m.mk&&m.mk.ilk11)?'<span class="not">ilk 11 geldi</span>':''}</span></button>`}).join('')).join('')+'</section>';
+        return `<button class="mac" data-kod="${esc(m.kod)}"><span class="takimlar"><span>${esc(m.ev)}</span><span>${esc(m.dep)}</span></span><span class="sag">${r.skor?`<span class="skor">${esc(r.t)}</span>`:`<span class="rozet${r.gri?' gri':''}">${esc(r.t)}</span>`}${m.derbi?'<span class="not">derbi</span>':''}${m.sabah&&!m.sonuc?'<span class="not">ön analiz</span>':''}${m.ilk11_ek||(m.mk&&m.mk.ilk11)?'<span class="not">ilk 11 geldi</span>':''}</span></button>`}).join('')).join('')+'</section>';
   }).join('');
 }
 
@@ -147,6 +147,7 @@ function detay(m){
   h+=`<div class="kafa"><div class="karsi"><div class="tk"><span class="arma" style="background:${renk(m.ev)}">${esc(kisa(m.ev))}</span>${esc(m.ev)}</div><div class="orta"><b>${esc(m.sonuc&&m.sonuc.skor?m.sonuc.skor.split(' ')[0]:m.saat)}</b><span class="not">${m.sonuc?'bitti':'başlamadı'}</span></div><div class="tk"><span class="arma" style="background:${renk(m.dep)}">${esc(kisa(m.dep))}</span>${esc(m.dep)}</div></div>`;
   if(m.p)h+=`<div><div class="not" style="margin-bottom:6px;font-weight:600">GOL MODELİNE GÖRE SONUÇ</div><div class="cubuk"><span style="width:${p[0]*100}%;background:#7ee2a8"></span><span style="width:${p[1]*100}%;background:#5b6f64"></span><span style="width:${p[2]*100}%;background:#f0a35e"></span></div><div class="cubuk-yazi"><span>1 · ${pct(p[0])}</span><span>X · ${pct(p[1])}</span><span>2 · ${pct(p[2])}</span></div></div>`;
   h+='</div>';
+  if(m.sabah&&!m.sonuc)h+=`<div class="kart"><div class="baslik">ÖN ANALİZ · ${esc(m.sabah)} ORANLARIYLA</div><div class="metin">İlk 11 açıklanınca maç notu gelir ve bu analiz son oranlarla kendiliğinden yenilenir.</div></div>`;
   if(B.derbi)h+=`<div class="kart" style="background:#3a1d1d"><div class="baslik" style="color:#f5b3b3">DERBİ</div><div class="metin">${esc(B.derbi.bas.join(' ')+'\n'+B.derbi.mad.join('\n'))}</div></div>`;
   const sek=['Analiz','Kadro','Eksikler'].concat(m.sonuc?['Sonuç']:[]);
   if(!sek.includes(sekme))sekme='Analiz';
