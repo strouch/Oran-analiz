@@ -40,7 +40,7 @@ main{padding:4px 12px 28px;display:flex;flex-direction:column;gap:12px;max-width
 .canli-dug{font-size:12px;color:#fff;background:#7a2a2a;border-radius:99px;padding:3px 10px;letter-spacing:0}
 .canli-kutu[open] .canli-dug{background:#333}
 .canli-kutu .kp{display:none}.canli-kutu[open] .kp{display:inline}.canli-kutu[open] .ac{display:none}
-.filtre{display:flex;gap:8px;margin-top:8px;align-items:center}.filtre button,.filtre select{border:0;background:var(--kart2);color:var(--acik);font:inherit;font-size:13px;font-weight:700;padding:8px 12px;border-radius:99px;min-height:36px}.filtre .sec{background:#3a3214;color:#f5c86b}.filtre select{flex:1;min-width:0}
+.filtre{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}.filtre button,.filtre select{border:0;background:var(--kart2);color:var(--acik);font:inherit;font-size:13px;font-weight:700;padding:8px 12px;border-radius:99px;min-height:36px}.filtre .sec{background:#3a3214;color:#f5c86b}.filtre select{flex:1 1 120px;min-width:0}
 .yildiz{all:unset;cursor:pointer;font-size:22px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--kart2);margin-left:auto}
 .bos{background:var(--kart);border-radius:16px;padding:22px;color:var(--acik);text-align:center;line-height:1.6}
 .geri{all:unset;cursor:pointer;width:44px;height:44px;border-radius:12px;background:var(--kart2);display:flex;align-items:center;justify-content:center}
@@ -98,7 +98,7 @@ const pct=v=>v==null?'–':'%'+Math.round(v*100);
 const yerel=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
 let gunler=[],gun=yerel(new Date()),veri=null,sekme='Analiz',zaman=null,canli=null;
 const sakla=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};const oku=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
-let takip=new Set(oku('takip',[])),fMod=oku('fMod','tum'),fLig=oku('fLig','');
+let takip=new Set(oku('takip',[])),fMod=oku('fMod','tum'),fLig=oku('fLig',''),fSaat='';   // fSaat: '' | 'ilk11' | 'SS:DD' (5 Aralik: saat / ilk 11 secimi)
 const AYLAR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const GUNAD=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const gunYaz=g=>{const d=new Date(g+'T12:00:00');return d.getDate()+' '+AYLAR[d.getMonth()]+' '+GUNAD[d.getDay()]};
@@ -170,7 +170,9 @@ function liste(){
   let M=(veri&&veri.maclar)||[];
   if(fMod==='takip')M=M.filter(m=>takip.has(String(m.kod)));
   if(fLig)M=M.filter(m=>m.lig===fLig);
-  if(!M.length&&(veri&&veri.maclar||[]).length)return '<div class="bos">Bu filtreye uyan maç yok.<br><span class="not">'+(fMod==='takip'?'Maçın içindeki ☆ ile takibe alabilirsin.':'Başka lig seç.')+'</span></div>';
+  if(fSaat==='ilk11')M=M.filter(m=>m.ilk11_ek||(m.mk&&m.mk.ilk11));
+  else if(fSaat)M=M.filter(m=>m.saat===fSaat);
+  if(!M.length&&(veri&&veri.maclar||[]).length)return '<div class="bos">Bu filtreye uyan maç yok.<br><span class="not">'+(fMod==='takip'?'Maçın içindeki ☆ ile takibe alabilirsin.':fSaat==='ilk11'?'Henüz ilk 11’i açıklanan maç yok.':'Başka lig ya da saat seç.')+'</span></div>';
   if(!M.length)return '<div class="bos">Bu gün için henüz analiz yok.<br><span class="not">Günün maçları her gün 09.05 ve 15.05’te gelir. Maç notu ilk 11 açıklanınca hemen gelir; ilk 11 gelmeyen maçlarda maçtan 20 dakika önce.</span></div>';
   const grupla=ML=>{const L={};for(const m of ML){(L[m.lig]=L[m.lig]||[]).push(m)}
   return Object.entries(L).sort((a,b)=>a[1][0].bas-b[1][0].bas).map(([lig,ms])=>{
@@ -346,7 +348,9 @@ function ciz(){
   $('#tarih').textContent=gunYaz(gun)+(zaman?' · '+zaman.toTimeString().slice(0,5)+' güncellendi':'');
   const G=[...new Set([...gunler,gun,yerel(new Date())])].sort().slice(-5);
   const ligler=[...new Set(((veri&&veri.maclar)||[]).map(m=>m.lig))].sort();
-  $('#filtre').innerHTML=`<button data-fmod="tum" class="${fMod==='tum'?'sec':''}">Tümü</button><button data-fmod="takip" class="${fMod==='takip'?'sec':''}">⭐ Takip${takip.size?' ('+takip.size+')':''}</button><select id="ligsec" aria-label="Lig seç"><option value="">Bütün ligler</option>${ligler.map(l=>`<option${l===fLig?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  const saatler=[...new Set(((veri&&veri.maclar)||[]).filter(m=>!fLig||m.lig===fLig).map(m=>m.saat).filter(Boolean))].sort();
+  if(fSaat&&fSaat!=='ilk11'&&!saatler.includes(fSaat))fSaat='';
+  $('#filtre').innerHTML=`<button data-fmod="tum" class="${fMod==='tum'?'sec':''}">Tümü</button><button data-fmod="takip" class="${fMod==='takip'?'sec':''}">⭐ Takip${takip.size?' ('+takip.size+')':''}</button><select id="ligsec" aria-label="Lig seç"><option value="">Bütün ligler</option>${ligler.map(l=>`<option${l===fLig?' selected':''}>${esc(l)}</option>`).join('')}</select><select id="saatsec" aria-label="Saat seç"><option value="">Bütün saatler</option><option value="ilk11"${fSaat==='ilk11'?' selected':''}>✅ İlk 11 gelenler</option>${saatler.map(x=>`<option${x===fSaat?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
   $('#gunler').innerHTML=G.map(g=>`<button class="gun${g===gun?' sec':''}" data-gun="${g}">${g===yerel(new Date())?'Bugün':gunYaz(g).split(' ').slice(0,2).join(' ')}</button>`).join('');
   const m=kod&&veri&&veri.maclar.find(x=>String(x.kod)===kod);
   ust.style.display=m?'none':'';
@@ -362,7 +366,7 @@ document.addEventListener('click',e=>{
   else if(b.dataset.takip){const k=String(b.dataset.takip);takip.has(k)?takip.delete(k):takip.add(k);sakla('takip',[...takip]);ciz()}
 });
 window.addEventListener('hashchange',ciz);
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='ligsec'){fLig=e.target.value;sakla('fLig',fLig);ciz()}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='ligsec'){fLig=e.target.value;sakla('fLig',fLig);ciz()}else if(e.target&&e.target.id==='saatsec'){fSaat=e.target.value;ciz()}});
 yukle();
 setInterval(()=>yukle(true),120000);
 setInterval(async()=>{if(gun===yerel(new Date())&&!document.hidden&&canliVar()){await canliAl();canliIsle();if(!(location.hash&&sekme!=='Canlı'))ciz()}},60000);
