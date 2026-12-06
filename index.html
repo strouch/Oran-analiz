@@ -241,7 +241,7 @@ function tutar(ad,S){if(!S)return null;const t=String(ad).split(' – ')[0].repl
 const isaret=v=>v===true?' <span class="ok">✓</span>':v===false?' <span class="no">✗</span>':'';
 function tutanSay(m){const S=skorlar(m);if(!S)return null;const B=bolumle(m.satirlar);let n=0,t=0;for(const x of [...ortakler(B),...kurallar(B)]){const v=tutar(x.ad,S);if(v===null)continue;n++;if(v)t++}return n?[t,n]:null}
 function canliMi(m){return !!(m.mds&&m.mds.d==='live')}
-function bitti(m){return (m.mds&&m.mds.d==='post')||(!m.mds&&m.sonuc&&m.sonuc.skor)||(!m.mds&&m.bas&&Date.now()-m.bas>150*60000)}
+function bitti(m){return (m.mds&&m.mds.d==='post')||(!m.mds&&m.sonuc&&m.sonuc.skor)||(!!m.bas&&Date.now()-m.bas>150*60000&&!canliMi(m))}   // 6 Aralik: skoru gelmeyen / ertelenen mac da 2,5 saat sonra bitenlere gecer
 // 6 Aralik: rozet rengi tahminin turune gore (gol alt = mavi, gol ust / gol olur = yesil, sonuc = turuncu, guclu = altin)
 const yR=y=>y>=85?'#7ee2a8':y>=78?'#5fd3c4':y>=70?'#f5c86b':'#f0a35e';
 function rTur(t){t=String(t);if(t.startsWith('💪'))return 'r-guclu';if(/alt|en fazla|kg yok/i.test(t))return 'r-mavi';if(/kazanır|kaybetmez|bitmez|beraber/i.test(t))return 'r-turuncu';return 'r-yesil'}
@@ -249,6 +249,7 @@ function rozet(m){
   if(canliMi(m))return{t:(m.mds.s||'0-0')+' · '+(m.mds.dk||'canlı'),canli:true};
   if(m.mds&&m.mds.d==='post'&&m.mds.s){const ts=tutanSay(m);return{t:m.mds.s+(ts?' · ✓'+ts[0]+'/'+ts[1]:''),gri:true,skor:true,oran:ts?ts[0]/ts[1]:null}}
   if(m.sonuc&&m.sonuc.skor)return{t:m.sonuc.skor.split(' ')[0],gri:true,skor:true};
+  if(bitti(m)&&gun===yerel(new Date()))return{t:'Sonuç gelmedi · ertelenmiş olabilir',gri:true};
   const B=bolumle(m.satirlar);const G=gucluSay(B),OL=ortakler(B);const og=OL.find(x=>(G.get(adN(x.ad))||0)>=2);const o=og||OL[0];if(o)return{t:(og?'💪 ':'')+o.ad.replace(/\s*\(.*?\)/,'')+' %'+o.y};
   const k=kurallar(B)[0];if(k&&k.y)return{t:k.ad+' %'+k.y};
   return{t:m.sk?('Skor '+m.sk[0]):'Analiz',gri:true};
