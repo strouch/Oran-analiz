@@ -37,6 +37,10 @@ main{padding:4px 12px 28px;display:flex;flex-direction:column;gap:12px;max-width
 .kmodel{margin-top:12px;padding-top:10px;border-top:1px dashed #2c4a3a}.kbas{font-size:12px;font-weight:800;color:#c9b3ff;letter-spacing:.04em;margin-bottom:4px}
 .pz{font-size:11px;font-weight:600;color:var(--sonuk);margin-left:6px}.pz-art{color:#8ff0b6}.pz-eks{color:#ff9a9a}
 .zayif{font-size:11px;font-weight:700;background:#3a2a10;color:#f5c86b;border-radius:99px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+.gecmis{display:block;font-size:11px;font-weight:600;margin-top:2px;color:var(--sonuk)}.g-iyi{color:#8ff0b6}.g-kotu{color:#ff9a9a}
+.sg-tab{width:100%;border-collapse:collapse;font-size:13px}.sg-tab td,.sg-tab th{padding:6px 4px;border-bottom:1px solid #ffffff14;text-align:right}.sg-tab td:first-child,.sg-tab th:first-child{text-align:left}.sg-tab th{color:var(--sonuk);font-weight:600;font-size:11px}
+.dr{font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px;white-space:nowrap}.dr-iyi{background:#1f3d2b;color:#9fe0b5}.dr-kotu{background:#3d1f1f;color:#ff9a9a}.dr-ayni{background:#ffffff14;color:var(--sonuk)}.dr-az{background:#ffffff0a;color:#7d8b84}
+.ynd{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ynd span{font-size:12px;font-weight:600;background:#3a2a10;color:#f5c86b;border-radius:8px;padding:4px 8px}
 .guclu{font-size:11px;font-weight:700;background:#1f3d2b;color:#9fe0b5;border-radius:99px;padding:1px 7px;margin-left:4px;white-space:nowrap}
 .canli-bas{font-weight:800;color:#ff8a8a;font-size:13px;letter-spacing:.04em;padding:2px 4px}
 .canli-kutu summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border:1px solid #7a2a2a;border-radius:12px;padding:10px 12px}
@@ -139,6 +143,7 @@ const $=s=>document.querySelector(s);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=v=>v==null?'–':'%'+Math.round(v*100);
 const yerel=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
+let saglik=null;   // 6 Aralik (Gemini onerisi): kural sagligi, kural_saglik.py -> veri/saglik.json
 let gunler=[],gun=yerel(new Date()),veri=null,sekme='Analiz',zaman=null,canli=null;
 const sakla=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};const oku=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 // 6 Aralik (Ersoy 'favoriye aldigim maclar gunler gecti hala orda'): takip artik {kod: baslama} tutar; mac bitince kendiliginden silinir
@@ -199,6 +204,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-bildirim]'
 async function yukle(sessiz){
   try{const g=await al('veri/gunler.json');gunler=g.gunler||[]}catch(e){}
   try{veri=await al('veri/'+gun+'.json');zaman=new Date()}catch(e){veri={gun,maclar:[]};zaman=new Date()}
+  if(!saglik||Date.now()-(saglik._t||0)>3600000){try{saglik=await al('veri/saglik.json');saglik._t=Date.now()}catch(e){}}
   if(gun===yerel(new Date())&&!canli)await canliAl();
   canliIsle();kkKontrol();ciz();
 }
@@ -239,6 +245,36 @@ function pzOlas(m,ad){if(m.lh==null||m.la==null)return null;m._pz=m._pz||{};if(a
   for(let a=0;a<7;a++)for(let b=0;b<7;b++){const p1=_pf(a1,a)*_pf(b1,b);for(let c=0;c<7;c++)for(let d=0;d<7;d++){const p=p1*_pf(a2,c)*_pf(b2,d);const v=tutar(ad,{e:a+c,d:b+d,ie:a,id:b});if(v===null){m._pz[ad]=null;return null}t+=p;if(v)s+=p}}
   return m._pz[ad]=t?s/t:null}
 function pzEt(m,ad,y){const q=pzOlas(m,ad);if(q==null)return '';const o=Math.round(q*100),f=y-o;return ` <span class="pz ${f>=3?'pz-art':f<=-3?'pz-eks':''}">oranlar %${o}</span>`}
+// 6 Aralik 23:10 (Ersoy 'hepsini yap', Gemini onerisi): her maddenin bizdeki gecmisi (kac macta denendi, ne kadar tuttu, oranlar ne bekliyordu)
+const sKey=a=>String(a).split(' – ')[0].replace(/\s*\([^)]*\)/g,'').replace(/ de gol atar/,' gol atar').trim().replace(/İ/g,'i').replace(/I/g,'ı').toLowerCase();
+function gecmisEt(grup,ad){const x=saglik&&saglik.madde&&saglik.madde[grup+'|'+sKey(ad)];if(!x)return '';
+  const c=x.durum==='oranlardan iyi'?'g-iyi':x.durum==='oranların gerisinde'?'g-kotu':'';
+  return `<span class="gecmis ${c}">bizde ${x.n} maçta %${Math.round(x.tuttu)} tuttu · oranlar %${Math.round(x.oran)} bekliyordu${x.n<30?' · az veri':''}</span>`}
+// 6 Aralik 23:10 (Gemini onerisi 'sapma logu'): biten macta yatan tahminler icin 'neden yatti' etiketleri
+function yanilma(m,S,yatan){if(!S||!yatan.length)return '';const E=[];const t=S.e+S.d,p=m.p;
+  if(p){const sp=S.e>S.d?p[0]:S.e===S.d?p[1]:p[2];if(sp<.25)E.push('Sürpriz sonuç (oranlar bu sonuca %'+Math.round(sp*100)+' veriyordu)')}
+  if(t>=5)E.push('Gol yağmuru ('+t+' gol)');
+  if(t<=1&&m.lh!=null&&m.lh+m.la>=2.4)E.push('Beklenenden kısır maç (beklenen '+(m.lh+m.la).toFixed(1).replace('.',',')+' gol)');
+  if(S.ie!=null&&((S.ie>S.id&&S.e<=S.d)||(S.ie<S.id&&S.e>=S.d)))E.push('İlk yarıda önde olan takım kazanamadı');
+  const kk=m.cn?kkSay(m.cn):(m.mds&&m.mds.kk?((+m.mds.kk.home||0)+(+m.mds.kk.away||0)):0);if(kk)E.push('🟥 Maçta '+kk+' kırmızı kart');
+  if(m.km&&m.km.P){for(const a of yatan){const q=m.km.P[Object.keys(m.km.P).find(k=>sKey(k)===sKey(a))];const o=pzOlas(m,a);if(q!=null&&o!=null&&o-q>=.03){E.push('Kadro modeli uyarmıştı ('+a+': kadro %'+Math.round(q*100)+', oranlar %'+Math.round(o*100)+')');break}}}
+  if(!E.length)E.push('Olağan sapma: maç beklenene yakın bitti, yüksek ihtimal de bazen tutmaz');
+  return `<div class="kart"><div class="baslik">NEDEN YATTI</div><div class="metin">Yatan: ${yatan.map(esc).join(' · ')}</div><div class="ynd">${E.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`}
+function saglikSayfa(){const S=saglik;
+  let h=`<div style="display:flex;align-items:center;gap:10px"><button class="geri" id="geri" aria-label="Geri"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e8f1ec" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button><span class="kucuk">KURAL SAĞLIĞI${S?' · '+esc(S.zaman)+' güncellendi':''}</span></div>`;
+  if(!S)return h+'<div class="bos">Kural sağlığı verisi henüz gelmedi. PC her 3 saatte bir yeniler.</div>';
+  const dr=d=>`<span class="dr ${d==='oranlardan iyi'?'dr-iyi':d==='oranların gerisinde'?'dr-kotu':d==='az veri'?'dr-az':'dr-ayni'}">${esc(d)}</span>`;
+  const G=S.gruplar.filter(g=>!g.kod.startsWith('kör:')),K=S.gruplar.filter(g=>g.kod.startsWith('kör:'));
+  const tab=L=>`<table class="sg-tab"><tr><th>Grup</th><th>Maç</th><th>Tuttu</th><th>Oranlar</th><th></th></tr>${L.map(g=>`<tr><td>${esc(g.ad)}${g.bizim!=null?`<br><span class="not">biz %${Math.round(g.bizim)} diyorduk</span>`:''}</td><td>${g.n}</td><td><b>%${Math.round(g.tuttu)}</b></td><td>%${Math.round(g.oran)}</td><td>${dr(g.durum)}</td></tr>`).join('')}</table>`;
+  h+=`<div class="kart"><div class="baslik">ANALİZ GRUPLARI · ${esc(S.ilk)}'DEN BERİ</div>${tab(G)}<div class="not">"Tuttu": maç önü notta yazılan tahminlerin gerçekte tutma oranı. "Oranlar": maç önü son oranların aynı tahminler için beklediği. Oranlardan 3+ puan iyi ya da kötüyse işaretlenir (30 maçtan azsa "az veri"). Bu bir işarettir, kesin hüküm değil.</div></div>`;
+  if(K.length)h+=`<div class="kart"><div class="baslik">KÖR TEST KURALLARI</div>${tab(K)}</div>`;
+  const M=Object.entries(S.madde||{}).filter(([k,v])=>v.n>=30);const ad=k=>{const [g,a]=k.split('|');return ({ortak:'Ortak',kural:'Kural',golmodel:'Gol modeli',golfav:'Gol modeli (fav.)',oyuncumodel:'Kadro modeli'}[g]||g)+': '+a.charAt(0).toLocaleUpperCase('tr')+a.slice(1)};
+  const ls=(L,bs)=>L.length?`<div class="kart"><div class="baslik">${bs}</div><div class="liste">${L.map(([k,v])=>`<div><span>${esc(ad(k))}<br><span class="not">${v.n} maç</span></span><span>%${Math.round(v.tuttu)} <span class="not">/ oranlar %${Math.round(v.oran)}</span></span></div>`).join('')}</div></div>`:'';
+  h+=ls(M.filter(([k,v])=>v.durum==='oranlardan iyi').sort((a,b)=>(b[1].tuttu-b[1].oran)-(a[1].tuttu-a[1].oran)),'✅ ORANLARDAN İYİ GİDEN MADDELER');
+  h+=ls(M.filter(([k,v])=>v.durum==='oranların gerisinde').sort((a,b)=>(a[1].tuttu-a[1].oran)-(b[1].tuttu-b[1].oran)),'⚠️ ORANLARIN GERİSİNDE KALAN MADDELER');
+  const Y=S.yanilma||[];const top=Y.reduce((a,b)=>a+b[1],0);
+  if(top)h+=`<div class="kart"><div class="baslik">YATAN TAHMİNLER NEDEN YATTI · ${top} TAHMİN</div>${Y.map(([a,n])=>`<div><div class="satir"><span>${esc(a)}</span><b>%${Math.round(100*n/top)}</b></div><div class="bar"><i style="width:${100*n/top}%;background:#f5c86b"></i></div></div>`).join('')}</div>`;
+  return h}
 function kurallar(B){return (B.kural?.mad||[]).map(x=>{const m=x.match(/^(.*?):.*?%(\d+)/);return m?{ad:m[1],y:+m[2]}:{ad:x,y:null}})}
 function skorlar(m){const s=m.mds&&m.mds.s;if(!s||!bitti(m))return null;const a=s.split('-').map(Number);if(a.length!==2||a.some(isNaN))return null;const b=(m.mds.iy||'').split('-').map(Number);return {e:a[0],d:a[1],ie:b.length===2&&!b.some(isNaN)?b[0]:null,id:b.length===2&&!b.some(isNaN)?b[1]:null}}
 function tek(p,S){const t=S.e+S.d;let x;
@@ -340,8 +376,9 @@ function detay(m){
   }else if(sekme==='Analiz'){
     if(m.lh!=null)h+=`<div class="kart"><div class="baslik">MAÇ NASIL BİTER</div><div class="ikili"><div class="kutu"><span>Beklenen gol</span><b>${String(m.lh).replace('.',',')} – ${String(m.la).replace('.',',')}</b></div><div class="kutu"><span>En olası skor</span><b>${esc((m.sk||[])[0]||'–')}</b></div></div>${m.sk&&m.sk.length>1?`<div class="not">Sonra: ${esc(m.sk.slice(1).join(', '))}</div>`:''}${B.golmodel&&B.golmodel.mad.length?`<div class="metin">${esc(B.golmodel.mad.join('\n'))}</div>`:''}${kadroModel(m)}</div>`;
     const SK=skorlar(m);const GU=gucluSay(B);
-    if(O.length)h+=`<div class="kart"><div class="baslik">ORTAK NOKTALAR · GERÇEKTE TUTMA${SK?' · MAÇ BİTTİ '+esc(m.mds.s):''}</div>${O.map(o=>`<div><div class="satir"><span>${esc(o.ad)}${isaret(tutar(o.ad,SK))}${gucluEt(GU,o.ad,'ortak')}</span><b style="color:${yR(o.y)}">%${o.y}${pzEt(m,o.ad,o.y)}</b></div><div class="bar"><i style="width:${o.y}%;background:${yR(o.y)}"></i></div></div>`).join('')}${O.some(o=>(GU.get(adN(o.ad))||0)>=2||zayifMi(o.ad,'ortak'))?'<div class="not">💪 güçlü: en az iki analiz (ortak nokta, kural, gol modeli %70+) aynı şeyi söylüyor. Son 2 haftada %84 tuttu; oranlar da bu tahminler için ~%80 bekliyordu, yani yüksek ihtimalli olaylar. ⚠️ zayıf: son 2 haftada oranların beklediğinden az tuttu. "oranlar %X": maç önü oranların bu olay için beklediği; arşiv yüzdesi bundan 3+ puan yüksekse yeşil, düşükse kırmızı.</div>':''}</div>`;
-    if(Kr.length)h+=`<div class="kart"><div class="baslik">UYAN KURALLAR · ARŞİVDE</div><div class="liste">${Kr.map(k=>`<div><span>${esc(k.ad)}${isaret(tutar(k.ad,SK))}${gucluEt(GU,k.ad,'kural')}</span>${k.y!=null?`<span class="etiket">%${k.y}</span>${pzEt(m,k.ad,k.y)}`:''}</div>`).join('')}</div></div>`;
+    if(O.length)h+=`<div class="kart"><div class="baslik">ORTAK NOKTALAR · GERÇEKTE TUTMA${SK?' · MAÇ BİTTİ '+esc(m.mds.s):''}</div>${O.map(o=>`<div><div class="satir"><span>${esc(o.ad)}${isaret(tutar(o.ad,SK))}${gucluEt(GU,o.ad,'ortak')}${gecmisEt('ortak',o.ad)}</span><b style="color:${yR(o.y)}">%${o.y}${pzEt(m,o.ad,o.y)}</b></div><div class="bar"><i style="width:${o.y}%;background:${yR(o.y)}"></i></div></div>`).join('')}${O.some(o=>(GU.get(adN(o.ad))||0)>=2||zayifMi(o.ad,'ortak'))?'<div class="not">💪 güçlü: en az iki analiz (ortak nokta, kural, gol modeli %70+) aynı şeyi söylüyor. Son 2 haftada %84 tuttu; oranlar da bu tahminler için ~%80 bekliyordu, yani yüksek ihtimalli olaylar. ⚠️ zayıf: son 2 haftada oranların beklediğinden az tuttu. "oranlar %X": maç önü oranların bu olay için beklediği; arşiv yüzdesi bundan 3+ puan yüksekse yeşil, düşükse kırmızı.</div>':''}</div>`;
+    if(Kr.length)h+=`<div class="kart"><div class="baslik">UYAN KURALLAR · ARŞİVDE</div><div class="liste">${Kr.map(k=>`<div><span>${esc(k.ad)}${isaret(tutar(k.ad,SK))}${gucluEt(GU,k.ad,'kural')}${gecmisEt('kural',k.ad)}</span>${k.y!=null?`<span class="etiket">%${k.y}</span>${pzEt(m,k.ad,k.y)}`:''}</div>`).join('')}</div></div>`;
+    if(SK)h+=yanilma(m,SK,[...new Set([...O,...Kr].filter(x=>tutar(x.ad,SK)===false).map(x=>String(x.ad).replace(/\s*\(.*?\)/g,'').trim()))]);
     for(const [k,ad] of [['gol','GOL'],['favori','FAVORİ'],['skor','EN SIK SKORLAR'],['benzer','BENZER MAÇLAR'],['h2h','ARALARINDAKİ MAÇLAR'],['dinlenme','DİNLENME']])
       if(B[k])h+=`<div class="kart"><div class="baslik">${ad}</div><div class="metin">${esc(B[k].bas.join('\n')+(B[k].mad.length?'\n'+B[k].mad.join('\n'):''))}</div></div>`;
     if(B.deneme)h+=`<div class="kart"><details><summary>Denemedeki kurallar (${B.deneme.mad.length||1})</summary><div class="metin" style="margin-top:8px">${esc(B.deneme.bas.join('\n')+'\n'+B.deneme.mad.map(x=>'• '+x).join('\n'))}</div></details></div>`;
@@ -456,15 +493,17 @@ function ciz(){
   const ligler=[...new Set(((veri&&veri.maclar)||[]).map(m=>m.lig))].sort();
   const saatler=[...new Set(((veri&&veri.maclar)||[]).filter(m=>!fLig||m.lig===fLig).map(m=>m.saat).filter(Boolean))].sort();
   if(fSaat&&fSaat!=='ilk11'&&!saatler.includes(fSaat))fSaat='';
-  $('#filtre').innerHTML=`<button data-fmod="tum" class="${fMod==='tum'?'sec':''}">Tümü</button><button data-fmod="takip" class="${fMod==='takip'?'sec':''}">⭐ Takip${takip.size?' ('+takip.size+')':''}</button><select id="ligsec" aria-label="Lig seç"><option value="">Bütün ligler</option>${ligler.map(l=>`<option${l===fLig?' selected':''}>${esc(l)}</option>`).join('')}</select><select id="saatsec" aria-label="Saat seç"><option value="">Bütün saatler</option><option value="ilk11"${fSaat==='ilk11'?' selected':''}>✅ İlk 11 gelenler</option>${saatler.map(x=>`<option${x===fSaat?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
+  $('#filtre').innerHTML=`<button data-fmod="tum" class="${fMod==='tum'?'sec':''}">Tümü</button><button data-fmod="takip" class="${fMod==='takip'?'sec':''}">⭐ Takip${takip.size?' ('+takip.size+')':''}</button><button data-saglik="1">📈 Sağlık</button><select id="ligsec" aria-label="Lig seç"><option value="">Bütün ligler</option>${ligler.map(l=>`<option${l===fLig?' selected':''}>${esc(l)}</option>`).join('')}</select><select id="saatsec" aria-label="Saat seç"><option value="">Bütün saatler</option><option value="ilk11"${fSaat==='ilk11'?' selected':''}>✅ İlk 11 gelenler</option>${saatler.map(x=>`<option${x===fSaat?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
   $('#gunler').innerHTML=G.map(g=>`<button class="gun${g===gun?' sec':''}" data-gun="${g}">${g===yerel(new Date())?'Bugün':gunYaz(g).split(' ').slice(0,2).join(' ')}</button>`).join('');
   const m=kod&&veri&&veri.maclar.find(x=>String(x.kod)===kod);
-  ust.style.display=m?'none':'';
-  ana.innerHTML=m?detay(m):liste();
+  const sg=location.hash==='#saglik';
+  ust.style.display=m||sg?'none':'';
+  ana.innerHTML=sg?saglikSayfa():m?detay(m):liste();
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.kod){const mm=veri&&veri.maclar.find(x=>String(x.kod)===b.dataset.kod);sekme=mm&&mm.cn&&canliMi(mm)?'Canlı':'Analiz';location.hash='m-'+b.dataset.kod;window.scrollTo(0,0)}
+  else if(b.dataset.saglik){location.hash='saglik';window.scrollTo(0,0)}
   else if(b.id==='geri'){history.length>1?history.back():(location.hash='')}
   else if(b.dataset.sekme){sekme=b.dataset.sekme;ciz()}
   else if(b.dataset.gun){gun=b.dataset.gun;location.hash='';yukle()}
