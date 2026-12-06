@@ -35,6 +35,7 @@ main{padding:4px 12px 28px;display:flex;flex-direction:column;gap:12px;max-width
 .rozet.gri{background:var(--cizgi);color:var(--acik)}
 .skor{font-size:16px;font-weight:800}
 .kmodel{margin-top:12px;padding-top:10px;border-top:1px dashed #2c4a3a}.kbas{font-size:12px;font-weight:800;color:#c9b3ff;letter-spacing:.04em;margin-bottom:4px}
+.pz{font-size:11px;font-weight:600;color:var(--sonuk);margin-left:6px}.pz-art{color:#8ff0b6}.pz-eks{color:#ff9a9a}
 .zayif{font-size:11px;font-weight:700;background:#3a2a10;color:#f5c86b;border-radius:99px;padding:1px 7px;margin-left:4px;white-space:nowrap}
 .guclu{font-size:11px;font-weight:700;background:#1f3d2b;color:#9fe0b5;border-radius:99px;padding:1px 7px;margin-left:4px;white-space:nowrap}
 .canli-bas{font-weight:800;color:#ff8a8a;font-size:13px;letter-spacing:.04em;padding:2px 4px}
@@ -231,6 +232,13 @@ function kadroModel(m){const k=m.km;if(!k||!k.P)return '';const S=skorlar(m);
   const L=Object.entries(k.P).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([a,v])=>esc(a)+' %'+Math.round(v*100)+isaret(tutar(a,S))).join(' · ');
   const g=k.lh!=null?`beklenen gol ${String(k.lh).replace('.',',')} – ${String(k.la).replace('.',',')}`:'';const sk=k.sk&&k.sk.length?`en olası skor ${esc(k.sk.join(', '))}`:'';
   return `<div class="kmodel"><div class="kbas">🧪 KADRO MODELİ · DENEME</div><div class="not">${[g,sk].filter(Boolean).join(' · ')}</div><div class="metin">${L}</div><div class="not">İlk 11'in gücüne göre düzeltilmiş gol modeli. Henüz test aşamasında (46 maçta %73 tuttu), "güçlü" sayımına girmez.</div></div>`}
+// 6 Aralik 23:00 (Ersoy 'Basla', GPT onerisi): her tahminin yaninda 'oranlarin bekledigi' (mac onu oranlardan gol modeli; ilk yari payi %44)
+const _pf=(l,k)=>{let f=1;for(let i=2;i<=k;i++)f*=i;return Math.exp(-l)*Math.pow(l,k)/f};
+function pzOlas(m,ad){if(m.lh==null||m.la==null)return null;m._pz=m._pz||{};if(ad in m._pz)return m._pz[ad];
+  const a1=.44*m.lh,b1=.44*m.la,a2=.56*m.lh,b2=.56*m.la;let s=0,t=0;
+  for(let a=0;a<7;a++)for(let b=0;b<7;b++){const p1=_pf(a1,a)*_pf(b1,b);for(let c=0;c<7;c++)for(let d=0;d<7;d++){const p=p1*_pf(a2,c)*_pf(b2,d);const v=tutar(ad,{e:a+c,d:b+d,ie:a,id:b});if(v===null){m._pz[ad]=null;return null}t+=p;if(v)s+=p}}
+  return m._pz[ad]=t?s/t:null}
+function pzEt(m,ad,y){const q=pzOlas(m,ad);if(q==null)return '';const o=Math.round(q*100),f=y-o;return ` <span class="pz ${f>=3?'pz-art':f<=-3?'pz-eks':''}">oranlar %${o}</span>`}
 function kurallar(B){return (B.kural?.mad||[]).map(x=>{const m=x.match(/^(.*?):.*?%(\d+)/);return m?{ad:m[1],y:+m[2]}:{ad:x,y:null}})}
 function skorlar(m){const s=m.mds&&m.mds.s;if(!s||!bitti(m))return null;const a=s.split('-').map(Number);if(a.length!==2||a.some(isNaN))return null;const b=(m.mds.iy||'').split('-').map(Number);return {e:a[0],d:a[1],ie:b.length===2&&!b.some(isNaN)?b[0]:null,id:b.length===2&&!b.some(isNaN)?b[1]:null}}
 function tek(p,S){const t=S.e+S.d;let x;
@@ -332,8 +340,8 @@ function detay(m){
   }else if(sekme==='Analiz'){
     if(m.lh!=null)h+=`<div class="kart"><div class="baslik">MAÇ NASIL BİTER</div><div class="ikili"><div class="kutu"><span>Beklenen gol</span><b>${String(m.lh).replace('.',',')} – ${String(m.la).replace('.',',')}</b></div><div class="kutu"><span>En olası skor</span><b>${esc((m.sk||[])[0]||'–')}</b></div></div>${m.sk&&m.sk.length>1?`<div class="not">Sonra: ${esc(m.sk.slice(1).join(', '))}</div>`:''}${B.golmodel&&B.golmodel.mad.length?`<div class="metin">${esc(B.golmodel.mad.join('\n'))}</div>`:''}${kadroModel(m)}</div>`;
     const SK=skorlar(m);const GU=gucluSay(B);
-    if(O.length)h+=`<div class="kart"><div class="baslik">ORTAK NOKTALAR · GERÇEKTE TUTMA${SK?' · MAÇ BİTTİ '+esc(m.mds.s):''}</div>${O.map(o=>`<div><div class="satir"><span>${esc(o.ad)}${isaret(tutar(o.ad,SK))}${gucluEt(GU,o.ad,'ortak')}</span><b style="color:${yR(o.y)}">%${o.y}</b></div><div class="bar"><i style="width:${o.y}%;background:${yR(o.y)}"></i></div></div>`).join('')}${O.some(o=>(GU.get(adN(o.ad))||0)>=2||zayifMi(o.ad,'ortak'))?'<div class="not">💪 güçlü: en az iki analiz (ortak nokta, kural, gol modeli %70+) aynı şeyi söylüyor. Son 2 haftada %84 tuttu; oranlar da bu tahminler için ~%80 bekliyordu, yani yüksek ihtimalli olaylar. ⚠️ zayıf: son 2 haftada oranların beklediğinden az tuttu.</div>':''}</div>`;
-    if(Kr.length)h+=`<div class="kart"><div class="baslik">UYAN KURALLAR · ARŞİVDE</div><div class="liste">${Kr.map(k=>`<div><span>${esc(k.ad)}${isaret(tutar(k.ad,SK))}${gucluEt(GU,k.ad,'kural')}</span>${k.y!=null?`<span class="etiket">%${k.y}</span>`:''}</div>`).join('')}</div></div>`;
+    if(O.length)h+=`<div class="kart"><div class="baslik">ORTAK NOKTALAR · GERÇEKTE TUTMA${SK?' · MAÇ BİTTİ '+esc(m.mds.s):''}</div>${O.map(o=>`<div><div class="satir"><span>${esc(o.ad)}${isaret(tutar(o.ad,SK))}${gucluEt(GU,o.ad,'ortak')}</span><b style="color:${yR(o.y)}">%${o.y}${pzEt(m,o.ad,o.y)}</b></div><div class="bar"><i style="width:${o.y}%;background:${yR(o.y)}"></i></div></div>`).join('')}${O.some(o=>(GU.get(adN(o.ad))||0)>=2||zayifMi(o.ad,'ortak'))?'<div class="not">💪 güçlü: en az iki analiz (ortak nokta, kural, gol modeli %70+) aynı şeyi söylüyor. Son 2 haftada %84 tuttu; oranlar da bu tahminler için ~%80 bekliyordu, yani yüksek ihtimalli olaylar. ⚠️ zayıf: son 2 haftada oranların beklediğinden az tuttu. "oranlar %X": maç önü oranların bu olay için beklediği; arşiv yüzdesi bundan 3+ puan yüksekse yeşil, düşükse kırmızı.</div>':''}</div>`;
+    if(Kr.length)h+=`<div class="kart"><div class="baslik">UYAN KURALLAR · ARŞİVDE</div><div class="liste">${Kr.map(k=>`<div><span>${esc(k.ad)}${isaret(tutar(k.ad,SK))}${gucluEt(GU,k.ad,'kural')}</span>${k.y!=null?`<span class="etiket">%${k.y}</span>${pzEt(m,k.ad,k.y)}`:''}</div>`).join('')}</div></div>`;
     for(const [k,ad] of [['gol','GOL'],['favori','FAVORİ'],['skor','EN SIK SKORLAR'],['benzer','BENZER MAÇLAR'],['h2h','ARALARINDAKİ MAÇLAR'],['dinlenme','DİNLENME']])
       if(B[k])h+=`<div class="kart"><div class="baslik">${ad}</div><div class="metin">${esc(B[k].bas.join('\n')+(B[k].mad.length?'\n'+B[k].mad.join('\n'):''))}</div></div>`;
     if(B.deneme)h+=`<div class="kart"><details><summary>Denemedeki kurallar (${B.deneme.mad.length||1})</summary><div class="metin" style="margin-top:8px">${esc(B.deneme.bas.join('\n')+'\n'+B.deneme.mad.map(x=>'• '+x).join('\n'))}</div></details></div>`;
