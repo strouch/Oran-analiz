@@ -244,6 +244,10 @@ function pzOlas(m,ad){if(m.lh==null||m.la==null)return null;m._pz=m._pz||{};if(a
   const a1=.44*m.lh,b1=.44*m.la,a2=.56*m.lh,b2=.56*m.la;let s=0,t=0;
   for(let a=0;a<7;a++)for(let b=0;b<7;b++){const p1=_pf(a1,a)*_pf(b1,b);for(let c=0;c<7;c++)for(let d=0;d<7;d++){const p=p1*_pf(a2,c)*_pf(b2,d);const v=tutar(ad,{e:a+c,d:b+d,ie:a,id:b});if(v===null){m._pz[ad]=null;return null}t+=p;if(v)s+=p}}
   return m._pz[ad]=t?s/t:null}
+// 6 Aralik 23:50 (Ersoy 'kendin belirle ve yap'): 23 Kas-6 Ara, 1.059 ortak + 363 kural tahmininde arsiv yuzdesi oranlarin otesinde bilgi katmadi
+// (ortak: yazdigimiz %89, oranlar %80, gercek %81). Bu yuzden buyuk rakam artik oranlarin yuzdesi; arsiv yuzdesi kucuk yazilir.
+function gy(m,ad,y){const q=pzOlas(m,ad);return q==null?y:Math.round(q*100)}
+function arsEt(m,ad,y){const q=pzOlas(m,ad);if(q==null)return '';return ` <span class="pz">arşiv %${y}</span>`}
 function pzEt(m,ad,y){const q=pzOlas(m,ad);if(q==null)return '';const o=Math.round(q*100),f=y-o;return ` <span class="pz ${f>=3?'pz-art':f<=-3?'pz-eks':''}">oranlar %${o}</span>`}
 // 6 Aralik 23:10 (Ersoy 'hepsini yap', Gemini onerisi): her maddenin bizdeki gecmisi (kac macta denendi, ne kadar tuttu, oranlar ne bekliyordu)
 const sKey=a=>String(a).split(' – ')[0].replace(/\s*\([^)]*\)/g,'').replace(/ de gol atar/,' gol atar').trim().replace(/İ/g,'i').replace(/I/g,'ı').toLowerCase();
@@ -298,8 +302,8 @@ function rozet(m){
   if(m.mds&&m.mds.d==='post'&&m.mds.s){const ts=tutanSay(m);return{t:m.mds.s+(ts?' · ✓'+ts[0]+'/'+ts[1]:''),gri:true,skor:true,oran:ts?ts[0]/ts[1]:null}}
   if(m.sonuc&&m.sonuc.skor)return{t:m.sonuc.skor.split(' ')[0],gri:true,skor:true};
   if(bitti(m)&&gun===yerel(new Date()))return{t:'Sonuç gelmedi · ertelenmiş olabilir',gri:true};
-  const B=bolumle(m.satirlar);const G=gucluSay(B),OL=ortakler(B);const og=OL.find(x=>(G.get(adN(x.ad))||0)>=2);const o=og||OL[0];if(o)return{t:(og?'💪 ':'')+o.ad.replace(/\s*\(.*?\)/,'')+' %'+o.y};
-  const k=kurallar(B)[0];if(k&&k.y)return{t:k.ad+' %'+k.y};
+  const B=bolumle(m.satirlar);const G=gucluSay(B),OL=ortakler(B);const og=OL.find(x=>(G.get(adN(x.ad))||0)>=2);const o=og||OL[0];if(o)return{t:(og?'💪 ':'')+o.ad.replace(/\s*\(.*?\)/,'')+' %'+gy(m,o.ad,o.y)};
+  const k=kurallar(B)[0];if(k&&k.y)return{t:k.ad+' %'+gy(m,k.ad,k.y)};
   return{t:m.sk?('Skor '+m.sk[0]):'Analiz',gri:true};
 }
 
@@ -376,8 +380,8 @@ function detay(m){
   }else if(sekme==='Analiz'){
     if(m.lh!=null)h+=`<div class="kart"><div class="baslik">MAÇ NASIL BİTER</div><div class="ikili"><div class="kutu"><span>Beklenen gol</span><b>${String(m.lh).replace('.',',')} – ${String(m.la).replace('.',',')}</b></div><div class="kutu"><span>En olası skor</span><b>${esc((m.sk||[])[0]||'–')}</b></div></div>${m.sk&&m.sk.length>1?`<div class="not">Sonra: ${esc(m.sk.slice(1).join(', '))}</div>`:''}${B.golmodel&&B.golmodel.mad.length?`<div class="metin">${esc(B.golmodel.mad.join('\n'))}</div>`:''}${kadroModel(m)}</div>`;
     const SK=skorlar(m);const GU=gucluSay(B);
-    if(O.length)h+=`<div class="kart"><div class="baslik">ORTAK NOKTALAR · GERÇEKTE TUTMA${SK?' · MAÇ BİTTİ '+esc(m.mds.s):''}</div>${O.map(o=>`<div><div class="satir"><span>${esc(o.ad)}${isaret(tutar(o.ad,SK))}${gucluEt(GU,o.ad,'ortak')}${gecmisEt('ortak',o.ad)}</span><b style="color:${yR(o.y)}">%${o.y}${pzEt(m,o.ad,o.y)}</b></div><div class="bar"><i style="width:${o.y}%;background:${yR(o.y)}"></i></div></div>`).join('')}${O.some(o=>(GU.get(adN(o.ad))||0)>=2||zayifMi(o.ad,'ortak'))?'<div class="not">💪 güçlü: en az iki analiz (ortak nokta, kural, gol modeli %70+) aynı şeyi söylüyor. Son 2 haftada %84 tuttu; oranlar da bu tahminler için ~%80 bekliyordu, yani yüksek ihtimalli olaylar. ⚠️ zayıf: son 2 haftada oranların beklediğinden az tuttu. "oranlar %X": maç önü oranların bu olay için beklediği; arşiv yüzdesi bundan 3+ puan yüksekse yeşil, düşükse kırmızı.</div>':''}</div>`;
-    if(Kr.length)h+=`<div class="kart"><div class="baslik">UYAN KURALLAR · ARŞİVDE</div><div class="liste">${Kr.map(k=>`<div><span>${esc(k.ad)}${isaret(tutar(k.ad,SK))}${gucluEt(GU,k.ad,'kural')}${gecmisEt('kural',k.ad)}</span>${k.y!=null?`<span class="etiket">%${k.y}</span>${pzEt(m,k.ad,k.y)}`:''}</div>`).join('')}</div></div>`;
+    if(O.length)h+=`<div class="kart"><div class="baslik">ORTAK NOKTALAR · TUTMA İHTİMALİ${SK?' · MAÇ BİTTİ '+esc(m.mds.s):''}</div>${O.map(o=>`<div><div class="satir"><span>${esc(o.ad)}${isaret(tutar(o.ad,SK))}${gucluEt(GU,o.ad,'ortak')}${gecmisEt('ortak',o.ad)}</span><b style="color:${yR(gy(m,o.ad,o.y))}">%${gy(m,o.ad,o.y)}${arsEt(m,o.ad,o.y)}</b></div><div class="bar"><i style="width:${gy(m,o.ad,o.y)}%;background:${yR(gy(m,o.ad,o.y))}"></i></div></div>`).join('')}${O.some(o=>(GU.get(adN(o.ad))||0)>=2||zayifMi(o.ad,'ortak'))?'<div class="not">💪 güçlü: en az iki analiz (ortak nokta, kural, gol modeli %70+) aynı şeyi söylüyor. Son 2 haftada %84 tuttu; oranlar da bu tahminler için ~%80 bekliyordu, yani yüksek ihtimalli olaylar. ⚠️ zayıf: son 2 haftada oranların beklediğinden az tuttu. Büyük rakam: maç önü oranlara göre tutma ihtimali (son 2 haftada en isabetli ölçü bu çıktı). "arşiv %X": benzer maçlarda geçmişte tutma oranı, bilgi için.</div>':''}</div>`;
+    if(Kr.length)h+=`<div class="kart"><div class="baslik">UYAN KURALLAR · TUTMA İHTİMALİ</div><div class="liste">${Kr.map(k=>`<div><span>${esc(k.ad)}${isaret(tutar(k.ad,SK))}${gucluEt(GU,k.ad,'kural')}${gecmisEt('kural',k.ad)}</span>${k.y!=null?`<span class="etiket">%${gy(m,k.ad,k.y)}</span>${arsEt(m,k.ad,k.y)}`:''}</div>`).join('')}</div></div>`;
     if(SK)h+=yanilma(m,SK,[...new Set([...O,...Kr].filter(x=>tutar(x.ad,SK)===false).map(x=>String(x.ad).replace(/\s*\(.*?\)/g,'').trim()))]);
     for(const [k,ad] of [['gol','GOL'],['favori','FAVORİ'],['skor','EN SIK SKORLAR'],['benzer','BENZER MAÇLAR'],['h2h','ARALARINDAKİ MAÇLAR'],['dinlenme','DİNLENME']])
       if(B[k])h+=`<div class="kart"><div class="baslik">${ad}</div><div class="metin">${esc(B[k].bas.join('\n')+(B[k].mad.length?'\n'+B[k].mad.join('\n'):''))}</div></div>`;
