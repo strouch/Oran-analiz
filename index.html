@@ -143,7 +143,8 @@ const $=s=>document.querySelector(s);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=v=>v==null?'–':'%'+Math.round(v*100);
 const yerel=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
-let saglik=null;   // 6 Aralik (Gemini onerisi): kural sagligi, kural_saglik.py -> veri/saglik.json
+let saglik=null,kupon=null;   // 7 Aralik: kupon = PC'nin kupon secimi (veri/kupon_<gun>.json)
+   // 6 Aralik (Gemini onerisi): kural sagligi, kural_saglik.py -> veri/saglik.json
 let gunler=[],gun=yerel(new Date()),veri=null,sekme='Analiz',zaman=null,canli=null;
 const sakla=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};const oku=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 // 6 Aralik (Ersoy 'favoriye aldigim maclar gunler gecti hala orda'): takip artik {kod: baslama} tutar; mac bitince kendiliginden silinir
@@ -204,6 +205,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-bildirim]'
 async function yukle(sessiz){
   try{const g=await al('veri/gunler.json');gunler=g.gunler||[]}catch(e){}
   try{veri=await al('veri/'+gun+'.json');zaman=new Date()}catch(e){veri={gun,maclar:[]};zaman=new Date()}
+  kupon=null;try{kupon=await al('veri/kupon_'+gun+'.json')}catch(e){}
   if(!saglik||Date.now()-(saglik._t||0)>3600000){try{saglik=await al('veri/saglik.json');saglik._t=Date.now()}catch(e){}}
   if(gun===yerel(new Date())&&!canli)await canliAl();
   canliIsle();kkKontrol();ciz();
@@ -308,6 +310,14 @@ function rozet(m){
 }
 
 // ---- liste ----
+// 7 Aralik (Ersoy 'sistem her seyi otomatik yapsin'): PC ilk 11'i gelen maclardan guclu tahminlerle 2-3 macli kupon secer
+function kuponKart(){const L=(kupon&&kupon.kuponlar)||[];if(!L.length)return '';
+  const M=(veri&&veri.maclar)||[];let t=0,y=0;
+  const sat=x=>{const m=M.find(z=>String(z.kod)===String(x.kod));const S=m?skorlar(m):null;const v=S?tutar(x.secim,S):null;if(v===true)t++;else if(v===false)y++;
+    return `<div><span>${esc(x.saat)} ${esc(x.mac)}<br><span class="not">${esc(x.secim)}${m&&m.mds&&m.mds.s&&bitti(m)?' · '+esc(m.mds.s):''}</span></span><span><b>${esc(x.nesine)}</b> <span class="not">%${x.yuzde}</span>${isaret(v)}</span></div>`};
+  const h=L.slice().reverse().map(k=>`<div class="kart" style="margin:0"><div class="baslik">KUPON ${k.no} · ${esc(k.zaman)} · ${k.maclar.length} MAÇ · HEPSİNİN TUTMA İHTİMALİ %${k.toplam}</div><div class="liste">${k.maclar.map(sat).join('')}</div></div>`).join('');
+  let a=false;try{a=localStorage.getItem('kuponAcik')==='1'}catch(e){}
+  return `<details class="bitenler" ${a?'open':''} ontoggle="try{localStorage.setItem('kuponAcik',this.open?'1':'0')}catch(e){}"><summary><span>🎟️ Kuponlar · ${L.length}</span>${t+y?`<span class="b-oz ${t/(t+y)>=.75?'iyi':t/(t+y)>=.6?'orta':'kotu'}">✓ ${t}/${t+y}</span>`:''}<span class="canli-dug b-dug"><span class="ac">Göster ▼</span><span class="kp">Gizle ▲</span></span></summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">${h}<div class="not">PC'nin seçimi: ilk 11'i açıklanan maçlarda en az iki analiz grubunun aynı dediği tahminlerden, oranlara göre tutma ihtimali en yüksek olanı. Kuponun tamamının tutma ihtimali maçların ihtimallerinin çarpımıdır.</div></div></details>`}
 function liste(){
   let M=(veri&&veri.maclar)||[];
   if(fMod==='takip')M=M.filter(m=>takip.has(String(m.kod)));
@@ -329,7 +339,7 @@ function liste(){
   const ozet=`<div class="ozet"><span class="oz o1">⚽ ${M.length} maç</span>${C.length?`<span class="oz o2"><i class="nabiz"></i>${C.length} canlı</span>`:''}${A.length?`<span class="oz o3">⏳ ${A.length} oynanacak</span>`:''}${Bt.length?`<span class="oz o4">✅ ${Bt.length} bitti</span>`:''}${gS?`<span class="oz o5">💪 ${gS} maçta güçlü tahmin</span>`:''}${'Notification' in window&&Notification.permission==='default'?'<button class="oz o6" data-bildirim="1">🔔 Kırmızı kart bildirimini aç</button>':''}</div>`;
   // 4 Aralik 23:20 (Ersoy 'canli maclari acip kapatabilecegim bir buton'): kapali baslar, secim telefonda saklanir
   let cA=false;try{cA=localStorage.getItem('canliAcik')==='1'}catch(e){}
-  return ozet+(C.length?`<details class="canli-kutu" ${cA?'open':''} ontoggle="try{localStorage.setItem('canliAcik',this.open?'1':'0')}catch(e){}"><summary class="canli-bas"><span><i class="nabiz"></i> CANLI · ${C.length} maç${canli&&canli.zaman?' · '+esc(canli.zaman):''}</span><span class="canli-dug"><span class="ac">Göster ▼</span><span class="kp">Gizle ▲</span></span></summary><div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">${grupla(C)}</div></details>`:'')+(Bt.length?`<details class="bitenler" ${(window.bitAcik||(!A.length&&!C.length))?'open':''} ontoggle="window.bitAcik=this.open"><summary><span>✅ Bitenler · ${Bt.length} maç</span>${bitT[1]?`<span class="b-oz ${bitT[0]/bitT[1]>=.75?'iyi':bitT[0]/bitT[1]>=.6?'orta':'kotu'}">✓ ${bitT[0]}/${bitT[1]} · %${Math.round(100*bitT[0]/bitT[1])}</span>`:''}<span class="canli-dug b-dug"><span class="ac">Göster ▼</span><span class="kp">Gizle ▲</span></span></summary><div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">${grupla(Bt)}</div></details>`:'')+(A.length?grupla(A):(Bt.length&&!C.length?'':'<div class="bos">Bu günün maçları bitti.</div>'));
+  return ozet+kuponKart()+(C.length?`<details class="canli-kutu" ${cA?'open':''} ontoggle="try{localStorage.setItem('canliAcik',this.open?'1':'0')}catch(e){}"><summary class="canli-bas"><span><i class="nabiz"></i> CANLI · ${C.length} maç${canli&&canli.zaman?' · '+esc(canli.zaman):''}</span><span class="canli-dug"><span class="ac">Göster ▼</span><span class="kp">Gizle ▲</span></span></summary><div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">${grupla(C)}</div></details>`:'')+(Bt.length?`<details class="bitenler" ${(window.bitAcik||(!A.length&&!C.length))?'open':''} ontoggle="window.bitAcik=this.open"><summary><span>✅ Bitenler · ${Bt.length} maç</span>${bitT[1]?`<span class="b-oz ${bitT[0]/bitT[1]>=.75?'iyi':bitT[0]/bitT[1]>=.6?'orta':'kotu'}">✓ ${bitT[0]}/${bitT[1]} · %${Math.round(100*bitT[0]/bitT[1])}</span>`:''}<span class="canli-dug b-dug"><span class="ac">Göster ▼</span><span class="kp">Gizle ▲</span></span></summary><div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">${grupla(Bt)}</div></details>`:'')+(A.length?grupla(A):(Bt.length&&!C.length?'':'<div class="bos">Bu günün maçları bitti.</div>'));
 }
 
 // ---- detay ----
