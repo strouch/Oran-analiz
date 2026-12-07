@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="tr" translate="no" class="notranslate"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oran arşivi – benzer maçlar</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--tx:#1d1d1b;--mut:#6b6a66;--bd:#e3e1db;--ac:#1f6f5c;--acbg:#e3f2ec;--wr:#8a5a00;--wrbg:#fbf0d9}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1a;--card:#262624;--tx:#ecebe7;--mut:#a3a19b;--bd:#3a3936;--ac:#6fd1b2;--acbg:#1e3a32;--wr:#f0c56c;--wrbg:#3a2f17}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:20px;font-weight:600;margin:4px 0 2px}.alt{color:var(--mut);font-size:13px;margin:0 0 14px}
+.kart{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.giris{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.giris2{margin-top:10px}
+label{font-size:13px;color:var(--mut);display:block;margin-bottom:4px}
+input{width:100%;font-size:20px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);text-align:center}
+.yak{display:flex;gap:6px;margin-top:12px}.yak button{flex:1;padding:9px 4px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;font-size:14px}
+.yak button.sec{background:var(--ac);border-color:var(--ac);color:#fff}
+.bul{width:100%;margin-top:12px;padding:12px;font-size:17px;font-weight:600;border:0;border-radius:10px;background:var(--ac);color:#fff}
+.say{font-size:15px;margin:0 0 10px}.say b{font-size:22px}
+.uyari{background:var(--wrbg);color:var(--wr);border-radius:10px;padding:8px 10px;font-size:14px;margin-bottom:10px}
+h2{font-size:15px;margin:0 0 8px;font-weight:600}
+.sat{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:15px}.sat .ad{flex:0 0 46%}
+.cub{flex:1;height:10px;background:var(--bd);border-radius:5px;overflow:hidden}.cub i{display:block;height:100%;background:var(--ac)}
+.sat .y{flex:0 0 44px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.skor{display:flex;flex-wrap:wrap;gap:8px}.skor span{background:var(--acbg);color:var(--ac);padding:6px 10px;border-radius:9px;font-weight:600;font-size:15px}
+.not{color:var(--mut);font-size:12px;margin-top:6px}
+.liste{width:100%;border-collapse:collapse;font-size:13px}.liste td{padding:6px 2px;border-top:1px solid var(--bd);vertical-align:top}.liste .sk{font-weight:700;text-align:right;white-space:nowrap}.liste .or{color:var(--mut);font-size:12px}.sekme{display:flex;gap:6px;margin:6px 0 10px}.sekme button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-size:15px;font-weight:600}.sekme button.sec{background:var(--ac);border-color:var(--ac);color:#fff}.goster{width:100%;padding:10px;font-size:15px;border:1px solid var(--ac);background:transparent;color:var(--ac);border-radius:10px;font-weight:600}
+.hata{color:#c0392b;font-size:14px;margin-top:8px}
+</style></head><body><main>
+<h1>Benzer maçlar ne oldu?</h1>
+<div class="sekme" role="tablist"><button id="s_onu" class="sec">Maç önü</button><button id="s_canli">Canlı maç</button></div>
+<div id="onu">
+<p class="alt" id="onu_alt">Maç önü son oranları yaz (MS, 2,5, KG, İlk yarı – hangisi varsa, MS şart değil); arşivde bu oranlarla oynanmış maçların nasıl bittiğini gösterir.</p>
+<div class="yak" id="acmod" role="group" aria-label="Hangi oran" style="margin:0 0 8px"><button data-m="0" class="sec">Kapanış oranı</button><button data-m="1">Açılış oranı</button></div>
+<p class="not" id="acnot" style="display:none;margin:0 0 8px"></p>
+<div class="kart">
+ <div class="giris">
+  <div><label for="o1">MS 1</label><input id="o1" inputmode="decimal" placeholder="1,85"></div>
+  <div><label for="ox">X</label><input id="ox" inputmode="decimal" placeholder="3,40"></div>
+  <div><label for="o2">MS 2</label><input id="o2" inputmode="decimal" placeholder="4,20"></div>
+ </div>
+ <div class="giris" style="grid-template-columns:repeat(2,1fr);margin-top:10px">
+  <div><label for="a25">2,5 Alt</label><input id="a25" inputmode="decimal" placeholder="2,05"></div>
+  <div><label for="u25">2,5 Üst</label><input id="u25" inputmode="decimal" placeholder="1,75"></div>
+ </div>
+ <button type="button" class="goster" id="ekac" style="margin-top:10px">KG ve İlk yarı oranları ▾</button>
+ <div id="ekk" style="display:none">
+ <div class="giris" style="grid-template-columns:repeat(2,1fr);margin-top:10px">
+  <div><label for="kgv">KG Var</label><input id="kgv" inputmode="decimal" placeholder="1,70"></div>
+  <div><label for="kgy">KG Yok</label><input id="kgy" inputmode="decimal" placeholder="2,00"></div>
+ </div>
+ <div class="giris" style="margin-top:10px">
+  <div><label for="i1">İY 1</label><input id="i1" inputmode="decimal" placeholder="2,60"></div>
+  <div><label for="ix">İY X</label><input id="ix" inputmode="decimal" placeholder="2,00"></div>
+  <div><label for="i2">İY 2</label><input id="i2" inputmode="decimal" placeholder="4,50"></div>
+ </div>
+ <div class="giris" style="grid-template-columns:repeat(2,1fr);margin-top:10px">
+  <div><label for="iya">İY 1,5 Alt</label><input id="iya" inputmode="decimal" placeholder="1,35"></div>
+  <div><label for="iyu">İY 1,5 Üst</label><input id="iyu" inputmode="decimal" placeholder="2,90"></div>
+ </div>
+ <div class="giris" style="margin-top:10px">
+  <div><label for="im11">İY/MS 1/1</label><input id="im11" inputmode="decimal"></div>
+  <div><label for="im1x">İY/MS 1/X</label><input id="im1x" inputmode="decimal"></div>
+  <div><label for="im12">İY/MS 1/2</label><input id="im12" inputmode="decimal"></div>
+  <div><label for="imx1">İY/MS X/1</label><input id="imx1" inputmode="decimal"></div>
+  <div><label for="imxx">İY/MS X/X</label><input id="imxx" inputmode="decimal"></div>
+  <div><label for="imx2">İY/MS X/2</label><input id="imx2" inputmode="decimal"></div>
+  <div><label for="im21">İY/MS 2/1</label><input id="im21" inputmode="decimal"></div>
+  <div><label for="im2x">İY/MS 2/X</label><input id="im2x" inputmode="decimal"></div>
+  <div><label for="im22">İY/MS 2/2</label><input id="im22" inputmode="decimal"></div>
+ </div>
+ <div class="giris" style="grid-template-columns:repeat(4,1fr);margin-top:10px">
+  <div><label for="g01">0-1 gol</label><input id="g01" inputmode="decimal" placeholder="4,20"></div>
+  <div><label for="g23">2-3 gol</label><input id="g23" inputmode="decimal" placeholder="2,05"></div>
+  <div><label for="g45">4-5 gol</label><input id="g45" inputmode="decimal" placeholder="3,40"></div>
+  <div><label for="g6">6+ gol</label><input id="g6" inputmode="decimal" placeholder="9,50"></div>
+ </div>
+ <p class="not" style="margin:4px 0 0">Toplam gol aralığı oranları (dördü birden): gol ortalaması = (0-1 + 2-3 + 4-5 + 6+) ÷ 4. 8 ve üstü kısır maç, 4,50 altı bol gollü maç. Tablo açılış oranlarından; açılış oranını yazarsan en doğrusu olur.</p>
+ <p class="not" style="margin:4px 0 0">İY/MS ve İY 1,5 oranları da tek başına aranabilir. İY/MS oranı 19 Ekim'den beri ~1.400 maçta, İY 1,5 ~4.300 maçta kayıtlı; bu kutulardan birini yazarsan sadece o maçlar aramaya girer. Dokuz İY/MS'in hepsini yazarsan sonuçta "tuttu · oranın dediği" yan yana çıkar.</p>
+  <p class="not" style="margin:4px 0 0">Bunlar da isteğe bağlı: hangisini yazarsan benzer maçlar o orana göre de seçilir. Ağustos öncesi bazı maçlarda bu oranlar kayıtlı değil; o maçlar bu kutular doluyken aramaya girmez.</p>
+ </div>
+ <p class="not" style="margin:4px 0 0">2,5 Alt/Üst isteğe bağlı: yazarsan benzer maçlar gol oranına göre de seçilir.</p>
+ <div style="margin-top:10px"><label for="lig">Lig (isteğe bağlı – yazarsan sadece o ligin maçları)</label><input id="lig" list="ligler" placeholder="ör. İran" style="font-size:16px;text-align:left"><datalist id="ligler"></datalist></div>
+ <div class="yak" role="group" aria-label="Yakınlık">
+  <button data-t="0.02">±%2</button><button data-t="0.04" class="sec">±%4</button><button data-t="0.08">±%8</button><button data-t="0.15">±%15</button>
+ </div>
+ <button class="bul" id="bul">Benzer maçları bul</button>
+ <button type="button" class="goster" id="temizle" style="margin-top:8px">Temizle (yeni maç)</button>
+ <div class="hata" id="hata"></div>
+</div>
+<div id="sonuc"></div>
+<p class="not" id="kaynak"></p>
+</div>
+<div id="canli" style="display:none">
+<p class="alt">Oynanan maçın dakikasını, skorunu ve maç önü son MS oranlarını yaz; arşivde aynı dakikada aynı skorda olan benzer maçların nasıl bittiğini gösterir.</p>
+<div class="kart">
+ <div class="giris">
+  <div><label for="c_dk">Dakika</label><input id="c_dk" inputmode="numeric" placeholder="68"></div>
+  <div><label for="c_se">Ev gol</label><input id="c_se" inputmode="numeric" placeholder="0"></div>
+  <div><label for="c_sd">Dep gol</label><input id="c_sd" inputmode="numeric" placeholder="0"></div>
+ </div>
+ <p class="not" style="margin:8px 0 2px">Maç önü son MS oranları</p>
+ <div class="giris">
+  <div><label for="c_o1">MS 1</label><input id="c_o1" inputmode="decimal" placeholder="1,85"></div>
+  <div><label for="c_ox">X</label><input id="c_ox" inputmode="decimal" placeholder="3,40"></div>
+  <div><label for="c_o2">MS 2</label><input id="c_o2" inputmode="decimal" placeholder="4,20"></div>
+ </div>
+ <button type="button" class="goster" id="c_ekac" style="margin-top:10px">Canlı oranlar (isteğe bağlı) ▾</button>
+ <div id="c_ekk" style="display:none">
+ <div class="giris" style="margin-top:10px">
+  <div><label for="c_l1">Canlı 1</label><input id="c_l1" inputmode="decimal" placeholder="2,40"></div>
+  <div><label for="c_lx">Canlı X</label><input id="c_lx" inputmode="decimal" placeholder="1,60"></div>
+  <div><label for="c_l2">Canlı 2</label><input id="c_l2" inputmode="decimal" placeholder="5,10"></div>
+ </div>
+ <div class="giris" style="grid-template-columns:repeat(2,1fr);margin-top:10px">
+  <div><label for="c_a">Canlı 2,5 Alt</label><input id="c_a" inputmode="decimal"></div>
+  <div><label for="c_u">Canlı 2,5 Üst</label><input id="c_u" inputmode="decimal"></div>
+ </div>
+ <p class="not" style="margin:4px 0 0">Yazarsan benzer maçlar o dakikadaki canlı oranlara göre de seçilir. Maç sayısı çok azalırsa boş bırak.</p>
+ </div>
+ <div class="yak" role="group" aria-label="Yakınlık" id="c_yak">
+  <button data-t="0.04">±%4</button><button data-t="0.08" class="sec">±%8</button><button data-t="0.15">±%15</button><button data-t="0.25">±%25</button>
+ </div>
+ <button class="bul" id="c_bul">Benzer anları bul</button>
+ <button type="button" class="goster" id="c_temizle" style="margin-top:8px">Temizle (yeni maç)</button>
+ <div class="hata" id="c_hata"></div>
+</div>
+<div id="c_sonuc"></div>
+<p class="not" id="c_kaynak"></p>
+</div>
+</main>
+<script src="veri.js"></script>
+<script>
+let TOL=0.04;
+D.forEach((r,i)=>{while(r.length<15)r.push(0);const x=(typeof IM!=='undefined')&&IM[i];r.push(...(x||[0,0,0,0,0,0,0,0,0,0,0]))});
+document.getElementById('kaynak').textContent=`Arşiv: ${META.n.toLocaleString('tr-TR')} maç (${META.ilk.split('-').reverse().join('.')} – ${META.son.split('-').reverse().join('.')}), maç başlamadan önceki son Nesine oranları, kupa eleme maçları hariç. Düğmeler her oranın ne kadar aşağısı/yukarısının sayılacağını seçer (±%2, ±%4, ±%8, ±%15). 2,5 Alt / Üst, KG ve İlk yarı oranları yazılırsa onlar da aynı yakınlıkta aranır.`;
+document.getElementById('ekac').onclick=function(){const e=document.getElementById('ekk');const a=e.style.display==='none';e.style.display=a?'block':'none';this.textContent='KG ve İlk yarı oranları '+(a?'▴':'▾')};
+document.querySelectorAll('#onu .yak:not(#acmod) button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#onu .yak:not(#acmod) button').forEach(x=>x.classList.remove('sec'));b.classList.add('sec');TOL=+b.dataset.t;if(sonVar)bul();});
+const say=v=>parseFloat(String(v).replace(',','.'));
+const yz=(a,n)=>n?Math.round(100*a/n):0;
+let sonVar=false;const LG=r=>(r[9]||'').split('|')[3]||'';
+(()=>{const c={};for(const r of D){const l=LG(r);if(l)c[l]=(c[l]||0)+1}document.getElementById('ligler').innerHTML=Object.keys(c).sort((a,b)=>a.localeCompare(b,'tr')).map(l=>`<option value="${l}">`).join('')})();
+const kucuk=t=>t.toLocaleLowerCase('tr');
+function ligOzet(lg){const A=D.filter(r=>kucuk(LG(r)).includes(lg));if(!A.length)return '';let g=0,u=0,k=0,x=0;for(const r of A){const t=r[7]+r[8];g+=t;if(t>=3)u++;if(r[7]>0&&r[8]>0)k++;if(r[7]==r[8])x++}const n=A.length;
+ return `<div class="kart"><h2>Bu ligde tüm maçlar (oran fark etmeksizin)</h2><p class="not" style="font-size:14px;color:var(--tx);margin:0 0 6px"><b>${n}</b> maç · ortalama gol <b>${(g/n).toFixed(1).replace('.',',')}</b></p>${satir('En az 3 gol (2,5 Üst)',u,n)}${satir('KG Var (iki takım da gol attı)',k,n)}${satir('KG Yok',n-k,n)}${satir('Berabere',x,n)}</div>`}
+function liste(M){const f=v=>v>1?v.toFixed(2).replace('.',','):'–';const S=M.slice(-500).reverse();
+ return `<table class="liste">${S.map(r=>{const[t,ev,dp,lg]=(r[9]||'|||').split('|');return `<tr><td>${t}</td><td>${ev} – ${dp}<div class="or">${lg?lg+'<br>':''}MS ${f(r[0])} · ${f(r[1])} · ${f(r[2])} &nbsp; 2,5 A/Ü ${f(r[4])} / ${f(r[3])}<br>KG V/Y ${f(r[10]||0)} / ${f(r[11]||0)} &nbsp; İY ${f(r[12]||0)} · ${f(r[13]||0)} · ${f(r[14]||0)}${r[15]?`<br>(açılış) → kapanış MS ${f(r[15][0])} · ${f(r[15][1])} · ${f(r[15][2])} &nbsp; 2,5 A/Ü ${f(r[15][4])} / ${f(r[15][3])}`:''}</div></td><td class="sk">${r[7]}-${r[8]}<div class="or">İY ${r[5]}-${r[6]}</div></td></tr>`}).join('')}</table>${M.length>500?'<p class="not">En yeni 500 maç gösteriliyor.</p>':''}`}
+let SONM=[];
+function satir(ad,a,n){const p=yz(a,n);return `<div class="sat"><span class="ad">${ad}</span><span class="cub"><i style="width:${p}%"></i></span><span class="y">%${p}</span></div>`}
+function bg(u,a,ort){let s='';if(u||a){const p=Math.min(0.95,u&&a?(1/u)/(1/u+1/a):u?(1/u)/1.227:1-(1/a)/1.227);let lo=0.1,hi=8;for(let i=0;i<40;i++){const m=(lo+hi)/2,pu=1-Math.exp(-m)*(1+m+m*m/2);if(pu<p)lo=m;else hi=m}s+=`Bu maçın beklenen golü (2,5 oranlarından): <b>${((lo+hi)/2).toFixed(1).replace('.',',')}</b><br>`}return `<p class="not" style="margin:0 0 10px;font-size:14px;color:var(--tx)">${s}Benzer maçlarda ortalama gol: <b>${ort.toFixed(1).replace('.',',')}</b></p>`}
+let CI=null;
+function dakikaKart(M){
+ // 17.11: gollerin zamani ve macin gidisi (ilk yari skoru tum arsivde, dakikalar canli kaydi olan maclarda)
+ if(!CI){CI=new Map();for(const r of C)CI.set(r[7],r)}
+ const n=M.length;let g1=0,g2=0,iy00=0,iy00g=0,fn=0,fk=0,fx=0,fy=0;
+ for(const r of M){const ie=r[5],id=r[6],ge=r[7],gd=r[8];g1+=ie+id;g2+=(ge+gd)-(ie+id);
+  if(ie+id===0){iy00++;if(ge+gd>0)iy00g++}
+  const evF=r[0]<=r[2];const fi=evF?ie:id,ri=evF?id:ie,fg=evF?ge:gd,rg=evF?gd:ge;
+  if(fi<=ri){fn++;if(fg>rg)fk++;else if(fg==rg)fx++;else fy++}}
+ const gt=g1+g2;let h=`<div class="kart"><h2>Gollerin zamanı ve maçın gidişi</h2>`;
+ if(gt>0)h+=`<p class="not" style="margin:2px 0 8px">Gollerin %${yz(g1,gt)}'i ilk yarıda, %${yz(g2,gt)}'i ikinci yarıda atıldı.</p>`;
+ if(iy00>=5)h+=satir(`İlk yarı 0-0 bitenlerde maç gollü bitti (${iy00} maç)`,iy00g,iy00);
+ if(fn>=5)h+=`<p class="not" style="margin:8px 0 2px">Favori ilk yarıda önde değilse (${fn} maç), maç sonunda:</p>`+satir('Favori yine kazandı',fk,fn)+satir('Berabere bitti',fx,fn)+satir('Favori kaybetti',fy,fn);
+ // canli kaydi olan maclar
+ const L=[];for(const r of M){const c=CI.get(r[9]);if(c&&Math.abs(c[0]-r[0])<0.06&&Math.abs(c[2]-r[2])<0.06)L.push(c)}
+ const nc=L.length;
+ if(nc<10){h+=`<p class="not" style="margin-top:8px">Dakika bilgisi: bu maçlardan sadece ${nc} tanesinin canlı kaydı var (19 Ekim'den beri kaydediliyor); dakika yüzdeleri için en az 10 maç gerekiyor.</p></div>`;return h}
+ let ilk=[],gs=0,s75=0,n75=0,n60=0,g60=0,du=[0,0],ay=[0,0],sb=[0,0];
+ for(const c of L){const f=c[8],fe=c[5],fd=c[6];let ig=null,at75=null,at60=null,o15=null;
+  for(let i=0;i<f.length;i+=8){const b=f[i],t=f[i+1]+f[i+2];if(ig===null&&t>0)ig=b;if(b<=75)at75=t;if(b===60)at60=t;if(b===15&&f[i+3]>1&&f[i+5]>1)o15=[f[i+3],f[i+5]]}
+  if(fe+fd===0)gs++;else if(ig!==null)ilk.push(ig);
+  if(at75!==null){n75++;if(fe+fd>at75)s75++}
+  if(at60===0){n60++;if(fe+fd>0)g60++}
+  if(o15){const evF=c[0]<=c[2];const pm=evF?c[0]:c[2],lv=evF?o15[0]:o15[1];const kaz=evF?fe>fd:fd>fe;
+   const g=lv<pm*0.93?du:lv>pm*1.07?ay:sb;g[0]++;if(kaz)g[1]++}}
+ ilk.sort((a,b)=>a-b);
+ h+=`<p class="not" style="margin:10px 0 2px">Dakika bilgisi olan ${nc} maçta (yaklaşık, ±3 dk):</p>`;
+ if(ilk.length)h+=`<p class="not" style="margin:2px 0">İlk gol genelde <b>${ilk[Math.floor(ilk.length/2)]}. dakika</b> civarında geldi; ${gs} maç golsüz bitti.</p>`+satir('İlk 30 dakikada gol oldu',ilk.filter(x=>x<=30).length,nc);
+ if(n75>=5)h+=satir('75. dakikadan sonra gol oldu',s75,n75);
+ if(n60>=5)h+=satir(`60. dakikada 0-0 olanlar gollü bitti (${n60} maç)`,g60,n60);
+ const ft=(g,t)=>g[0]>=5?satir(t+` (${g[0]} maç)`,g[1],g[0]):'';
+ if(du[0]+ay[0]+sb[0]>=10)h+=`<p class="not" style="margin:8px 0 2px">15. dakikada favorinin canlı oranı maç önüne göre:</p>`+ft(du,'Düştü → favori kazandı')+ft(sb,'Aynı kaldı → favori kazandı')+ft(ay,'Yükseldi → favori kazandı');
+ return h+'</div>'}
+function h15Not(o,u){ /* 22 Kasim (Ersoy "Ekle"): H15 tipi macta berabere bitmezse gol durumu - arsiv 1.180 mac, iki donem */
+ if(u==null)return '';const fav=Math.min(o[0],o[2]);if(!(fav>=1.80&&fav<=2.05&&u>=1.30&&u<=1.45))return '';
+ return `<div class="uyari" style="background:var(--acbg);color:var(--tx)">ℹ️ <b>H15 tipi maç</b> (favori 1,80–2,05 + 2,5 Üst 1,30–1,45, kör testte "berabere bitmez"). Arşivde 1.180 maçta %78 berabere bitmedi (oranlar %74 diyor). Berabere bitmeyenlerde: <b>2+ gol %83</b>, 3+ gol %69, 4+ gol %39, KG Var %55, tek gollü (1-0 / 0-1) %17. Tüm maçlara göre: "1-2 & 1,5 Üst" %64, "1-2 & 2,5 Üst" %54, "1-2 & KG Var" %43. Bu kombinelerin Nesine oranları bunu zaten biliyor (oranın üstünde tutmuyor). İlk yarı berabere biterse maçın berabere bitme ihtimali %33'e çıkıyor, ilk yarıda biri öndeyse %16.</div>`}
+function favNot(o,u){ /* 22 Kasim (Ersoy "Oran analiz programina koy"): arastirma A1/A2 - 22.884 mac, iki donemde de tekrar etti */
+ const s=1/o[0]+1/o[1]+1/o[2],evf=o[0]<=o[2],pf=(1/(evf?o[0]:o[2]))/s,F=evf?'Ev sahibi':'Deplasman';
+ const [ek,acik,mac]=u==null?[3.0,'2,5 Üst oranı yazılmadı',4133]:(u<=1.44?[3.7,'2,5 Üst 1,44 ve altı (bol gol)',6423]:[1.5,'2,5 Üst 1,44 üstü',12328]);
+ const q=Math.min(0.97,pf+ek/100),f=v=>String(Math.round(v*1000)/10).replace('.',','),o2=v=>v.toFixed(2).replace('.',',');
+ return `<div class="uyari" style="background:var(--acbg);color:var(--tx)">ℹ️ Favori (${F}): oranlar <b>%${f(pf)}</b> kazanır diyor. Arşivde bu tür maçlarda (${acik}; ${mac.toLocaleString('tr-TR')} maç) favori oranın dediğinden ortalama <b>${ek.toFixed(1).replace('.',',')} puan</b> sık kazandı → yaklaşık <b>%${f(q)}</b>. Bu ihtimale göre başabaş oranı <b>${o2(1/q)}</b>. Favori son 5 maçında en fazla 1 kez kazanmışsa fark ~3,6 puan (kör testte H23). "Favori kazanır + en az 2 gol" kombinesi 2,50 altındaysa oranın dediğinden sık tutuyor (kör testte H24).</div>`}
+const KY=[92,82,90,89,87,87,85,84,83,79,79,76,93];const KN='34.829';   /* 22 Kasim: genel kural yuzdeleri, her sabah kural_guncelle.py ile tum arsivden */
+function genelKart(o,u,K){ /* 18 Kasim (Ersoy): arsivde her ay tutan genel kurallar */
+ const fav=Math.min(o[0],o[2]),evf=o[0]<=o[2],ox=o[1],F=evf?'Ev sahibi':'Deplasman',Rk=evf?'Deplasman':'Ev sahibi',G=[];const uv=u>1&&u<20;
+ const msv=o.every(x=>x>1&&x<100);
+ if(msv){if(uv&&fav<1.30&&u<1.50)G.push([F+' gol atar',KY[0]],[F+' gol atar + en az 2 gol',KY[1]]);
+ if(uv&&fav<1.30&&u>=1.35&&u<1.50)G.push([F+' kaybetmez',KY[2]]);
+ if(evf&&ox>=4.50)G.push(['Ev sahibi ilk yarıyı kaybetmez',KY[3]]);
+ if(uv&&fav>=1.30&&fav<1.50&&u<1.35)G.push(['2. yarıda gol olur',KY[4]],['En az 2 gol (1,5 Üst)',KY[5]]);
+ if(fav<1.30&&!evf)G.push(['Berabere bitmez (1-2)',KY[6]]);
+ if(uv&&fav>=2.05&&fav<2.60&&u>=1.95)G.push(['En fazla 3 gol (3,5 Alt)',KY[7]]);else if(uv&&evf&&ox<3.20&&u>=1.95)G.push(['En fazla 3 gol (3,5 Alt)',KY[8]]);
+ if(ox>=4.50)G.push(['İlk yarıda gol olur',KY[9]],[F+' kaybetmez + en az 2 gol',KY[10]]);
+ if(uv&&fav>=2.05&&fav<2.60&&u>=1.35&&u<1.50)G.push([Rk+' de gol atar',KY[11]]);
+ if(uv&&u>=1.95)G.push(['En fazla 4 gol (4,5 Alt)',KY[12]]);
+ if(uv&&fav>=1.80&&fav<2.05&&u>=1.30&&u<1.45)G.push(['Berabere bitmez (1-2) – kör testte',79]);
+ if(uv&&fav<1.30&&u>=1.30&&u<1.45&&ox>=4.20)G.push([F+' kazanır – kör testte',79]);
+ {/* 26.11 Ersoy 'Evet ve analizlerde kullan': H31-H38 kör testleri (arşiv yüzdeleri 26.11, gençler/kadınlar/kupalar hariç) */
+ const KTY={"h31": [3843, 82, 80], "h32": [3843, 65, 62], "h33": [3843, 67, 65], "h34": [451, 85, 74], "h35": [439, 55, 47], "h36": [463, 88, 81], "h37": [704, 86, null], "h38": [1892, 94, 90], "h39": [223, 88, null], "h40": [220, 81, null]},ok2=v=>v>1&&v<100,a25=(K&&ok2(K.a25))?K.a25:0,pu=(uv&&a25)?(1/u)/(1/u+1/a25):null,t3=1/o[0]+1/ox+1/o[2],p1=(1/o[0])/t3,ort=(o[0]+ox+o[2])/3,KT2=[];
+ if(uv&&ox>=3.60&&u<=1.50)KT2.push(['h31','Berabere bitmez'],['h32','En az 3 gol (2,5 Üst)'],['h33',F+' kazanır']);
+ if(uv&&fav<=1.20&&u>=1.30&&u<=1.60&&ox>=4.60)KT2.push(['h34',F+' kazanır (H16 daraltılmış)']);
+ if(uv&&fav>=1.65&&fav<=1.80&&u<=1.35)KT2.push(['h35',F+' kazanır (H13 daraltılmış)']);
+ if(pu!=null&&evf&&p1>=0.48&&p1<=0.62&&pu<=0.40)KT2.push(['h36','Ev sahibi kaybetmez (H29 daraltılmış)']);
+ if(pu!=null&&ox<=2.70&&ort>=2.5&&ort<=3.0&&pu<=0.40)KT2.push(['h37','En fazla 3 gol (3,5 Alt) (H28 daraltılmış)']);
+ if(K&&ok2(K.imxx)&&K.imxx>=6.50)KT2.push(['h38','İY/MS X/X gelmez']);
+ {/* 29.11 Ersoy: H39-H40 (canlı skor kaydından, 19 Eki-28 Kas) */const pfv=Math.max(1/o[0],1/o[2])/t3;
+ if(pfv>=0.60)KT2.push(['h39',F+' ilk golü atarsa maçı kazanır (canlıda; ilk golü rakip atarsa geçersiz)']);
+ if(pfv>=0.65)KT2.push(['h40',F+' rakibinden daha çok korner kullanır']);}
+ for(const[h,c]of KT2){const y=KTY[h];G.push([c+' – kör testte ('+y[0].toLocaleString('tr-TR')+' maç'+(y[2]!=null?', oranlar %'+y[2]+' diyor':'')+')',y[1]])}}
+ }
+ if(K){const ok=v=>v>1&&v<100,pk=(ok(K.kgv)&&ok(K.kgy))?(1/K.kgv)/(1/K.kgv+1/K.kgy):null;
+  if(pk!=null&&ok(K.i1)&&ok(K.ix)&&ok(K.i2)){const px=(1/K.ix)/(1/K.i1+1/K.ix+1/K.i2);if(px>=0.417&&pk>=0.54)G.push(['İlk yarı berabere biter – kör testte (oranlar %42 diyor)',51])}
+  if(pk!=null&&ok(K.iya)&&ok(K.iyu)){const pa=(1/K.iya)/(1/K.iya+1/K.iyu);if(pk<0.51&&pa>=0.66)G.push(['İlk yarıda gol olur – kör testte (oranlar %64 diyor)',75])}}
+ const BK=[{"sart": [["fav", 1.9, 2.07], ["rak", 2.78, 3.16]], "sonuc": "En fazla 4 gol (4,5 Alt)", "yuzde": 91, "mac": 1280}, {"sart": [["rak", 2.78, 3.16], ["u", 1.65, 1.83]], "sonuc": "En fazla 4 gol (4,5 Alt)", "yuzde": 90, "mac": 993}, {"sart": [["fav", 1.74, 1.9], ["rak", 3.16, 3.74]], "sonuc": "En fazla 4 gol (4,5 Alt)", "yuzde": 92, "mac": 1119}, {"sart": [["fav", 1.74, 1.9], ["u", 1.53, 1.65]], "sonuc": "En fazla 4 gol (4,5 Alt)", "yuzde": 88, "mac": 803}, {"sart": [["rak", 3.74, 4.8], ["u", 0, 1.36]], "sonuc": "2. yarıda gol olur", "yuzde": 87, "mac": 823}, {"sart": [["fav", 1.54, 1.74], ["rak", 3.74, 4.8]], "sonuc": "En fazla 4 gol (4,5 Alt)", "yuzde": 90, "mac": 1114}, {"sart": [["rak", 3.74, 4.8], ["x", 3.14, 3.33]], "sonuc": "{F} gol atar", "yuzde": 85, "mac": 970}, {"sart": [["u", 1.53, 1.65], ["x", 3.0, 3.14]], "sonuc": "En fazla 4 gol (4,5 Alt)", "yuzde": 88, "mac": 1199}, {"sart": [["rak", 3.74, 4.8], ["u", 0, 1.36], ["yer", 1]], "sonuc": "{F} gol atar + en az 2 gol", "yuzde": 85, "mac": 564}, {"sart": [["fav", 0, 1.35], ["x", 3.33, 3.71]], "sonuc": "En fazla 4 gol (4,5 Alt)", "yuzde": 87, "mac": 903}, {"sart": [["rak", 3.74, 4.8], ["u", 1.83, 99]], "sonuc": "{F} ilk yarıyı kaybetmez", "yuzde": 87, "mac": 943}, {"sart": [["rak", 3.74, 4.8], ["x", 3.71, 99], ["yer", 1]], "sonuc": "{F} gol atar + en az 2 gol", "yuzde": 83, "mac": 986}, {"sart": [["fav", 1.35, 1.54], ["x", 3.71, 99]], "sonuc": "2. yarıda gol olur", "yuzde": 85, "mac": 1062}, {"sart": [["rak", 4.8, 99], ["x", 3.33, 3.71]], "sonuc": "En fazla 4 gol (4,5 Alt)", "yuzde": 87, "mac": 956}, {"sart": [["fav", 1.35, 1.54], ["x", 3.14, 3.33]], "sonuc": "En fazla 4 gol (4,5 Alt)", "yuzde": 87, "mac": 1098}, {"sart": [["fav", 1.35, 1.54], ["u", 1.53, 1.65]], "sonuc": "{F} kaybetmez", "yuzde": 83, "mac": 790}, {"sart": [["rak", 4.8, 99], ["u", 0, 1.36]], "sonuc": "{F} gol atar + en az 2 gol", "yuzde": 84, "mac": 1399}, {"sart": [["fav", 1.74, 1.9], ["rak", 2.51, 2.78], ["yer", 1]], "sonuc": "{F} gol atar", "yuzde": 83, "mac": 845}, {"sart": [["fav", 0, 1.35], ["u", 0, 1.36]], "sonuc": "{F} gol atar + en az 2 gol", "yuzde": 84, "mac": 1650}, {"sart": [["rak", 3.16, 3.74], ["x", 3.33, 3.71], ["yer", 1]], "sonuc": "{F} ilk yarıyı kaybetmez", "yuzde": 83, "mac": 789}, {"sart": [["rak", 3.16, 3.74], ["x", 0, 2.85]], "sonuc": "En fazla 3 gol (3,5 Alt)", "yuzde": 85, "mac": 1326}, {"sart": [["fav", 1.74, 1.9], ["rak", 2.51, 2.78]], "sonuc": "2. yarıda gol olur", "yuzde": 84, "mac": 1387}, {"sart": [["rak", 0, 2.51], ["u", 1.83, 99]], "sonuc": "En fazla 3 gol (3,5 Alt)", "yuzde": 81, "mac": 801}, {"sart": [["u", 1.53, 1.65], ["x", 3.33, 3.71]], "sonuc": "{F} kaybetmez", "yuzde": 84, "mac": 694}, {"sart": [["fav", 0, 1.35], ["yer", 0]], "sonuc": "Berabere bitmez (1-2)", "yuzde": 84, "mac": 1518}, {"sart": [["rak", 4.8, 99], ["u", 1.36, 1.44]], "sonuc": "En az 2 gol (1,5 Üst)", "yuzde": 83, "mac": 810}, {"sart": [["rak", 3.74, 4.8], ["u", 1.53, 1.65]], "sonuc": "{F} kaybetmez", "yuzde": 83, "mac": 793}, {"sart": [["rak", 3.74, 4.8], ["u", 0, 1.36]], "sonuc": "{F} gol atar + en az 2 gol", "yuzde": 84, "mac": 823}, {"sart": [["fav", 0, 1.35], ["u", 1.36, 1.44]], "sonuc": "En az 2 gol (1,5 Üst)", "yuzde": 83, "mac": 906}, {"sart": [["rak", 4.8, 99], ["yer", 0]], "sonuc": "Berabere bitmez (1-2)", "yuzde": 83, "mac": 1386}, {"sart": [["x", 3.71, 99], ["yer", 0]], "sonuc": "Berabere bitmez (1-2)", "yuzde": 84, "mac": 1729}, {"sart": [["fav", 1.74, 1.9], ["u", 1.83, 99]], "sonuc": "En fazla 3 gol (3,5 Alt)", "yuzde": 83, "mac": 1139}, {"sart": [["fav", 1.74, 1.9], ["rak", 2.51, 2.78]], "sonuc": "{F} gol atar", "yuzde": 82, "mac": 1387}, {"sart": [["rak", 4.8, 99], ["u", 1.36, 1.44]], "sonuc": "{F} gol atar + en az 2 gol", "yuzde": 82, "mac": 810}, {"sart": [["fav", 1.74, 1.9], ["x", 0, 2.85]], "sonuc": "En fazla 3 gol (3,5 Alt)", "yuzde": 82, "mac": 1489}, {"sart": [["fav", 0, 1.35], ["u", 1.36, 1.44]], "sonuc": "{F} gol atar + en az 2 gol", "yuzde": 81, "mac": 906}, {"sart": [["fav", 1.9, 2.07], ["rak", 0, 2.51]], "sonuc": "{F} gol atar", "yuzde": 80, "mac": 1583}, {"sart": [["fav", 1.74, 1.9], ["u", 1.83, 99]], "sonuc": "{F} ilk yarıyı kaybetmez", "yuzde": 81, "mac": 1139}, {"sart": [["fav", 1.54, 1.74], ["x", 2.85, 3.0]], "sonuc": "{F} kaybetmez", "yuzde": 79, "mac": 1081}, {"sart": [["rak", 3.16, 3.74], ["u", 1.36, 1.44]], "sonuc": "{F} ilk yarıyı kaybetmez", "yuzde": 82, "mac": 603}, {"sart": [["rak", 3.16, 3.74], ["u", 1.36, 1.44]], "sonuc": "Berabere bitmez (1-2)", "yuzde": 79, "mac": 603}, {"sart": [["rak", 2.51, 2.78], ["x", 3.14, 3.33]], "sonuc": "Berabere bitmez (1-2)", "yuzde": 77, "mac": 859}];
+ const dg={fav:fav,rak:Math.max(o[0],o[2]),x:ox,u:uv?u:null};
+ if(msv)for(const k of BK){if(k.sart.every(t=>t[0]==='yer'?(evf?1:0)===t[1]:(dg[t[0]]!=null&&t[1]<=dg[t[0]]&&dg[t[0]]<t[2])))G.push([k.sonuc.replace('{F}',F).replace('{R}',Rk)+' (birleşik)',k.yuzde])}
+ {const s2=new Set();for(let i=G.length-1;i>=0;i--){}}
+ if(!G.length)return '';G.sort((a,b)=>b[1]-a[1]);{const s3=new Set();for(let i=0;i<G.length;i++){const k=G[i][0].replace(' (birleşik)','');if(s3.has(k)){G.splice(i,1);i--}else s3.add(k)}}
+ return `<div class="kart"><h2>📌 Bu oranlara uyan genel kurallar</h2>${G.map(([c,y])=>satir(c,y,100)).join('')}<p class="not">Tüm arşivde (gençler hariç, ${KN} maç) her ay aynı oranda tutan kurallar; yüzdeler her sabah tüm arşivle yeniden hesaplanır. "Birleşik" olanlar birden fazla oranın birlikte okunmasından çıktı (Temmuz–Ekim'de bulundu, Kasım'da da tuttu). 2,5 Üst kutusu boşsa sadece MS'e bakan kurallar çıkar. "Kör testte" yazanlar 18 Kasım'dan beri yeni maçlarda deneniyor; ilk yarı kuralları için KG ve İY kutularını doldur.</p></div>`}
+function iymsKart(im,n){const K=['1/1','1/X','1/2','X/1','X/X','X/2','2/1','2/X','2/2'],I=['im11','im1x','im12','imx1','imxx','imx2','im21','im2x','im22'];
+ const O=I.map(i=>say(document.getElementById(i).value));const tam=O.every(v=>v>1&&v<500);const s=tam?O.reduce((a,v)=>a+1/v,0):0;
+ let t='';if(tam){t=`<div class="sat" style="font-size:12px;color:var(--mut)"><span class="ad">İY/MS</span><span class="cub" style="background:none"></span><span class="y" style="flex:0 0 118px;font-weight:400">tuttu · oran</span></div>`}
+ const L=K.map((k,j)=>[k,im[k]||0,tam?(1/O[j])/s:null]).sort((a,b)=>b[1]-a[1]);
+ for(const[k,v,q]of L){const p=yz(v,n);if(!tam){t+=satir(k,v,n);continue}
+  const qq=Math.round(q*1000)/10,fk=v/n*100-q*100;const ok=fk>=3&&n>=50;
+  t+=`<div class="sat"><span class="ad">${k} <small style="color:var(--mut)">(${O[K.indexOf(k)].toFixed(2).replace('.',',')})</small></span><span class="cub"><i style="width:${p}%"></i></span><span class="y" style="flex:0 0 118px">%${p} · <span style="color:${ok?'var(--ac,#2a9d6f)':'var(--mut)'}">%${String(qq).replace('.',',')}${ok?' ✅':''}</span></span></div>`}
+ return `<div class="kart"><h2>İlk yarı / maç sonu</h2>${t}<p class="not">${tam?'Soldaki yüzde: benzer maçlarda kaç kez geldi. Sağdaki: yazdığın İY/MS oranlarının dediği. ✅ = benzer maçlarda oranın dediğinden en az 3 puan sık gelmiş (50+ maçta).':'İY/MS oranlarını (dokuzunu da) yazarsan, her birinin yanında oranın dediği yüzde de çıkar.'}</p></div>`}
+const GOLD={"7.00-8.00": [121, 2.25, 37, 52, 28, 29, 19, ["1-1", "1-0"]], "4.50-5.00": [606, 2.96, 58, 57, 26, 21, 33, ["1-1", "2-1"]], "6.00-7.00": [306, 2.46, 44, 49, 33, 26, 21, ["1-1", "2-0"]], "5.50-6.00": [277, 2.71, 51, 51, 30, 26, 31, ["1-0", "2-1"]], "5.00-5.50": [372, 2.66, 49, 54, 31, 26, 27, ["1-1", "1-0"]], "4.00 altı": [502, 3.58, 69, 63, 22, 11, 46, ["2-1", "1-2"]], "4.00-4.50": [1239, 3.19, 63, 60, 24, 17, 39, ["2-1", "1-1"]], "10.00 üstü": [149, 1.95, 33, 47, 46, 38, 12, ["1-1", "0-0"]], "8.00-10.00": [104, 2.08, 37, 40, 37, 37, 12, ["1-0", "1-1"]]}; /* 29.11 Ersoy: kisir / bol gollu (gol ortalamasi dilimleri, 9140 mac, acilis oranlari) */
+function golKart(){const g=['g01','g23','g45','g6'].map(i=>say(document.getElementById(i).value));if(!g.every(x=>x>1&&x<200))return '';
+ const o=(g[0]+g[1]+g[2]+g[3])/4,k=x=>String(x).replaceAll('.',','),B=[[0,4],[4,4.5],[4.5,5],[5,5.5],[5.5,6],[6,7],[7,8],[8,10],[10,1e9]];let dl='';
+ for(const[lo,hi]of B)if(o<hi){dl=lo==10?'10.00 üstü':(lo?lo.toFixed(2)+'-'+hi.toFixed(2):'4.00 altı');break}
+ const v=GOLD[dl],tur=o>=8?'🧊 KISIR MAÇ':o<4.5?'🔥 BOL GOLLÜ MAÇ':'Normal maç';
+ return `<div class="kart"><p class="say">⚽ Gol ortalaması <b>${k(o.toFixed(2))}</b> → <b>${tur}</b></p>`+(v?`<p class="not" style="font-size:14px;color:var(--tx);margin:0 0 6px">Bu dilimde (${k(dl)}) <b>${v[0].toLocaleString('tr-TR')}</b> maç: ortalama <b>${k(v[1])}</b> gol</p>${satir('En az 3 gol (2,5 Üst)',v[2],100)}${satir('KG Var',v[3],100)}${satir('İlk yarı 0-0',v[4],100)}${satir('En fazla 1 gol',v[5],100)}${satir('4 ve üstü gol',v[6],100)}<p class="not">En sık skor: ${v[7].join(', ')}</p>`:'')+'</div>'}
+function bul(){
+ const h=document.getElementById('hata');h.textContent='';
+ const o=['o1','ox','o2'].map(i=>say(document.getElementById(i).value));const u=say(document.getElementById('u25').value);const uVar=u>1.0&&u<20;const a=say(document.getElementById('a25').value);const aVar=a>1.0&&a<20;const lg=kucuk(document.getElementById('lig').value.trim());const EK=[['kgv',10],['kgy',11],['i1',12],['ix',13],['i2',14],['im11',15],['im1x',16],['im12',17],['imx1',18],['imxx',19],['imx2',20],['im21',21],['im2x',22],['im22',23],['iya',24],['iyu',25]].map(([i,j])=>[say(document.getElementById(i).value),j]).filter(([v])=>v>1.0&&v<100);
+ const ham=['o1','ox','o2'].map(i=>document.getElementById(i).value.trim());const msVar=o.every(x=>x>1.0&&x<100);
+ const MSK=[0,1,2].filter(j=>o[j]>1.0&&o[j]<100);
+ const GK=golKart();if(!MSK.length&&!uVar&&!aVar&&!EK.length){if(GK){document.getElementById('sonuc').innerHTML=GK;sonVar=true;return}h.textContent='En az bir oran yaz (MS, 2,5 Alt/Üst, KG ya da İlk yarı).';return}
+ const M=(AC?DAc():D).filter(r=>MSK.every(j=>Math.abs(r[j]-o[j])<=o[j]*TOL)&&(!uVar||(r[3]>1&&Math.abs(r[3]-u)<=u*TOL))&&(!aVar||(r[4]>1&&Math.abs(r[4]-a)<=a*TOL))&&(!lg||kucuk(LG(r)).includes(lg))&&EK.every(([v,j])=>{const w=(AC&&j>=15)?r[15][j]:r[j];return w>1&&Math.abs(w-v)<=v*TOL}));SONM=M;
+ sonVar=true;const n=M.length,S=document.getElementById('sonuc');
+ if(!n){S.innerHTML=GK+'<div class="kart"><p class="say">Bu oranlara yakın maç bulunamadı.</p><p class="not">Daha geniş aralık (±%8, ±%15) dene'+(lg?' ya da lig kutusunu boşalt':'')+'.</p>'+(msVar?favNot(o,uVar?u:null)+h15Not(o,uVar?u:null):'')+'</div>'+(lg?ligOzet(lg):'');return}
+ let e2=0,d2=0,e=0,x=0,d=0,ue=0,u35=0,a01=0,a23=0,a4=0,kg=0,iyg=0,iy1=0,iyx=0,iy2=0;const sk={},im={};
+ let gt=0;for(const r of M){const[ , , , , ,ie,id,ge,gd]=r;const t=ge+gd;gt+=t;
+  if(ge>gd)e++;else if(ge==gd)x++;else d++;
+  if(ge>gd&&t>=2)e2++;if(gd>ge&&t>=2)d2++;
+  if(t>=3)ue++;if(t>=4)u35++;if(t<=1)a01++;else if(t<=3)a23++;else a4++;
+  if(ge>0&&gd>0)kg++;if(ie+id>0)iyg++;
+  if(ie>id)iy1++;else if(ie==id)iyx++;else iy2++;
+  const k=ge+'-'+gd;sk[k]=(sk[k]||0)+1;
+  const a=(ie>id?'1':ie==id?'X':'2')+'/'+(ge>gd?'1':ge==gd?'X':'2');im[a]=(im[a]||0)+1;}
+ const enSk=Object.entries(sk).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ const enIm=Object.entries(im).sort((a,b)=>b[1]-a[1]).slice(0,4);
+ S.innerHTML=GK+`
+ <div class="kart"><p class="say"><b>${n}</b> benzer maç bulundu</p>
+ ${n<50?'<div class="uyari">Maç sayısı az (50 altı). Yüzdeler şanstan etkilenebilir; daha geniş aralık (±%8, ±%15) dene ya da aşağıdan maçlara tek tek bak.</div>':''}
+ ${bg(uVar?u:null,aVar?a:null,gt/n)}${(!AC&&msVar&&uVar&&u<1.5&&Math.min(o[0],o[2])>=1.6)?`<div class="uyari" style="background:var(--acbg);color:var(--tx)">ℹ️ Bol gol beklenen maç (2,5 Üst ${u.toFixed(2).replace('.',',')}). Tüm arşivde bu tür maçlarda (2,5 Üst 1,50 altı, favori 1,60 ve üstü) favori, MS oranının gösterdiğinden yaklaşık 5 puan daha sık kazanmış (%49 – oran %44 diyor; 2.685 maç). Genç (U15–U23) maçlarında bu durum görülmüyor. 18 Kasım'dan beri kör testte.</div>`:''}<h2>Maç sonucu</h2>${satir('Ev kazandı',e,n)}${satir('Berabere',x,n)}${satir('Deplasman kazandı',d,n)}
+ ${satir('Ev kaybetmedi',e+x,n)}${satir('Deplasman kaybetmedi',d+x,n)}${satir('Ev kazandı + en az 2 gol',e2,n)}${satir('Deplasman kazandı + en az 2 gol',d2,n)}${msVar?favNot(o,uVar?u:null)+h15Not(o,uVar?u:null):''}</div>
+ <div class="kart"><h2>Goller</h2>${satir('En fazla 1 gol',a01,n)}${satir('2–3 gol',a23,n)}${satir('4 ve üstü gol',a4,n)}
+ ${satir('En az 3 gol (2,5 Üst)',ue,n)}${satir('En fazla 2 gol (2,5 Alt)',n-ue,n)}${satir('En fazla 3 gol (3,5 Alt)',n-u35,n)}
+ ${satir('KG Var (iki takım da gol attı)',kg,n)}${satir('KG Yok',n-kg,n)}${satir('İlk yarıda gol oldu',iyg,n)}</div>
+ <div class="kart"><h2>İlk yarı</h2>${satir('Ev önde',iy1,n)}${satir('Berabere',iyx,n)}${satir('Deplasman önde',iy2,n)}
+ </div>${iymsKart(im,n)}
+ <div class="kart"><h2>En sık skorlar</h2><div class="skor">${enSk.map(([k,v])=>`<span>${k} · %${yz(v,n)}</span>`).join('')}</div></div>
+ ${AC?'':genelKart(o,uVar?u:0,Object.fromEntries(['kgv','kgy','i1','ix','i2','iya','iyu','a25','imxx'].map(i=>[i,say(document.getElementById(i).value)])))} ${dakikaKart(AC?M.map(r=>r[15]):M)}
+ ${lg?ligOzet(lg):''}
+ <div class="kart"><button class="goster" id="goster">Bulunan ${n} maçı göster</button><div id="liste"></div></div>`;
+ document.getElementById('goster').onclick=function(){const L=document.getElementById('liste');if(L.innerHTML){L.innerHTML='';this.textContent=`Bulunan ${n} maçı göster`}else{L.innerHTML=liste(SONM);this.textContent='Listeyi gizle'}};
+}
+let AC=false,DA=null;
+function DAc(){if(!DA){DA=[];for(let i=0;i<D.length;i++){const r0=D[i];const a=(typeof A!=='undefined')&&A[(r0[9]||'').split('|').slice(0,3).join('|')];if(!a)continue;const r=D[i];DA.push([a[0],a[1],a[2],a[3],a[4],r[5],r[6],r[7],r[8],r[9],a[5],a[6],a[7],a[8],a[9],r])}}return DA}
+document.querySelectorAll('#acmod button').forEach(b=>b.onclick=()=>{AC=b.dataset.m==='1';document.querySelectorAll('#acmod button').forEach(x=>x.classList.toggle('sec',x===b));const n=document.getElementById('acnot');document.getElementById('onu_alt').textContent=AC?'Maçın AÇILIŞ oranlarını yaz (bülten ilk açıldığındaki oranlar); arşivde aynı oranlarla açılmış maçların nasıl bittiğini gösterir.':'Maç önü son oranları yaz (MS, 2,5, KG, İlk yarı – hangisi varsa, MS şart değil); arşivde bu oranlarla oynanmış maçların nasıl bittiğini gösterir.';if(AC){const k=DAc();n.textContent=`Açılış oranı kayıtlı ${k.length.toLocaleString('tr-TR')} maç var (19 Ekim'den beri, her gün artıyor). Bülten yeni açıldığında bu modu kullan; maç yaklaşınca Kapanış'a dön.`;n.style.display='block'}else n.style.display='none';document.getElementById('sonuc').innerHTML='';sonVar=false});
+document.getElementById('bul').onclick=bul;
+document.getElementById('temizle').onclick=()=>{document.querySelectorAll('#onu input').forEach(i=>i.value='');document.getElementById('sonuc').innerHTML='';document.getElementById('hata').textContent='';sonVar=false;window.scrollTo(0,0)};
+function sekme(c){document.getElementById('onu').style.display=c?'none':'block';document.getElementById('canli').style.display=c?'block':'none';document.getElementById('s_onu').classList.toggle('sec',!c);document.getElementById('s_canli').classList.toggle('sec',c)}
+document.getElementById('s_onu').onclick=()=>sekme(false);document.getElementById('s_canli').onclick=()=>sekme(true);
+document.getElementById('c_ekac').onclick=function(){const e=document.getElementById('c_ekk');const a=e.style.display==='none';e.style.display=a?'block':'none';this.textContent='Canlı oranlar (isteğe bağlı) '+(a?'▴':'▾')};
+let CTOL=0.08,cVar=false;
+document.querySelectorAll('#c_yak button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#c_yak button').forEach(x=>x.classList.remove('sec'));b.classList.add('sec');CTOL=+b.dataset.t;if(cVar)cbul();});
+document.getElementById('c_kaynak').textContent=`Canlı arşiv: ${C.length.toLocaleString('tr-TR')} maç (19 Ekim'den beri canlı kaydedilen ve maç önü son oranı olan maçlar). Canlı oranlar 5 dakikalık noktalarda tutulur; 68. dakika yazılırsa 70. dakikadaki anlar aranır. Yakınlık düğmeleri hem maç önü hem canlı oranlara uygulanır.`;
+function cbul(){
+ const h=document.getElementById('c_hata');h.textContent='';const g=i=>say(document.getElementById(i).value);
+ const dk=Math.round(g('c_dk')),se=Math.round(g('c_se')),sd=Math.round(g('c_sd'));const o=[g('c_o1'),g('c_ox'),g('c_o2')];
+ if(!(dk>=0&&dk<=95)){h.textContent='Dakikayı yaz (0–90).';return}
+ if(!(se>=0)||!(sd>=0)){h.textContent='Skoru yaz (ör. 0 ve 0).';return}
+ if(o.some(x=>!(x>1.0&&x<100))){h.textContent='Maç önü üç oranı da yaz.';return}
+ const b=Math.min(90,Math.round(dk/5)*5);const L=[g('c_l1'),g('c_lx'),g('c_l2'),g('c_a'),g('c_u')].map((v,j)=>[v,3+j]).filter(([v])=>v>1.0&&v<500);
+ const yk=(v,w)=>Math.abs(v-w)<=w*CTOL;const A=[];
+ for(const r of C){if(!yk(r[0],o[0])||!yk(r[1],o[1])||!yk(r[2],o[2]))continue;const f=r[8];
+  for(let i=0;i<f.length;i+=8){if(f[i]!==b)continue;if(f[i+1]!==se||f[i+2]!==sd)break;if(r[5]<se||r[6]<sd)break;
+   if(L.every(([v,j])=>f[i+j]>1&&yk(f[i+j],v)))A.push([r,f.slice(i,i+8)]);break}}
+ cVar=true;const n=A.length,S=document.getElementById('c_sonuc');
+ if(!n){S.innerHTML='<div class="kart"><p class="say">Bu ana benzeyen maç bulunamadı.</p><p class="not">Daha geniş aralık (±%15, ±%25) dene'+(L.length?' ya da canlı oranları boşalt':'')+'. Canlı arşiv şimdilik küçük, her gün büyüyor.</p></div>';return}
+ let e=0,x=0,d=0,yg=0,k0=0,k1=0,k2=0,evg=0,dpg=0,u25=0,u35=0,kg=0,deg=0;const sk={};
+ const now=se>sd?0:se==sd?1:2;
+ for(const[r] of A){const fe=r[5],fd=r[6],kal=fe+fd-se-sd;
+  if(fe>fd)e++;else if(fe==fd)x++;else d++;const son=fe>fd?0:fe==fd?1:2;if(son!==now)deg++;
+  if(kal>0)yg++;if(kal==0)k0++;else if(kal==1)k1++;else k2++;if(fe>se)evg++;if(fd>sd)dpg++;
+  if(fe+fd>=3)u25++;if(fe+fd>=4)u35++;if(fe>0&&fd>0)kg++;const q=fe+'-'+fd;sk[q]=(sk[q]||0)+1}
+ const en=Object.entries(sk).sort((a,b)=>b[1]-a[1]).slice(0,6);const fz=v=>v>1?v.toFixed(2).replace('.',','):'–';
+ S.innerHTML=`<div class="kart"><p class="say"><b>${n}</b> benzer an bulundu <span class="not">(${b}. dakika, ${se}-${sd})</span></p>
+ ${n<30?'<div class="uyari">Maç sayısı az (30 altı). Yüzdeler şanstan etkilenebilir; daha geniş aralık dene ya da aşağıdan maçlara tek tek bak.</div>':''}
+ <h2>Maç nasıl bitti</h2>${satir('Ev kazandı',e,n)}${satir('Berabere',x,n)}${satir('Deplasman kazandı',d,n)}${satir('Sonuç bu andakinden değişti',deg,n)}</div>
+ <div class="kart"><h2>Bu andan sonra</h2>${satir('En az 1 gol daha oldu',yg,n)}${satir('Hiç gol olmadı',k0,n)}${satir('Tam 1 gol daha',k1,n)}${satir('2 ve üstü gol daha',k2,n)}${satir('Ev en az 1 gol daha attı',evg,n)}${satir('Deplasman en az 1 gol daha attı',dpg,n)}</div>
+ <div class="kart"><h2>Maç sonu toplam</h2>${satir('En az 3 gol (2,5 Üst)',u25,n)}${satir('En az 4 gol (3,5 Üst)',u35,n)}${satir('KG Var',kg,n)}${satir('KG Yok',n-kg,n)}
+ <h2 style="margin-top:12px">En sık maç sonu skorları</h2><div class="skor">${en.map(([k,v])=>`<span>${k} · %${yz(v,n)}</span>`).join('')}</div></div>
+ <div class="kart"><button class="goster" id="c_goster">Bulunan ${n} maçı göster</button><div id="c_liste"></div></div>`;
+ document.getElementById('c_goster').onclick=function(){const Ld=document.getElementById('c_liste');if(Ld.innerHTML){Ld.innerHTML='';this.textContent=`Bulunan ${n} maçı göster`;return}
+  Ld.innerHTML=`<table class="liste">${A.slice(-500).reverse().map(([r,f])=>{const[t,ev,dp,lg]=(r[7]||'|||').split('|');return `<tr><td>${t}</td><td>${ev} – ${dp}<div class="or">${lg?lg+'<br>':''}Maç önü ${fz(r[0])} · ${fz(r[1])} · ${fz(r[2])}<br>${f[0]}. dk canlı ${fz(f[3])} · ${fz(f[4])} · ${fz(f[5])} &nbsp; 2,5 A/Ü ${fz(f[6])} / ${fz(f[7])}</div></td><td class="sk">${r[5]}-${r[6]}<div class="or">İY ${r[3]}-${r[4]}</div></td></tr>`}).join('')}</table>`;this.textContent='Listeyi gizle'};
+}
+document.getElementById('c_bul').onclick=cbul;
+document.getElementById('c_temizle').onclick=()=>{document.querySelectorAll('#canli input').forEach(i=>i.value='');document.getElementById('c_sonuc').innerHTML='';document.getElementById('c_hata').textContent='';cVar=false;window.scrollTo(0,0)};
+document.querySelectorAll('#canli input').forEach(i=>i.addEventListener('keydown',ev=>{if(ev.key==='Enter')cbul()}));
+document.querySelectorAll('#onu input').forEach(i=>i.addEventListener('keydown',ev=>{if(ev.key==='Enter')bul()}));
+</script></body></html>
