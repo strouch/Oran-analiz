@@ -544,6 +544,8 @@ function ciz(){
   $('#tarih').textContent=gunYaz(gun)+(zaman?' · '+zaman.toTimeString().slice(0,5)+' güncellendi':'');
   const G=[...new Set([...gunler,gun,yerel(new Date())])].sort().slice(-5);
   const ligler=[...new Set(((veri&&veri.maclar)||[]).map(m=>m.lig))].sort();
+  // 7 Aralik: hatirlanan lig o gun yoksa liste bos kaliyordu; secim kendiliginden 'Butun ligler'e doner
+  if(fLig&&ligler.length&&!ligler.includes(fLig)){fLig='';sakla('fLig','')}
   const saatler=[...new Set(((veri&&veri.maclar)||[]).filter(m=>!fLig||m.lig===fLig).map(m=>m.saat).filter(Boolean))].sort();
   if(fSaat&&fSaat!=='ilk11'&&!saatler.includes(fSaat))fSaat='';
   $('#filtre').innerHTML=`<button data-fmod="tum" class="${fMod==='tum'?'sec':''}">Tümü</button><button data-fmod="takip" class="${fMod==='takip'?'sec':''}">⭐ Takip${takip.size?' ('+takip.size+')':''}</button><button data-saglik="1">📈 Sağlık</button><select id="ligsec" aria-label="Lig seç"><option value="">Bütün ligler</option>${ligler.map(l=>`<option${l===fLig?' selected':''}>${esc(l)}</option>`).join('')}</select><select id="saatsec" aria-label="Saat seç"><option value="">Bütün saatler</option><option value="ilk11"${fSaat==='ilk11'?' selected':''}>✅ İlk 11 gelenler</option>${saatler.map(x=>`<option${x===fSaat?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
