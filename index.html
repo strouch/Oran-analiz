@@ -444,9 +444,10 @@ function detay(m){
       for(const [t,ad] of [['ev',mb.ev_ad||m.ev],['dep',mb.dep_ad||m.dep]]){
         const F=(mb.form||{})[t]||[];if(!F.length)continue;
         const ozet=F.map(r=>sonuc(r,ad)).join('');
-        h+=`<div class="kart"><div class="baslik">${esc(ad)} · SON ${F.length} MAÇ</div><div style="display:flex;gap:4px">${[...ozet].map(x=>`<span class="h h${x}" style="width:24px;font-weight:800;text-align:center;border-radius:5px;font-size:12px;color:#0b1410">${x}</span>`).join('')}</div><div>${F.map(r=>satir(r,ad)).join('')}</div></div>`;
+        h+=`<div class="kart"><div class="baslik">${esc(ad)} · SON ${F.length} MAÇ</div><div style="display:flex;gap:4px">${[...ozet].reverse().map(x=>`<span class="h h${x}" style="width:24px;font-weight:800;text-align:center;border-radius:5px;font-size:12px;color:#0b1410">${x}</span>`).join('')}</div><div>${F.map(r=>satir(r,ad)).join('')}</div></div>`;
       }
       const H=mb.h2h||[];
+      if(!H.length&&mb.form)h+=`<div class="kart"><div class="baslik">ARALARINDAKİ MAÇLAR</div><div class="metin">Bu iki takım daha önce resmi maçta karşılaşmamış (Mackolik kaydında yok).</div></div>`;
       if(H.length){
         const ea=mb.ev_ad||m.ev;let g=0,b=0,y=0,gol=0,n=0;
         for(const r of H){const x=sonuc(r,ea);if(x==='G')g++;else if(x==='B')b++;else if(x==='M')y++;const s=(r[2]||'').split('-').map(Number);if(s.length===2&&!isNaN(s[0])&&!isNaN(s[1])){gol+=s[0]+s[1];n++}}
