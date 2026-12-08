@@ -185,7 +185,9 @@ async function canliAl(){
 }
 function canliIsle(){
   if(!veri||!canli||!canli.maclar)return;
-  for(const m of veri.maclar||[]){const c=canli.maclar[m.kod];if(!c)continue;m.cn=c;m.mds=Object.assign({},m.mds||{},{d:c.d,s:c.s||(m.mds&&m.mds.s),iy:c.iy||(m.mds&&m.mds.iy),dk:c.dk,kk:c.kk})}
+  // 8 Aralik: PC'nin interneti kesilince canli veri 19:54'te donup kaldi. 20 dk'dan eski canli veride 'canli' maclar gosterilmez (bitenler kalir).
+  const bayat=canli.ms&&Date.now()-canli.ms>20*60000;
+  for(const m of veri.maclar||[]){const c=canli.maclar[m.kod];if(!c||(bayat&&c.d!=='post'))continue;m.cn=c;m.mds=Object.assign({},m.mds||{},{d:c.d,s:c.s||(m.mds&&m.mds.s),iy:c.iy||(m.mds&&m.mds.iy),dk:c.dk,kk:c.kk})}
 }
 // 6 Aralik (Ersoy 'kirmizi kart gorunce aninda uyari gelsin, Telegram'i iptal et'): canli veride kirmizi kart sayisi artinca
 // ustte uyari seridi + titresim + (izin verildiyse) telefon bildirimi. Uygulama acikken calisir.
