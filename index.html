@@ -362,7 +362,7 @@ function kuponKart(){const L=(kupon&&kupon.kuponlar)||[];if(!L.length)return '';
   let a=false;try{a=localStorage.getItem('kuponAcik')==='1'}catch(e){}
   return `<details class="bitenler" ${a?'open':''} ontoggle="try{localStorage.setItem('kuponAcik',this.open?'1':'0')}catch(e){}"><summary><span>🎟️ Kuponlar · ${L.length}</span>${t+y?`<span class="b-oz ${t/(t+y)>=.75?'iyi':t/(t+y)>=.6?'orta':'kotu'}">✓ ${t}/${t+y}</span>`:''}<span class="canli-dug b-dug"><span class="ac">Göster ▼</span><span class="kp">Gizle ▲</span></span></summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">${h}<div class="not">PC'nin seçimi: ilk 11'i açıklanan maçlarda en az iki analiz grubunun aynı dediği tahminlerden, oranlara göre tutma ihtimali en yüksek olanı. Kadro modeli itiraz ettiğinde (ilk 11'e göre ihtimal 3+ puan düşükse) “ev sahibi / deplasman kaybetmez” seçimi kupona alınmaz. Kuponun tamamının tutma ihtimali maçların ihtimallerinin çarpımıdır.</div></div></details>`}
 function liste(){
-  let M=((veri&&veri.maclar)||[]).filter(m=>!(m.radarOnly&&bitti(m)&&!(m.mds&&m.mds.s)));
+  let M=((veri&&veri.maclar)||[]).filter(m=>!(m.radarOnly&&!m.cn&&m.bas&&Date.now()>=m.bas));/* 9 Aralik: radar maclarinin canli verisi yok; baslayinca listeden duser */
   if(fMod==='takip')M=M.filter(m=>takip.has(String(m.kod)));
   if(fLig)M=M.filter(m=>m.lig===fLig);
   if(fSaat==='ilk11')M=M.filter(m=>m.ilk11_ek||(m.mk&&m.mk.ilk11));
