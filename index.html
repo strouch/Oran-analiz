@@ -217,7 +217,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-bildirim]'
 async function yukle(sessiz){
   try{const g=await al('veri/gunler.json');gunler=g.gunler||[]}catch(e){}
   ligYuk=null;for(const k in GV)delete GV[k];
-  try{veri=await al('veri/'+gun+'.json');zaman=new Date()}catch(e){veri={gun,maclar:[]};zaman=new Date()}
+  try{veri=await al('veri/'+gun+'.json');zaman=new Date()}catch(e){veri={gun,maclar:[]};zaman=new Date()}radarEkle(veri);
   kupon=null;try{kupon=await al('veri/kupon_'+gun+'.json')}catch(e){}
   if(!saglik||Date.now()-(saglik._t||0)>3600000){try{saglik=await al('veri/saglik.json');saglik._t=Date.now()}catch(e){}}
   if(gun===yerel(new Date())&&!canli)await canliAl();
@@ -329,6 +329,7 @@ function rozet(m){
   if(canliMi(m))return{t:(m.mds.s||'0-0')+' · '+(m.mds.dk||'canlı'),canli:true};
   if(m.mds&&m.mds.d==='post'&&m.mds.s){const ts=tutanSay(m);return{t:m.mds.s+(ts?' · ✓'+ts[0]+'/'+ts[1]:''),gri:true,skor:true,oran:ts?ts[0]/ts[1]:null}}
   if(m.sonuc&&m.sonuc.skor)return{t:m.sonuc.skor.split(' ')[0],gri:true,skor:true};
+  if(m.radarOnly){const x=radarBul(m);return x?{t:'🎯 3,5 Üst %'+x.p,gri:x.p<42}:{t:'Radar',gri:true}}
   if(bitti(m)&&gun===yerel(new Date()))return{t:'Sonuç gelmedi · ertelenmiş olabilir',gri:true};
   const B=bolumle(m.satirlar);const G=gucluSay(B),OL=ortakler(B);const og=OL.find(x=>(G.get(adN(x.ad))||0)>=2);const o=og||OL[0];if(o)return{t:(og?'💪 ':'')+o.ad.replace(/\s*\(.*?\)/,'')+' %'+gy(m,o.ad,o.y)};
   const k=kurallar(B)[0];if(k&&k.y)return{t:k.ad+' %'+gy(m,k.ad,k.y)};
@@ -337,13 +338,19 @@ function rozet(m){
 
 // ---- liste ----
 // 7 Aralik (Ersoy 'sistem her seyi otomatik yapsin'): PC ilk 11'i gelen maclardan guclu tahminlerle 2-3 macli kupon secer
+function radarSaat(x){return new Date(x.bas).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'})}
+function radarBul(m){return ((veri&&veri.radar)||[]).find(z=>String(z.kod)===String(m.kod))}
+function radarEkle(v){/* 9 Aralik (Ersoy '3'): radarda olup gunun listesinde olmayan maclar listeye hafif kart olarak girer */
+  if(!v||!Array.isArray(v.radar))return;const M=v.maclar=v.maclar||[];const K=new Set(M.map(m=>String(m.kod)));
+  for(const x of v.radar){if(!x||!x.bas||K.has(String(x.kod)))continue;K.add(String(x.kod));
+    M.push({kod:x.kod,bas:x.bas,saat:radarSaat(x),ev:x.ev,dep:x.dep,lig:x.lig||'Diğer',satirlar:[],radarOnly:true,mds:null,sonuc:null})}}
 function radarModel(x){const L=[];if(x.k1)L.push('🔥 K1 modeli: 3,5Ü <b>%59</b> · 2,5Ü %78');if(x.k2)L.push('🔥 K2 modeli: 3,5Ü <b>%54</b> · 2,5Ü %74');if(x.k3)L.push('🔥 K3 modeli: 3,5Ü <b>%58</b> · 2,5Ü %74');if(x.k4)L.push('🔥 K4 modeli: 3,5Ü <b>%51</b> · 2,5Ü %75');if(x.skm)L.push('📈 Skor modeli: KG Var <b>%73</b> · 2,5Ü <b>%76</b> · 3,5Ü %54');if(x.skm20)L.push('📈 Skor modeli 2-0/0-2 (kör testte, 22 maç): KG Var %77 · 2,5Ü %86');if(x.sakin)L.push('<span style="color:#7fb8ff">🟦 Skor oranları sakin → Ev kazanır %50 (oran %43) · Deplasman kazanamaz %75 (oran %68)</span>');if(x.kg0011&&!x.skm)L.push('📈 0-0 / 1-1 oranı yükseldi, KG sabit → KG Var %64 (oran %58)');if(x.dus0011)L.push('<span style="color:#7fb8ff">🧊 0-0 / 1-1 oranı düştü → 3,5 Alt %69 (oran %66)'+(x.kgyok?' · KG Yok %51 (oran %44)':'')+'</span>');if(x.yer10&&x.yer20)L.push('<span style="color:#7fb8ff">🧊 1-0, 0-1, 2-0, 0-2 oranları yerinde: 3,5 Alt eğilimi — 315 maçta 3,5Ü %31, oran %36 diyordu (kör testte)</span>');return L}
 function radarSat(x,M){const m=M.find(z=>String(z.kod)===String(x.kod));const sa=new Date(x.bas).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'});
   const ok=(a,b)=>b==null||a==null?'':a>b?' <span style="color:#5fd39a">▲</span>':a<b?' <span style="color:#ff8a8a">▼</span>':'';
   const ic=`<span class="takimlar" style="flex:1;min-width:0"><span>${esc(sa)} · ${esc(x.ev)} – ${esc(x.dep)}</span><span class="not">${x.lig?esc(x.lig):''}${x.sabit?' · 🔒 sabit':''}</span>${x.p_son!=null&&Math.abs(x.p_son-x.p)>=3?`<span class="not" style="color:#f5c86b">⚠️ kilitten sonra 3,5 Üst %${x.p} → %${x.p_son}${x.p25_son!=null&&x.p25!=null?' · 2,5 Üst %'+x.p25+' → %'+x.p25_son:''}</span>`:''}</span><span class="sag" style="text-align:right;min-width:92px"><span>3,5 Üst <b style="font-size:19px;color:${x.p>=50?'#5fd39a':x.p>=42?'#f5c86b':'var(--yazi)'}">%${x.p}</b>${ok(x.p,x.p_ac)}</span><span>2,5 Üst <b style="font-size:16px">${x.p25!=null?'%'+x.p25:'–'}</b>${ok(x.p25,x.p25_ac)}</span></span>`;
   return m?`<button class="mac" data-kod="${esc(x.kod)}" style="display:flex;gap:8px">${ic}</button>`:`<div class="mac" style="display:flex;gap:8px;cursor:default">${ic}</div>`}
 function radarKart(){/* 8-9 Aralik (Ersoy): 3,5 Ust radari - tum bulten, sadece ihtimaller */
-  const R=((veri&&veri.radar)||[]).filter(x=>x.bas>Date.now());if(!R.length)return '';const M=(veri&&veri.maclar)||[];
+  const R=((veri&&veri.radar)||[]).filter(x=>x.bas>Date.now()&&(!fLig||(x.lig||'Diğer')===fLig)&&(!fSaat||(fSaat==='ilk11'?!!x.sabit:radarSaat(x)===fSaat))&&(fMod!=='takip'||takip.has(String(x.kod))));if(!R.length)return '';const M=(veri&&veri.maclar)||[];
   const L=R.slice().sort((a,b)=>b.p-a.p||a.bas-b.bas).slice(0,25);let a=false;try{a=localStorage.getItem('radarAcik')==='1'}catch(e){}
   return `<details class="bitenler" ${a?'open':''} ontoggle="try{localStorage.setItem('radarAcik',this.open?'1':'0')}catch(e){}"><summary><span>🎯 3,5 Üst radarı · ${R.length} maç</span><span class="b-oz iyi">en yüksek %${L[0].p}</span><span class="canli-dug b-dug"><span class="ac">Göster ▼</span><span class="kp">Gizle ▲</span></span></summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${L.map(x=>radarSat(x,M)).join('')}<div class="not">Bültendeki tüm maçlar, 3,5 Üst ihtimaline göre (en yüksek 25). İhtimaller oranlardan, kendi arşivimizle düzeltilmiş; 5 dakikada bir güncellenir, ilk 11 açıklanınca 🔒 sabitlenir. ▲▼ açılışa göre.</div></div></details>`}
 function kuponKart(){const L=(kupon&&kupon.kuponlar)||[];if(!L.length)return '';
@@ -355,7 +362,7 @@ function kuponKart(){const L=(kupon&&kupon.kuponlar)||[];if(!L.length)return '';
   let a=false;try{a=localStorage.getItem('kuponAcik')==='1'}catch(e){}
   return `<details class="bitenler" ${a?'open':''} ontoggle="try{localStorage.setItem('kuponAcik',this.open?'1':'0')}catch(e){}"><summary><span>🎟️ Kuponlar · ${L.length}</span>${t+y?`<span class="b-oz ${t/(t+y)>=.75?'iyi':t/(t+y)>=.6?'orta':'kotu'}">✓ ${t}/${t+y}</span>`:''}<span class="canli-dug b-dug"><span class="ac">Göster ▼</span><span class="kp">Gizle ▲</span></span></summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">${h}<div class="not">PC'nin seçimi: ilk 11'i açıklanan maçlarda en az iki analiz grubunun aynı dediği tahminlerden, oranlara göre tutma ihtimali en yüksek olanı. Kadro modeli itiraz ettiğinde (ilk 11'e göre ihtimal 3+ puan düşükse) “ev sahibi / deplasman kaybetmez” seçimi kupona alınmaz. Kuponun tamamının tutma ihtimali maçların ihtimallerinin çarpımıdır.</div></div></details>`}
 function liste(){
-  let M=(veri&&veri.maclar)||[];
+  let M=((veri&&veri.maclar)||[]).filter(m=>!(m.radarOnly&&bitti(m)&&!(m.mds&&m.mds.s)));
   if(fMod==='takip')M=M.filter(m=>takip.has(String(m.kod)));
   if(fLig)M=M.filter(m=>m.lig===fLig);
   if(fSaat==='ilk11')M=M.filter(m=>m.ilk11_ek||(m.mk&&m.mk.ilk11));
@@ -367,7 +374,7 @@ function liste(){
     const S={};for(const m of ms){(S[m.saat]=S[m.saat]||[]).push(m)}
     return `<section class="lig" style="--lr:${renk(lig)}"><div class="lig-bas"><span><i class="lnokta"></i>${esc(lig)}</span></div>`+
       Object.entries(S).sort().map(([sa,xs])=>`<div class="saat">${esc(sa)}</div>`+xs.map(m=>{const r=rozet(m);
-        return `<button class="mac" data-kod="${esc(m.kod)}"><span class="takimlar"><span><i class="tn" style="background:${forma(m.ev)}"></i>${esc(m.ev)}</span><span><i class="tn" style="background:${forma(m.dep)}"></i>${esc(m.dep)}</span></span><span class="sag">${r.skor?`<span class="skor ${r.oran==null?'':r.oran>=.75?'s-iyi':r.oran>=.6?'s-orta':'s-kotu'}">${esc(r.t)}</span>`:`<span class="rozet${r.gri?' gri':''}${r.canli?' canli':''} ${r.canli||r.gri?'':rTur(r.t)}">${r.canli?'<i class="nabiz"></i>':''}${esc(r.t)}</span>`}${m.derbi?'<span class="not">derbi</span>':''}${m.sabah&&!m.sonuc?'<span class="not">ön analiz</span>':''}${takip.has(String(m.kod))?'<span class="not" style="color:#f5c86b">⭐ takipte</span>':''}${m.cn&&canliMi(m)&&kkSay(m.cn)?`<span class="not" style="color:#ff7a7a">🟥 ${kkSay(m.cn)} kırmızı kart</span>`:''}${m.cn&&m.cn.uyari&&m.cn.uyari.length&&canliMi(m)?'<span class="not" style="color:#f5c86b">🧪 canlı kural</span>':''}${m.ilk11_ek||(m.mk&&m.mk.ilk11)?'<span class="not">ilk 11 geldi</span>':''}</span></button>`}).join('')).join('')+'</section>';
+        return `<button class="mac" data-kod="${esc(m.kod)}"><span class="takimlar"><span><i class="tn" style="background:${forma(m.ev)}"></i>${esc(m.ev)}</span><span><i class="tn" style="background:${forma(m.dep)}"></i>${esc(m.dep)}</span></span><span class="sag">${r.skor?`<span class="skor ${r.oran==null?'':r.oran>=.75?'s-iyi':r.oran>=.6?'s-orta':'s-kotu'}">${esc(r.t)}</span>`:`<span class="rozet${r.gri?' gri':''}${r.canli?' canli':''} ${r.canli||r.gri?'':rTur(r.t)}">${r.canli?'<i class="nabiz"></i>':''}${esc(r.t)}</span>`}${m.derbi?'<span class="not">derbi</span>':''}${m.radarOnly?'<span class="not">sadece radar</span>':''}${m.sabah&&!m.sonuc?'<span class="not">ön analiz</span>':''}${takip.has(String(m.kod))?'<span class="not" style="color:#f5c86b">⭐ takipte</span>':''}${m.cn&&canliMi(m)&&kkSay(m.cn)?`<span class="not" style="color:#ff7a7a">🟥 ${kkSay(m.cn)} kırmızı kart</span>`:''}${m.cn&&m.cn.uyari&&m.cn.uyari.length&&canliMi(m)?'<span class="not" style="color:#f5c86b">🧪 canlı kural</span>':''}${m.ilk11_ek||(m.mk&&m.mk.ilk11)?'<span class="not">ilk 11 geldi</span>':''}</span></button>`}).join('')).join('')+'</section>';
   }).join('');};
   const C=M.filter(m=>canliMi(m)&&!bitti(m)),A=M.filter(m=>!bitti(m)&&!canliMi(m)),Bt=M.filter(bitti);
   const bitT=[0,0];for(const m of Bt){const t=tutanSay(m);if(t){bitT[0]+=t[0];bitT[1]+=t[1]}}
@@ -393,8 +400,9 @@ function detay(m){
   if(m.p)h+=`<div><div class="not" style="margin-bottom:6px;font-weight:600">GOL MODELİNE GÖRE SONUÇ</div><div class="cubuk"><span style="width:${p[0]*100}%;background:#7ee2a8"></span><span style="width:${p[1]*100}%;background:#5b6f64"></span><span style="width:${p[2]*100}%;background:#f0a35e"></span></div><div class="cubuk-yazi"><span>1 · ${pct(p[0])}</span><span>X · ${pct(p[1])}</span><span>2 · ${pct(p[2])}</span></div></div>`;
   h+='</div>';
   if(m.sabah&&!m.sonuc)h+=`<div class="kart"><div class="baslik">ÖN ANALİZ · ${esc(m.sabah)} ORANLARIYLA</div><div class="metin">İlk 11 açıklanınca maç notu gelir ve bu analiz son oranlarla kendiliğinden yenilenir.</div></div>`;
+  if(m.radarOnly)h+=`<div class="kart"><div class="baslik">SADECE RADAR</div><div class="metin">Bu maç analiz yaptığımız liglerden değil. Burada sadece 3,5 Üst radarı bilgisi var.</div></div>`;
   if(B.derbi)h+=`<div class="kart" style="background:#3a1d1d"><div class="baslik" style="color:#f5b3b3">DERBİ</div><div class="metin">${esc(B.derbi.bas.join(' ')+'\n'+B.derbi.mad.join('\n'))}</div></div>`;
-  const sek=(m.cn?['Canlı']:[]).concat(!m.cn&&m.olay&&(m.olay.olay||[]).length?['Olaylar']:[]).concat(['Analiz','Form','Oranlar','Kadro','Eksikler']).concat(m.sonuc?['Sonuç']:[]);
+  const sek=m.radarOnly?(m.cn?['Canlı','Analiz']:['Analiz']):(m.cn?['Canlı']:[]).concat(!m.cn&&m.olay&&(m.olay.olay||[]).length?['Olaylar']:[]).concat(['Analiz','Form','Oranlar','Kadro','Eksikler']).concat(m.sonuc?['Sonuç']:[]);
   if(!sek.includes(sekme))sekme='Analiz';
   h+=`<div class="sekmeler">${sek.map(s=>`<button class="sekme${s===sekme?' sec':''}" data-sekme="${s}">${s}</button>`).join('')}</div>`;
   if(sekme==='Canlı'&&m.cn){
@@ -544,7 +552,7 @@ async function ligGunler(){const L=[...new Set([...gunler,gun])].sort();const ek
 function ligSayfa(lig){
   if(!ligYuk){ligYuk=ligGunler().then(()=>{ligYuk='tamam';if(location.hash.startsWith('#lig-'))ciz()});}
   const hazir=ligYuk==='tamam';const T_=[];
-  for(const g of Object.keys(GV).sort())for(const m of (GV[g].maclar||[]))if(m.lig===lig)T_.push([g,m]);
+  for(const g of Object.keys(GV).sort())for(const m of (GV[g].maclar||[]))if(m.lig===lig&&!m.radarOnly)T_.push([g,m]);
   let h=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><button class="geri" id="geri" aria-label="Geri"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e8f1ec" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button><b style="font-size:18px">${esc(lig)}</b></div>`;
   let T=null;for(const [g,m] of T_){const x=m.mb&&m.mb.tablo;if(x&&x.satirlar&&x.satirlar.length&&(!T||String(x.zaman||'')>String(T.zaman||'')))T=x}
   if(T)h+=`<div class="kart"><div class="baslik">PUAN DURUMU${T.zaman?' · '+esc(T.zaman):''}</div><table class="tablo"><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Av</th><th>P</th></tr>${T.satirlar.map(s=>`<tr><td>${s[0]}</td><td><i class="tn" style="background:${forma(s[1])}"></i>${esc(s[1])}</td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td>${esc(s[9])}</td><td><b>${esc(s[10])}</b></td></tr>`).join('')}</table><div class="not">Mackolik · ilk 11'i gelen maçlarla birlikte güncellenir</div></div>`;
