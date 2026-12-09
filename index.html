@@ -300,8 +300,10 @@ function saglikSayfa(){const S=saglik;
   if(!S)return h+'<div class="bos">Henüz veri yok.</div>';
   const dr=d=>`<span class="dr ${d==='oranlardan iyi'?'dr-iyi':d==='oranların gerisinde'?'dr-kotu':d==='az veri'?'dr-az':'dr-ayni'}">${esc(d)}</span>`;
   const G=S.gruplar.filter(g=>!g.kod.startsWith('kör:')),K=S.gruplar.filter(g=>g.kod.startsWith('kör:'));
-  const tab=L=>`<table class="sg-tab"><tr><th>Grup</th><th>Maç</th><th>Tuttu</th><th>Oranlar</th><th></th></tr>${L.map(g=>`<tr><td>${esc(g.ad)}</td><td>${g.n}</td><td><b>%${Math.round(g.tuttu)}</b></td><td>%${Math.round(g.oran)}</td><td>${dr(g.durum)}</td></tr>`).join('')}</table>`;
+  const tab=L=>`<table class="sg-tab"><tr><th>Grup</th><th>Maç</th><th>Tuttu</th><th>Oranlar</th><th></th></tr>${L.map(g=>`<tr><td>${esc(g.ad)}${g.tip==='bagimsiz'?' <span class="not">· oran dışı</span>':''}</td><td>${g.n}</td><td><b>%${Math.round(g.tuttu)}</b></td><td>%${Math.round(g.oran)}</td><td>${dr(g.durum)}</td></tr>`).join('')}</table>`;
   h+=`<div class="kart"><div class="baslik">ANALİZ GRUPLARI</div>${tab(G)}</div>`;
+  const KL=S.kalibrasyon||[];   /* 9 Aralik: 'yuzde X dedigimiz tahminler gercekte kac geldi' */
+  if(KL.length)h+=`<div class="kart"><div class="baslik">DEDİĞİMİZ % GERÇEKTE KAÇ GELDİ</div><table class="sg-tab"><tr><th>Dedik</th><th>Maç</th><th>Geldi</th><th>Oranlar</th></tr>${KL.map(k=>`<tr><td>${esc(k.aralik)}</td><td>${k.n}</td><td><b style="color:${k.geldi>=k.dedik-3?'var(--yesil)':'var(--turuncu)'}">%${Math.round(k.geldi)}</b></td><td>%${Math.round(k.oran)}</td></tr>`).join('')}</table></div>`;
   if(K.length)h+=`<div class="kart"><details><summary class="baslik" style="cursor:pointer">KÖR TEST KURALLARI (${K.length}) ▾</summary>${tab(K.filter(g=>g.n>=10))}</details></div>`;
   const M=Object.entries(S.madde||{}).filter(([k,v])=>v.n>=30);const ad=k=>{const [g,a]=k.split('|');return ({ortak:'Ortak',kural:'Kural',golmodel:'Gol modeli',golfav:'Gol modeli (fav.)',oyuncumodel:'Kadro modeli'}[g]||g)+': '+a.charAt(0).toLocaleUpperCase('tr')+a.slice(1)};
   const ls=(L,bs)=>L.length?`<div class="kart"><div class="baslik">${bs}</div><div class="liste">${L.map(([k,v])=>`<div><span>${esc(ad(k))}<br><span class="not">${v.n} maç</span></span><span>%${Math.round(v.tuttu)} <span class="not">/ oranlar %${Math.round(v.oran)}</span></span></div>`).join('')}</div></div>`:'';
