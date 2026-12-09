@@ -320,7 +320,7 @@ function olayKart(m,L){const O=(L||[]).slice().sort((x,y)=>(parseInt(x[0])||0)-(
     const yazi=`${ik(o[1],o[2])}${o[4]?' '+esc(o[4]):''}${sk}`;
     return `<div class="fx" style="grid-template-columns:1fr 40px 1fr"><span class="e">${o[3]==='home'?yazi:''}</span><b class="not">${esc(o[0]||'')}'</b><span>${o[3]==='away'?yazi:''}</span></div>`}).join('');
   return `<div class="kart"><div class="baslik">MAÇ OLAYLARI</div><div class="fx" style="grid-template-columns:1fr 40px 1fr;border-top:0"><span class="e not">${esc(m.ev)}</span><span></span><span class="not">${esc(m.dep)}</span></div>${sat}<div class="not">⚽ gol · (P) penaltı · (KK) kendi kalesine · 🟨 sarı · 🟥 kırmızı · 🔄 oyuncu değişikliği · Mackolik</div></div>`}
-function canliMi(m){return !!(m.mds&&m.mds.d==='live')}
+function canliMi(m){if(!(m.mds&&m.mds.d==='live'))return false;const b=Number(m.bas)||0,t=Date.now();return !b||(t>=b-5*60e3&&t<=b+4*3600e3)}/* 9 Aralik: Mackolik baslamamis maci (orn. 'DUR') canli gosteriyordu; mac saati gelmeden canli sayilmaz */
 function bitti(m){return (m.mds&&m.mds.d==='post')||(!m.mds&&m.sonuc&&m.sonuc.skor)||(!!m.bas&&Date.now()-m.bas>150*60000&&!canliMi(m))}   // 6 Aralik: skoru gelmeyen / ertelenen mac da 2,5 saat sonra bitenlere gecer
 // 6 Aralik: rozet rengi tahminin turune gore (gol alt = mavi, gol ust / gol olur = yesil, sonuc = turuncu, guclu = altin)
 const yR=y=>y>=85?'#7ee2a8':y>=78?'#5fd3c4':y>=70?'#f5c86b':'#f0a35e';
