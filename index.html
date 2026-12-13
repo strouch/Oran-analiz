@@ -216,6 +216,8 @@ function kkUyar(m,c){
   try{if('Notification' in window&&Notification.permission==='granted'){const o={body:yazi,tag:'kk-'+m.kod,renotify:true};navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(baslik,o):new Notification(baslik,o)).catch(()=>{}):new Notification(baslik,o)}}catch(e){}
 }
 document.addEventListener('click',e=>{const u=e.target.closest('#kkuyari');if(!u)return;u.className='';if(!e.target.closest('.kk-kapat')&&u.dataset.kod){sekme='Canlı';location.hash='m-'+u.dataset.kod;window.scrollTo(0,0)}});
+let fSaglam=false;/* 13 Ara 23:27 (Ersoy): ustteki 'sağlam' dugmesi -> sadece saglam secimli maclar */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-saglam]');if(!b)return;fSaglam=!fSaglam;try{ciz();window.scrollTo(0,0)}catch(_){}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bildirim]');if(!b||!('Notification' in window))return;Notification.requestPermission().then(()=>ciz())});
 let yukleniyor=null,hataVar=false;
 function yukle(sessiz){if(yukleniyor)return yukleniyor;yukleniyor=_yukle(sessiz).catch(e=>{hataVar=true;try{ciz()}catch(_){}}).finally(()=>{yukleniyor=null});return yukleniyor}
@@ -394,9 +396,12 @@ function kuponKart(){const L=(kupon&&kupon.kuponlar)||[];if(!L.length)return '';
 function liste(){
   let M=((veri&&veri.maclar)||[]).filter(m=>!(m.radarOnly&&!m.cn&&m.bas&&Date.now()>=m.bas));/* 9 Aralik: radar maclarinin canli verisi yok; baslayinca listeden duser */
   if(fMod==='takip')M=M.filter(m=>takip.has(String(m.kod)));
+  const saglamMi=m=>{try{return secimler(m).filter(x=>x.s==='s').length>=3}catch(e){return false}};/* sadece en saglamlar: 3+ saglam secim (cok onay) */
+  const tumM=M;if(fSaglam)M=M.filter(saglamMi);
   if(fLig)M=M.filter(m=>m.lig===fLig);
   if(fSaat==='ilk11')M=M.filter(m=>m.ilk11_ek||(m.mk&&m.mk.ilk11));
   else if(fSaat)M=M.filter(m=>m.saat===fSaat);
+  if(!M.length&&fSaglam)return '<div class="ozet"><button class="oz o5" data-saglam="1" style="outline:2px solid #f5c86b">🔥 En sağlamlar · kapat ✕</button></div><div class="bos">Bu günde en sağlam (çoklu onaylı) maç yok.</div>';
   if(!M.length&&(veri&&veri.maclar||[]).length)return '<div class="bos">'+(fMod==='takip'?'Takipte maç yok.':fSaat==='ilk11'?'İlk 11 gelen maç yok.':'Maç yok.')+'</div>';
   if(!M.length)return '<div class="bos">Bu gün için maç yok.</div>';
   const grupla=ML=>{const L={};for(const m of ML){(L[m.lig]=L[m.lig]||[]).push(m)}
@@ -408,8 +413,8 @@ function liste(){
   }).join('');};
   const C=M.filter(m=>canliMi(m)&&!bitti(m)),A=M.filter(m=>!bitti(m)&&!canliMi(m)),Bt=M.filter(bitti);
   const bitT=[0,0];for(const m of Bt){const t=tutanSay(m);if(t){bitT[0]+=t[0];bitT[1]+=t[1]}}
-  let gS=0;for(const m of A){const B=bolumle(m.satirlar),G=gucluSay(B);if(ortakler(B).some(o=>(G.get(adN(o.ad))||0)>=2))gS++}
-  const ozet=`<div class="ozet">${C.length?`<span class="oz o2"><i class="nabiz"></i>${C.length} canlı</span>`:''}${A.length?`<span class="oz o3">⏳ ${A.length} oynanacak</span>`:''}${Bt.length?`<span class="oz o4">✅ ${Bt.length} bitti</span>`:''}${gS?`<span class="oz o5">💪 ${gS} güçlü</span>`:''}${'Notification' in window&&Notification.permission==='default'?'<button class="oz o6" data-bildirim="1">🔔 Bildirim aç</button>':''}</div>`;
+  const gS=tumM.filter(m=>!bitti(m)&&saglamMi(m)).length;
+  const ozet=`<div class="ozet">${C.length?`<span class="oz o2"><i class="nabiz"></i>${C.length} canlı</span>`:''}${A.length?`<span class="oz o3">⏳ ${A.length} oynanacak</span>`:''}${Bt.length?`<span class="oz o4">✅ ${Bt.length} bitti</span>`:''}${(gS||fSaglam)?`<button class="oz o5" data-saglam="1" style="border:0;font:inherit;cursor:pointer${fSaglam?';outline:2px solid #f5c86b':''}">🔥 ${fSaglam?'En sağlamlar · kapat ✕':gS+' en sağlam ▸'}</button>`:''}${'Notification' in window&&Notification.permission==='default'?'<button class="oz o6" data-bildirim="1">🔔 Bildirim aç</button>':''}</div>`;
   // 4 Aralik 23:20 (Ersoy 'canli maclari acip kapatabilecegim bir buton'): kapali baslar, secim telefonda saklanir
   let cA=false;try{cA=localStorage.getItem('canliAcik')==='1'}catch(e){}
   const guv=f=>{try{return f()}catch(e){console.error(e);return ''}};
