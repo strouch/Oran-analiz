@@ -343,7 +343,7 @@ function rozet(m){
   if(m.sonuc&&m.sonuc.skor)return{t:m.sonuc.skor.split(' ')[0],gri:true,skor:true};
   if(m.radarOnly){const x=radarBul(m);return x?{t:'🎯 3,5 Üst %'+x.p,gri:x.p<42}:{t:'Radar',gri:true}}
   if(bitti(m)&&gun===yerel(new Date()))return{t:'Sonuç gelmedi · ertelenmiş olabilir',gri:true};
-  if(m.secim||radarBul(m)||(m.ek&&m.ek.artilar)){const S=secimler(m);const x=S.find(z=>z.s==='s');if(x)return{t:'💪 '+x.ad+' %'+x.y};if(m.secim&&S[0])return{t:S[0].ad+' %'+S[0].y,gri:true};if(m.secim)return{t:m.sk?('Skor '+m.sk[0]):'Analiz',gri:true}}
+  if(m.secim||radarBul(m)||(m.ek&&m.ek.artilar)){const S=secimler(m);const x=S.find(z=>z.s==='s');if(x)return{t:'💪 '+x.ad+' %'+x.y};if(m.secim)return{t:m.sk?('Skor '+m.sk[0]):'Analiz',gri:true}}
   const B=bolumle(m.satirlar);const G=gucluSay(B),OL=ortakler(B);const og=OL.find(x=>(G.get(adN(x.ad))||0)>=2);const o=og||OL[0];if(o)return{t:(og?'💪 ':'')+o.ad.replace(/\s*\(.*?\)/,'')+' %'+gy(m,o.ad,o.y)};
   const k=kurallar(B)[0];if(k&&k.y)return{t:k.ad+' %'+gy(m,k.ad,k.y)};
   return{t:m.sk?('Skor '+m.sk[0]):'Analiz',gri:true};
@@ -368,7 +368,7 @@ function secimler(m){const L=new Map();const ekle=(ad,y,sn)=>{const k=String(ad)
     let ad=ARTI_AD[x.ad];if(String(x.ad).startsWith('🟦'))ad=x.sec==='1'?'Ev sahibi kazanır':'Ev sahibi kaybetmez';if(String(x.ad).startsWith('🌍'))ad='Berabere';if(!ad)ad=x.ad+' '+x.sec;ekle(ad,Math.round(x.ger),sn)}
   const u=L.get('en az 4 gol (3,5 üst)'),al=L.get('en fazla 3 gol (3,5 alt)');if(u&&al){L.delete('en az 4 gol (3,5 üst)');L.delete('en fazla 3 gol (3,5 alt)')}   // celisen isaretler: ikisi de gosterilmez
   return [...L.values()].sort((a,b)=>(a.s!=='s')-(b.s!=='s')||b.y-a.y)}
-function secimKart(m,SK){const S=secimler(m);if(!S.length)return `<div class="kart"><div class="not">Bu maçta sağlam ya da potansiyel seçim yok.</div></div>`;
+function secimKart(m,SK){const S=secimler(m).filter(x=>x.s==='s');/* 13 Ara 22:02 (Ersoy): potansiyeller gosterilmez, PC'de ayrica takip (secim_takip.py) */if(!S.length)return `<div class="kart"><div class="not">Bu maçta sağlam seçim yok.</div></div>`;
   const sat=x=>`<div><div class="satir"><span>${esc(x.ad)}${isaret(tutar(x.ad,SK))}</span><b style="color:${yR(x.y)}">%${x.y}</b></div><div class="bar"><i style="width:${x.y}%;background:${yR(x.y)}"></i></div></div>`;
   const a=S.filter(x=>x.s==='s'),b=S.filter(x=>x.s==='p');
   return (a.length?`<div class="kart"><div class="baslik">💪 SAĞLAM</div>${a.map(sat).join('')}</div>`:'')+(b.length?`<div class="kart"><div class="baslik">🔍 POTANSİYEL</div>${b.map(sat).join('')}</div>`:'')}
