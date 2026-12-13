@@ -376,7 +376,7 @@ function guvenli(m){if(m._gv)return m._gv;const K=new Map();
   try{for(const x of ((m.ek&&m.ek.artilar)||[])){if(x.yon!=='+'||String(x.ad).startsWith('📈'))continue;let ad=ARTI_AD[x.ad];if(String(x.ad).startsWith('🟦'))ad=x.sec==='1'?'Ev sahibi kazanır':'Ev sahibi kaybetmez';if(String(x.ad).startsWith('🌍'))ad='Berabere';if(ad)ekle(ad,Math.round(x.ger),'artı')}}catch(e){}
   try{if(m.km&&m.km.P)for(const [ad,v] of Object.entries(m.km.P))ekle(ad,Math.round(v*100),'kadro')}catch(e){}
   for(const o of K.values()){try{const q=pzOlas(m,o.ad);if(q!=null)o.src.gol=Math.round(q*100)}catch(e){}}
-  const out=[];for(const o of K.values()){const v=Object.values(o.src).filter(y=>y>=85);if(v.length>=2)out.push({ad:o.ad,y:Math.min(...v),n:v.length})}
+  const out=[];for(const o of K.values()){if(/4,5 alt|en fazla 4 gol/i.test(o.ad))continue;/* 14 Ara 01:13 (Ersoy): 4,5 Alt gosterilmez */const v=Object.values(o.src).filter(y=>y>=85);if(v.length>=2)out.push({ad:o.ad,y:Math.min(...v),n:v.length})}
   out.sort((a,b)=>b.n-a.n||b.y-a.y);return m._gv=out}
 function guvenliKart(m,SK){const G=guvenli(m);if(!G.length)return `<div class="kart"><div class="not">Bu maçta en az iki modelin %85+ dediği seçim yok.</div></div>`;
   return `<div class="kart"><div class="baslik">✅ %85+ · EN AZ 2 MODEL</div>${G.map(x=>`<div><div class="satir"><span>${esc(x.ad)}${isaret(tutar(x.ad,SK))}</span><b style="color:${yR(x.y)}">%${x.y} <span class="not" style="font-weight:400">· ${x.n} model</span></b></div><div class="bar"><i style="width:${x.y}%;background:${yR(x.y)}"></i></div></div>`).join('')}</div>`}
