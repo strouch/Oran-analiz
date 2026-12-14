@@ -344,6 +344,7 @@ function bitti(m){return (m.mds&&m.mds.d==='post')||(!m.mds&&m.sonuc&&m.sonuc.sk
 const yR=y=>y>=85?'#7ee2a8':y>=78?'#5fd3c4':y>=70?'#f5c86b':'#f0a35e';
 function rTur(t){t=String(t);if(t.startsWith('💪'))return 'r-guclu';if(/alt|en fazla|kg yok/i.test(t))return 'r-mavi';if(/kazanır|kaybetmez|bitmez|beraber/i.test(t))return 'r-turuncu';return 'r-yesil'}
 function rozet(m){
+  if(m.bk&&!canliMi(m)&&!(m.mds&&m.mds.d==='post'))return{t:'⏸ ertelendi / bültenden kalktı',gri:true};/* 14 Ara 19:50 (Ersoy 'Plzen macina ne oldu'): Nesine bulteninden kalkan mac */
   if(canliMi(m))return{t:(m.mds.s||'0-0')+' · '+(m.mds.dk||'canlı'),canli:true};
   if(m.mds&&m.mds.d==='post'&&m.mds.s){const ts=tutanSay(m);return{t:m.mds.s+(ts?' · ✓'+ts[0]+'/'+ts[1]:''),gri:true,skor:true,oran:ts?ts[0]/ts[1]:null}}
   if(m.sonuc&&m.sonuc.skor)return{t:m.sonuc.skor.split(' ')[0],gri:true,skor:true};
@@ -387,11 +388,12 @@ function secimlerHam(m){const L=new Map();const BK=new Set((m.ek&&m.ek.bekle)||[
   /* 14 Ara 12:41 (Ersoy '3'): %85 altindaki secimler uygulamada hic gorunmez (arka plan takibi secim_takip.py ile surer); 4,5 Alt hic gosterilmez */
   return [...L.values()].filter(x=>!/4,5 Alt/i.test(x.ad)).sort((a,b)=>(a.s!=='s')-(b.s!=='s')||b.y-a.y)}
 /* 14 Ara 17:35 (Ersoy '3'): %85+ sağlam çekirdek ayni kalir; %80-85 arasi sağlam secimler ayrica 'YAKIN' grubunda soluk gosterilir */
-function secimler(m){if(m._shT!==veri){m._shT=veri;m._sh=secimlerHam(m)}return m._sh.filter(x=>x.y>=85)}
-function yakinlar(m){secimler(m);return m._sh.filter(x=>x.y>=80&&x.y<85&&x.s==='s')}
+function secimler(m){if(m.bk)return[];/* 14 Ara 19:50: bultenden kalkan (ertelenen) macta secim gosterilmez */if(m._shT!==veri){m._shT=veri;m._sh=secimlerHam(m)}return m._sh.filter(x=>x.y>=85)}
+function yakinlar(m){if(m.bk)return[];secimler(m);return m._sh.filter(x=>x.y>=80&&x.y<85&&x.s==='s')}
 function secimKart(m,SK){const T=secimler(m);const S=T.filter(x=>x.s==='s'),P=T.filter(x=>x.s==='p');
   const sat=x=>`<div><div class="satir"><span>${esc(x.ad)}${isaret(tutar(x.ad,SK))}</span><b style="color:${yR(x.y)}">%${x.y}</b></div><div class="bar"><i style="width:${x.y}%;background:${yR(x.y)}"></i></div></div>`;
-  let h=S.length?`<div class="kart"><div class="baslik">💪 SAĞLAM${S.length>=3?' · 🔥 ÇOKLU ONAY':''}</div>${S.map(sat).join('')}</div>`:`<div class="kart"><div class="not">Bu maçta sağlam seçim yok.</div></div>`;
+  let h=m.bk?`<div class="kart" style="border-color:#f5c86b55"><div class="not" style="color:#f5c86b">⏸ Bu maç Nesine bülteninden kalktı (ertelendi ya da iptal). Seçimler gösterilmiyor; analiz aşağıda bilgi olarak duruyor.</div></div>`:'';
+  h+=S.length?`<div class="kart"><div class="baslik">💪 SAĞLAM${S.length>=3?' · 🔥 ÇOKLU ONAY':''}</div>${S.map(sat).join('')}</div>`:`<div class="kart"><div class="not">Bu maçta sağlam seçim yok.</div></div>`;
   /* 13 Ara 23:20 (Ersoy '1'): potansiyeller ve birlesik model ayri deneme kartinda */
   {const Y=yakinlar(m);if(Y.length)h+=`<div class="kart" style="opacity:.7"><div class="baslik">🟡 YAKIN · %80–85</div>${Y.map(x=>`<div class="satir"><span>${esc(x.ad)}${isaret(tutar(x.ad,SK))}</span><b>%${x.y}</b></div>`).join('')}</div>`}
   if(P.length)h+=`<div class="kart" style="opacity:.85"><div class="baslik">🧪 DENEME</div>${P.map(x=>`<div class="satir"><span>${esc(x.ad)}${isaret(tutar(x.ad,SK))}</span><b>%${x.y}</b></div>`).join('')}</div>`;
