@@ -527,6 +527,14 @@ function detay(m){
       }
       if(mb.notlar&&mb.notlar.length)h+=`<div class="kart"><div class="baslik">OPTA NOTLARI</div><div class="liste">${mb.notlar.map(x=>`<div><span>${esc(x)}</span></div>`).join('')}</div></div>`;
     }
+    /* 14 Ara (Ersoy '3'): gol dakikalari - Nesine canli skor akisi + Mackolik, takimin son 10 maci */
+    {const GD=m.gd||{},D=['0-15','16-30','31-45','46-60','61-75','76-90'];const A=GD.ev,B=GD.dep;
+     if((A&&A.n>=3)||(B&&B.n>=3)){const ok=x=>x&&x.n>=3;const hc=(x,k,i)=>ok(x)?`${x[k][i]}`:'–';
+      const pay=x=>{if(!ok(x))return'–';const t=x.at.reduce((a,b)=>a+b,0)+x.ye.reduce((a,b)=>a+b,0);return t?'%'+Math.round(100*(x.at[0]+x.at[1]+x.at[2]+x.ye[0]+x.ye[1]+x.ye[2])/t):'–'};
+      h+=`<div class="kart"><div class="baslik">GOL DAKİKALARI</div><div class="ik" style="border-top:0"><span></span><span class="not">${esc(kisa(m.ev))}${ok(A)?' · '+A.n+' maç':''}</span><span class="not">${esc(kisa(m.dep))}${ok(B)?' · '+B.n+' maç':''}</span></div><div class="ik"><span class="not">dakika</span><span class="not">attı / yedi</span><span class="not">attı / yedi</span></div>${D.map((d,i)=>`<div class="ik"><span>${d}</span><span>${hc(A,'at',i)} / ${hc(A,'ye',i)}</span><span>${hc(B,'at',i)} / ${hc(B,'ye',i)}</span></div>`).join('')}<div class="ik"><span>İlk yarı gol payı</span><span>${pay(A)}</span><span>${pay(B)}</span></div>`;
+      for(const [x,ad] of [[A,m.ev],[B,m.dep]]){if(!ok(x)||!(x.son||[]).length)continue;
+        h+=`<div class="not" style="font-weight:700;margin-top:8px">${esc(ad)} · son maçlar</div><div class="liste">${x.son.map(r=>`<div><span><span class="not">${esc(r[0])}</span> ${r[2]==='ev'?esc(ad)+' <b>'+esc(r[3])+'</b> '+esc(r[1]):esc(r[1])+' <b>'+esc(r[3])+'</b> '+esc(ad)}</span><span class="not">⚽ ${esc(r[4]||'–')}${r[5]?' · yedi '+esc(r[5]):''}</span></div>`).join('')}</div>`}
+      h+=`<div class="not">Bilgi amaçlı, kural değil. Takımın kaydımızdaki son maçlarından.</div></div>`}}
     const HB=(m.ek&&m.ek.haberler)||[];
     if(HB.length)h+=`<div class="kart"><div class="baslik">MAÇ ÖNÜ HABERLER</div><div class="liste">${HB.map(x=>`<div><span><a class="hb" href="${esc(x[3])}" target="_blank" rel="noopener">${esc(x[0])}</a></span><span class="not">${esc(x[2]||'')}</span></div>`).join('')}</div></div>`;
   }else if(sekme==='Oranlar'){
