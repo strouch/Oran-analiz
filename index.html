@@ -281,6 +281,9 @@ function pzOlas(m,ad){if(m.lh==null||m.la==null)return null;m._pz=m._pz||{};if(a
   return m._pz[ad]=t?s/t:null}
 // 6 Aralik 23:50 (Ersoy 'kendin belirle ve yap'): 23 Kas-6 Ara, 1.059 ortak + 363 kural tahmininde arsiv yuzdesi oranlarin otesinde bilgi katmadi
 // (ortak: yazdigimiz %89, oranlar %80, gercek %81). Bu yuzden buyuk rakam artik oranlarin yuzdesi; arsiv yuzdesi kucuk yazilir.
+/* 14 Ara 17:40 (Ersoy 'en mantiklisini yap'): FAVORI DUZELTMESI - 10.128 arsiv macinda oranlar net favorilerde ihtimali dusuk gosteriyor (ev kaybetmez %80-90: oran %84, gelen %87,5; KG Yok favori: fazla gosteriliyor). Bant bazli temkinli katki (favori_kalibre.json, veri.fd); eski donemden ogrenilip yeni donemde test edildi: %85+ 2.250 secim, gosterilen %88,5, gelen %89,1. Canli izlemede bozulursa durum=kapali. */
+const FDAD={'ev sahibi kaybetmez':'Ev sahibi kaybetmez','deplasman kaybetmez':'Deplasman kaybetmez','berabere bitmez':'Berabere bitmez','en az 2 gol':'En az 2 gol (1,5 Üst)','en fazla 3 gol':'En fazla 3 gol (3,5 Alt)','ev sahibi gol atar':'Ev sahibi gol atar','deplasman gol atar':'Deplasman gol atar','ev sahibi kazanır':'Ev sahibi kazanır','deplasman kazanır':'Deplasman kazanır','en az 3 gol':'En az 3 gol (2,5 Üst)','kg var':'KG Var','kg yok':'KG Yok'};
+function fdK(k,p){try{const F=veri&&veri.fd;if(!F||F.durum==='kapali'||p==null)return 0;const a=(F.katki||{})[k];if(!a)return 0;const M=[.55,.65,.75,.85,.95];if(p<=M[0])return a[0];if(p>=M[4])return a[4];for(let i=0;i<4;i++)if(p<=M[i+1]){const f=(p-M[i])/(M[i+1]-M[i]);return a[i]+(a[i+1]-a[i])*f}}catch(e){}return 0}
 function gy(m,ad,y){const q=pzOlas(m,ad);return q==null?y:Math.round(q*100)}
 function arsEt(){return ''}/* 9 Aralik sade arayuz */
 function pzEt(m,ad,y){const q=pzOlas(m,ad);if(q==null)return '';const o=Math.round(q*100),f=y-o;return ` <span class="pz ${f>=3?'pz-art':f<=-3?'pz-eks':''}">oranlar %${o}</span>`}
@@ -375,8 +378,10 @@ function secimler(m){const L=new Map();const BK=new Set((m.ek&&m.ek.bekle)||[]);
     const KD=new Set();if(m.km&&m.km.P)for(const [a,v] of Object.entries(m.km.P))if(v>=.70)KD.add(adN(a));
     /* 14 Ara 16:30 (GPT onerisi): sabit %88/%85 yerine oranlarin dedigi + temkinli katki (kural_saglik.py kombin_kalibre, secim turune gore); kapali birlesim kullanilmaz */
     const KK=(veri&&veri.kk)||{};const tur=a=>/kaybetmez|kazanır|berabere/i.test(a)?'taraf':/gol/i.test(a)?'gol':'diger';
-    const yuz=(kb,ad)=>{const c=KK[kb];if(!c||c.durum==='kapali')return null;const p=pzOlas(m,ad);if(p==null)return null;return Math.round(100*Math.min(.99,p+((c.katki||{})[tur(ad)]||0)))};
+    const yuz=(kb,ad)=>{const c=KK[kb];if(!c||c.durum==='kapali')return null;const p=pzOlas(m,ad);if(p==null)return null;return Math.round(100*Math.min(.99,p+Math.max((c.katki||{})[tur(ad)]||0,fdK(sKey(ad),p))))};/* 14 Ara 17:40: favori duzeltmesi ile birlesim katkisindan buyuk olani (ikisi ust uste eklenmez) */
     for(const o of OR){const k=adN(o.ad),ad=o.ad.split(' – ')[0].trim();let y=null;if(KD.has(k))y=yuz('ortak_kadro',ad);if(y==null&&GM.has(k))y=yuz('ortak_golm',ad);if(y!=null)ekle(ad,y,'s')}}catch(e){}
+  /* 14 Ara 17:40: ORAN FAVORISI - oranlar + favori duzeltmesi %85+ olan secimler (mac basina en fazla 2) sağlam olarak eklenir; secim_takip.py ayni */
+  try{const F=veri&&veri.fd;if(F&&F.durum!=='kapali'&&m.lh!=null){const A=[];for(const [k,ad] of Object.entries(FDAD)){const q=pzOlas(m,ad);if(q==null)continue;const y=Math.round(100*Math.min(.99,q+fdK(k,q)));if(y>=85)A.push([ad,y])}A.sort((a,b)=>b[1]-a[1]);for(const [ad,y] of A.slice(0,2))ekle(ad,y,'s')}}catch(e){}
   if(r&&r.erkenkgart){const kg=L.get('kg var');if(kg)kg.s='p'}/* 14 Ara: KG erken artip durduysa KG Var oranin altinda (-5/-9 puan) -> saglamdan duser */
   const u=L.get('en az 4 gol (3,5 üst)'),al=L.get('en fazla 3 gol (3,5 alt)');if(u&&al){L.delete('en az 4 gol (3,5 üst)');L.delete('en fazla 3 gol (3,5 alt)')}   // celisen isaretler: ikisi de gosterilmez
   /* 14 Ara 12:41 (Ersoy '3'): %85 altindaki secimler uygulamada hic gorunmez (arka plan takibi secim_takip.py ile surer); 4,5 Alt hic gosterilmez */
