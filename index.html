@@ -326,7 +326,8 @@ function tek(p,S){const t=S.e+S.d;let x;
   return null}
 function tutar(ad,S){if(!S)return null;const t=String(ad).split(' – ')[0].replace(/\s*\([^)]*\)/g,'').trim();let ok=true;for(const p of t.split(' + ')){const v=tek(p.trim(),S);if(v===null)return null;ok=ok&&v}return ok}
 const isaret=v=>v===true?' <span class="ok">✓</span>':v===false?' <span class="no">✗</span>':'';
-function tutanSay(m){const S=skorlar(m);if(!S)return null;const B=bolumle(m.satirlar);let n=0,t=0;for(const x of [...ortakler(B),...kurallar(B)]){const v=tutar(x.ad,S);if(v===null)continue;n++;if(v)t++}return n?[t,n]:null}
+/* 14 Ara 16:45 (Ersoy 'goruntmuyor'): tutan sayisi sadece uygulamada GOSTERILEN secimlerden (sağlam + deneme, %85+) - eski: notun tum ortak/kural maddeleri */
+function tutanSay(m){const S=skorlar(m);if(!S)return null;let n=0,t=0;let L=[];try{L=secimler(m)}catch(e){}for(const x of L){const v=tutar(x.ad,S);if(v===null)continue;n++;if(v)t++}return n?[t,n]:null}
 // 7 Aralik (Ersoy 'Mackolik gibi'): mac olaylari akisi; ev olaylari solda, deplasman sagda
 function olayKart(m,L){const O=(L||[]).slice().sort((x,y)=>(parseInt(x[0])||0)-(parseInt(y[0])||0));if(!O.length)return '';
   const ik=(t,s)=>t==='goal'?'⚽'+(s==='og'?' (KK)':s==='pen'||s==='penalty'?' (P)':''):t==='card'?(s==='rc'?'🟥':s==='y2c'||s==='yrc'?'🟨🟥':'🟨'):t==='substitution'||t==='sub'?'🔄':'•';
