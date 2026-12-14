@@ -97,7 +97,13 @@ h2{font-size:15px;margin:0 0 8px;font-weight:600}
   <div><label for="kga">KG Var açılış</label><input id="kga" inputmode="decimal" placeholder="1,60"></div>
   <div><label for="kgs">KG Var şimdi</label><input id="kgs" inputmode="decimal" placeholder="1,62"></div>
  </div>
- <p class="not" style="margin:4px 0 0">Dördünü de (ve yukarıdaki şimdiki 1-0, 0-1'i) yazarsan "Skor oranı modeli" kontrol edilir (KG kutuları sadece model için, aramayı daraltmaz): 1-0 ve 0-1 açılıştan %5+ yükseldi, KG Var yerinde (±%3) → 2.548 maçta KG Var %73 (oran %60 diyordu), 2,5 Üst %76 (oran %66 diyordu).</p>
+ <p class="not" style="margin:4px 0 0">Dördünü de (ve yukarıdaki şimdiki 1-0, 0-1'i) yazarsan "Skor oranı modeli" kontrol edilir (KG kutuları sadece model için, aramayı daraltmaz): 1-0 ve 0-1 açılıştan %5+ yükseldi, KG Var yerinde (±%3) → 2,5 Üst %79 (oran %67 diyordu).</p>
+ <div class="giris giris2">
+  <div><label for="u35a">3,5 Üst açılış</label><input id="u35a" inputmode="decimal" placeholder="2,40"></div>
+  <div><label for="u35s">3,5 Üst şimdi</label><input id="u35s" inputmode="decimal" placeholder="2,20"></div>
+  <div><label for="u25_3s">2,5 Üst 3 saat önce</label><input id="u25_3s" inputmode="decimal" placeholder="1,80"></div>
+ </div>
+ <p class="not" style="margin:4px 0 0">Üst onayı kontrolü (14 Aralık): yukarıdaki 2,5 Üst kutusu = şimdiki oran. Üç Üst işaretinden (skor oranı modeli, 3,5 Üst ihtimali açılıştan 2+ puan arttı, 2,5 Üst ihtimali son 3 saatte 3+ puan düştü) en az ikisi birlikteyse arşivde 85 maçta 2,5 Üst %84 (oran %68), 3,5 Üst %65 (oran %48) geldi. Kör testte (15 Ocak'a kadar).</p>
  </div>
  <p class="not" style="margin:4px 0 0">2,5 Alt/Üst isteğe bağlı: yazarsan benzer maçlar gol oranına göre de seçilir.</p>
  <div style="margin-top:10px"><label for="lig">Lig (isteğe bağlı – yazarsan sadece o ligin maçları)</label><input id="lig" list="ligler" placeholder="ör. İran" style="font-size:16px;text-align:left"><datalist id="ligler"></datalist></div>
@@ -149,7 +155,7 @@ h2{font-size:15px;margin:0 0 8px;font-weight:600}
 <p class="not" id="c_kaynak"></p>
 </div>
 </main>
-<script src="veri_1.js?v=03dfbf65a2"></script><script src="veri_2.js?v=03dfbf65a2"></script><script src="veri_3.js?v=03dfbf65a2"></script><script src="veri_4.js?v=03dfbf65a2"></script><script src="veri_5.js?v=03dfbf65a2"></script><script src="veri_6.js?v=03dfbf65a2"></script><script src="veri_7.js?v=03dfbf65a2"></script><script src="veri_8.js?v=03dfbf65a2"></script><script src="veri_9.js?v=03dfbf65a2"></script><script src="veri_10.js?v=03dfbf65a2"></script><script src="veri_11.js?v=03dfbf65a2"></script><script src="veri_12.js?v=03dfbf65a2"></script><script src="veri_13.js?v=03dfbf65a2"></script>
+<script src="veri_1.js?v=69c91437e0"></script><script src="veri_2.js?v=69c91437e0"></script><script src="veri_3.js?v=69c91437e0"></script><script src="veri_4.js?v=69c91437e0"></script><script src="veri_5.js?v=69c91437e0"></script><script src="veri_6.js?v=69c91437e0"></script><script src="veri_7.js?v=69c91437e0"></script><script src="veri_8.js?v=69c91437e0"></script><script src="veri_9.js?v=69c91437e0"></script><script src="veri_10.js?v=69c91437e0"></script><script src="veri_11.js?v=69c91437e0"></script><script src="veri_12.js?v=69c91437e0"></script><script src="veri_13.js?v=69c91437e0"></script>
 <script>
 let TOL=0.04;
 D.forEach((r,i)=>{while(r.length<15)r.push(0);const x=(typeof IM!=='undefined')&&IM[i];r.push(...(x||[0,0,0,0,0,0,0,0,0,0,0]))});
@@ -164,7 +170,19 @@ function skorModel(){const v=i=>say(document.getElementById(i).value),ok=x=>x>1&
  const a10=v('sa10'),c10=v('s10'),a01=v('sa01'),c01=v('s01'),ka=v('kga'),kc=ok(v('kgs'))?v('kgs'):v('kgv');if(![a10,c10,a01,c01,ka,kc].every(ok))return '';
  const d10=c10/a10-1,d01=c01/a01-1,dk=kc/ka-1,p=x=>(x>=0?'+':'')+(Math.round(x*1000)/10).toString().replace('.',',');
  const uy=d10>0.05&&d01>0.05&&Math.abs(dk)<=0.03;
- return `<div class="uyari" style="background:var(--acbg);color:var(--tx)">${uy?'📈 <b>Skor oranı modeli UYUYOR.</b>':'Skor oranı modeli uymuyor.'} 1-0 %${p(d10)}, 0-1 %${p(d01)}, KG Var %${p(dk)} (şart: 1-0 ve 0-1 %5+ yükselmiş, KG Var ±%3 içinde).${uy?' 2.548 maçlık kayıtta bu tip 126 maçta <b>KG Var %73</b> geldi (oran %60 diyordu), <b>2,5 Üst %76</b> (oran %66 diyordu); üç dönemde de aynı yönde. 3,5 Üst için tutarlı değil.':''}</div>`}
+ return `<div class="uyari" style="background:var(--acbg);color:var(--tx)">${uy?'📈 <b>Skor oranı modeli UYUYOR.</b>':'Skor oranı modeli uymuyor.'} 1-0 %${p(d10)}, 0-1 %${p(d01)}, KG Var %${p(dk)} (şart: 1-0 ve 0-1 %5+ yükselmiş, KG Var ±%3 içinde).${uy?' 12.676 maçlık kayıtta bu tip maçlarda <b>2,5 Üst %79</b> geldi (oran %67 diyordu); eski ve yeni dönemde aynı yönde. (KG Var için 13 Aralık testinde tutmadı, gösterilmiyor.)':''}</div>`}
+function ustOnay(){const v=i=>say(document.getElementById(i).value),ok=x=>x>1&&x<500;
+ const a10=v('sa10'),c10=v('s10'),a01=v('sa01'),c01=v('s01'),ka=v('kga'),kc=ok(v('kgs'))?v('kgs'):v('kgv');
+ const skm=[a10,c10,a01,c01,ka,kc].every(ok)&&c10/a10-1>0.05&&c01/a01-1>0.05&&Math.abs(kc/ka-1)<=0.03;
+ const u35a=v('u35a'),u35s=v('u35s'),u3=v('u25_3s'),us=v('u25');
+ const art=ok(u35a)&&ok(u35s)?(100/u35s-100/u35a):null,dus=ok(u3)&&ok(us)?(100/us-100/u3):null;
+ if(art==null&&dus==null)return '';
+ const u35art=art!=null&&art>=2.3,gec=dus!=null&&dus<=-3,n=[skm,u35art,gec].filter(Boolean).length,f=x=>(x>=0?'+':'')+(Math.round(x*10)/10).toString().replace('.',',');
+ const L=[];if(art!=null)L.push('3,5 Üst ihtimali '+f(art)+' puan'+(u35art?' ✔':''));if(dus!=null)L.push('2,5 Üst ihtimali son 3 saatte '+f(dus)+' puan'+(gec?' ✔':''));L.push('skor oranı modeli '+(skm?'✔':'uymuyor'));
+ let m=L.join(' · ');
+ if(n>=2)m='🔥 <b>ÜST ONAYLI</b> ('+n+' Üst işareti birlikte) → arşivde <b>2,5 Üst %84</b> (oran %68), <b>3,5 Üst %65</b> (oran %48) · kör testte<br>'+m;
+ else if(gec)m='⏱️ 2,5 Üst ihtimali son 3 saatte 3+ puan düştü → geç düşüş abartılı çıkıyor: arşivde 2,5 Üst <b>%62</b> (oran %52) · denemede<br>'+m;
+ return `<div class="uyari" style="background:var(--acbg);color:var(--tx)">${m}</div>`}
 function skorHareket(M){const L=M.map(skr).filter(Boolean);if(L.length<5)return '';const f=v=>v.toFixed(2).replace('.',',');
  let h=`<p class="not" style="margin:10px 0 4px">Bulunan maçlardan ${L.length} tanesinin skor oranı kayıtlı; ortalama açılış → kapanış:</p><div class="skor">`;
  for(const[,j,ad]of SKA){const X=L.filter(s=>s[2*j]>1&&s[2*j+1]>1);if(X.length<5)continue;const a=X.reduce((t,s)=>t+s[2*j],0)/X.length,c=X.reduce((t,s)=>t+s[2*j+1],0)/X.length;h+=`<span>${ad} ${f(a)} → ${f(c)}</span>`}
@@ -228,39 +246,37 @@ const KY=[92,82,89,89,87,87,85,84,83,79,79,76,93];const KN='36.057';   /* 22 Kas
 function genelKart(o,u,K){ /* 18 Kasim (Ersoy): arsivde her ay tutan genel kurallar */
  const fav=Math.min(o[0],o[2]),evf=o[0]<=o[2],ox=o[1],F=evf?'Ev sahibi':'Deplasman',Rk=evf?'Deplasman':'Ev sahibi',G=[];const uv=u>1&&u<20;
  const msv=o.every(x=>x>1&&x<100);
- if(msv){if(uv&&fav<1.30&&u<1.50)G.push([F+' gol atar',KY[0]],[F+' gol atar + en az 2 gol',KY[1]]);
- if(uv&&fav<1.30&&u>=1.35&&u<1.50)G.push([F+' kaybetmez',KY[2]]);
- if(evf&&ox>=4.50)G.push(['Ev sahibi ilk yarıyı kaybetmez',KY[3]]);
- if(uv&&fav>=1.30&&fav<1.50&&u<1.35)G.push(['2. yarıda gol olur',KY[4]],['En az 2 gol (1,5 Üst)',KY[5]]);
- if(fav<1.30&&!evf)G.push(['Berabere bitmez (1-2)',KY[6]]);
- if(uv&&fav>=2.05&&fav<2.60&&u>=1.95)G.push(['En fazla 3 gol (3,5 Alt)',KY[7]]);else if(uv&&evf&&ox<3.20&&u>=1.95)G.push(['En fazla 3 gol (3,5 Alt)',KY[8]]);
- if(ox>=4.50)G.push(['İlk yarıda gol olur',KY[9]],[F+' kaybetmez + en az 2 gol',KY[10]]);
- if(uv&&fav>=2.05&&fav<2.60&&u>=1.35&&u<1.50)G.push([Rk+' de gol atar',KY[11]]);
- if(uv&&u>=1.95)G.push(['En fazla 4 gol (4,5 Alt)',KY[12]]);
- if(uv&&fav>=1.80&&fav<2.05&&u>=1.30&&u<1.45)G.push(['Berabere bitmez (1-2) – kör testte',79]);
- if(uv&&fav<1.30&&u>=1.30&&u<1.45&&ox>=4.20)G.push([F+' kazanır – kör testte',79]);
+ /* 14 Aralik (Ersoy 'tum sistemi kontrol et'): 13 Aralik siniflandirmasi uygulandi - 💪 saglam / (potansiyel); cikarilan kurallar (3,5 Alt KY8-9, IY gol KY10, rakip gol atar KY12, iptal edilen kor testler, zayif birlesikler) gosterilmez */
+ if(msv){if(uv&&fav<1.30&&u<1.50)G.push([F+' gol atar (potansiyel)',KY[0]],['💪 '+F+' gol atar + en az 2 gol',KY[1]]);
+ if(uv&&fav<1.30&&u>=1.35&&u<1.50)G.push([F+' kaybetmez (potansiyel)',KY[2]]);
+ if(evf&&ox>=4.50)G.push(['💪 Ev sahibi ilk yarıyı kaybetmez',KY[3]]);
+ if(uv&&fav>=1.30&&fav<1.50&&u<1.35)G.push(['2. yarıda gol olur (potansiyel)',KY[4]],['En az 2 gol (1,5 Üst) (potansiyel)',KY[5]]);
+ if(fav<1.30&&!evf)G.push(['Berabere bitmez (1-2) (potansiyel)',KY[6]]);
+ 
+ if(ox>=4.50)G.push(['💪 '+F+' kaybetmez + en az 2 gol',KY[10]]);
+ 
+ if(uv&&u>=1.95)G.push(['En fazla 4 gol (4,5 Alt) (potansiyel)',KY[12]]);
+ if(uv&&fav<1.30&&u>=1.30&&u<1.45&&ox>=4.20)G.push(['💪 '+F+' kazanır (kombine C)',77]);
+ if(uv&&fav<=1.20&&u>=1.30&&u<=1.60&&ox>=4.60)G.push(['💪 '+F+' kazanır (kombine A)',84]);
+ if(uv&&ox>=4.60&&ox<=7.00&&u>=1.15&&u<=1.65)G.push(['💪 '+F+' kazanır (kombine B)',80]);
+ if(uv&&ox>=3.60&&u<=1.50)G.push(['💪 '+F+' kazanır (kombine D)',67]);
  {/* 26.11 Ersoy 'Evet ve analizlerde kullan': H31-H38 kör testleri (arşiv yüzdeleri 26.11, gençler/kadınlar/kupalar hariç) */
  const KTY={"h31": [3843, 82, 80], "h32": [3843, 65, 62], "h33": [3843, 67, 65], "h34": [451, 85, 74], "h35": [439, 55, 47], "h36": [463, 88, 81], "h37": [704, 86, null], "h38": [1892, 94, 90], "h39": [223, 88, null], "h40": [220, 81, null]},ok2=v=>v>1&&v<100,a25=(K&&ok2(K.a25))?K.a25:0,pu=(uv&&a25)?(1/u)/(1/u+1/a25):null,t3=1/o[0]+1/ox+1/o[2],p1=(1/o[0])/t3,ort=(o[0]+ox+o[2])/3,KT2=[];
- if(uv&&ox>=3.60&&u<=1.50)KT2.push(['h31','Berabere bitmez'],['h32','En az 3 gol (2,5 Üst)'],['h33',F+' kazanır']);
- if(uv&&fav<=1.20&&u>=1.30&&u<=1.60&&ox>=4.60)KT2.push(['h34',F+' kazanır (H16 daraltılmış)']);
- if(uv&&fav>=1.65&&fav<=1.80&&u<=1.35)KT2.push(['h35',F+' kazanır (H13 daraltılmış)']);
- if(pu!=null&&evf&&p1>=0.48&&p1<=0.62&&pu<=0.40)KT2.push(['h36','Ev sahibi kaybetmez (H29 daraltılmış)']);
- if(pu!=null&&ox<=2.70&&ort>=2.5&&ort<=3.0&&pu<=0.40)KT2.push(['h37','En fazla 3 gol (3,5 Alt) (H28 daraltılmış)']);
- if(K&&ok2(K.imxx)&&K.imxx>=6.50)KT2.push(['h38','İY/MS X/X gelmez']);
+ if(K&&ok2(K.imxx)&&K.imxx>=6.50)KT2.push(['h38','İY/MS X/X gelmez (potansiyel)']);
  {/* 29.11 Ersoy: H39-H40 (canlı skor kaydından, 19 Eki-28 Kas) */const pfv=Math.max(1/o[0],1/o[2])/t3;
  if(pfv>=0.60)KT2.push(['h39',F+' ilk golü atarsa maçı kazanır (canlıda; ilk golü rakip atarsa geçersiz)']);
  if(pfv>=0.65)KT2.push(['h40',F+' rakibinden daha çok korner kullanır']);}
  for(const[h,c]of KT2){const y=KTY[h];G.push([c+' – kör testte ('+y[0].toLocaleString('tr-TR')+' maç'+(y[2]!=null?', oranlar %'+y[2]+' diyor':'')+')',y[1]])}}
  }
  if(K){const ok=v=>v>1&&v<100,pk=(ok(K.kgv)&&ok(K.kgy))?(1/K.kgv)/(1/K.kgv+1/K.kgy):null;
-  if(pk!=null&&ok(K.i1)&&ok(K.ix)&&ok(K.i2)){const px=(1/K.ix)/(1/K.i1+1/K.ix+1/K.i2);if(px>=0.417&&pk>=0.54)G.push(['İlk yarı berabere biter – kör testte (oranlar %42 diyor)',51])}
-  if(pk!=null&&ok(K.iya)&&ok(K.iyu)){const pa=(1/K.iya)/(1/K.iya+1/K.iyu);if(pk<0.51&&pa>=0.66)G.push(['İlk yarıda gol olur – kör testte (oranlar %64 diyor)',75])}}
+}
  const BK=[{"sart": [["fav", 1.9, 2.07], ["rak", 2.78, 3.16]], "sonuc": "En fazla 4 gol (4,5 Alt)", "yuzde": 92, "mac": 1326}, {"sart": [["rak", 2.78, 3.16], ["u", 1.65, 1.83]], "sonuc": "En fazla 4 gol (4,5 Alt)", "yuzde": 89, "mac": 1029}, {"sart": [["fav", 1.74, 1.9], ["rak", 3.16, 3.74]], "sonuc": "En fazla 4 gol (4,5 Alt)", "yuzde": 92, "mac": 1156}, {"sart": [["fav", 1.74, 1.9], ["u", 1.53, 1.65]], "sonuc": "En fazla 4 gol (4,5 Alt)", "yuzde": 88, "mac": 829}, {"sart": [["rak", 3.74, 4.8], ["u", 0, 1.36]], "sonuc": "2. yarıda gol olur", "yuzde": 86, "mac": 862}, {"sart": [["fav", 1.54, 1.74], ["rak", 3.74, 4.8]], "sonuc": "En fazla 4 gol (4,5 Alt)", "yuzde": 90, "mac": 1144}, {"sart": [["rak", 3.74, 4.8], ["x", 3.14, 3.33]], "sonuc": "{F} gol atar", "yuzde": 86, "mac": 1016}, {"sart": [["u", 1.53, 1.65], ["x", 3.0, 3.14]], "sonuc": "En fazla 4 gol (4,5 Alt)", "yuzde": 88, "mac": 1233}, {"sart": [["rak", 3.74, 4.8], ["u", 0, 1.36], ["yer", 1]], "sonuc": "{F} gol atar + en az 2 gol", "yuzde": 85, "mac": 595}, {"sart": [["fav", 0, 1.35], ["x", 3.33, 3.71]], "sonuc": "En fazla 4 gol (4,5 Alt)", "yuzde": 87, "mac": 951}, {"sart": [["rak", 3.74, 4.8], ["u", 1.83, 99]], "sonuc": "{F} ilk yarıyı kaybetmez", "yuzde": 87, "mac": 963}, {"sart": [["rak", 3.74, 4.8], ["x", 3.71, 99], ["yer", 1]], "sonuc": "{F} gol atar + en az 2 gol", "yuzde": 83, "mac": 1012}, {"sart": [["fav", 1.35, 1.54], ["x", 3.71, 99]], "sonuc": "2. yarıda gol olur", "yuzde": 85, "mac": 1088}, {"sart": [["rak", 4.8, 99], ["x", 3.33, 3.71]], "sonuc": "En fazla 4 gol (4,5 Alt)", "yuzde": 87, "mac": 996}, {"sart": [["fav", 1.35, 1.54], ["x", 3.14, 3.33]], "sonuc": "En fazla 4 gol (4,5 Alt)", "yuzde": 86, "mac": 1153}, {"sart": [["fav", 1.35, 1.54], ["u", 1.53, 1.65]], "sonuc": "{F} kaybetmez", "yuzde": 84, "mac": 837}, {"sart": [["rak", 4.8, 99], ["u", 0, 1.36]], "sonuc": "{F} gol atar + en az 2 gol", "yuzde": 84, "mac": 1457}, {"sart": [["fav", 1.74, 1.9], ["rak", 2.51, 2.78], ["yer", 1]], "sonuc": "{F} gol atar", "yuzde": 83, "mac": 870}, {"sart": [["fav", 0, 1.35], ["u", 0, 1.36]], "sonuc": "{F} gol atar + en az 2 gol", "yuzde": 84, "mac": 1720}, {"sart": [["rak", 3.16, 3.74], ["x", 3.33, 3.71], ["yer", 1]], "sonuc": "{F} ilk yarıyı kaybetmez", "yuzde": 83, "mac": 812}, {"sart": [["rak", 3.16, 3.74], ["x", 0, 2.85]], "sonuc": "En fazla 3 gol (3,5 Alt)", "yuzde": 84, "mac": 1385}, {"sart": [["fav", 1.74, 1.9], ["rak", 2.51, 2.78]], "sonuc": "2. yarıda gol olur", "yuzde": 83, "mac": 1436}, {"sart": [["rak", 0, 2.51], ["u", 1.83, 99]], "sonuc": "En fazla 3 gol (3,5 Alt)", "yuzde": 81, "mac": 838}, {"sart": [["u", 1.53, 1.65], ["x", 3.33, 3.71]], "sonuc": "{F} kaybetmez", "yuzde": 84, "mac": 728}, {"sart": [["fav", 0, 1.35], ["yer", 0]], "sonuc": "Berabere bitmez (1-2)", "yuzde": 84, "mac": 1579}, {"sart": [["rak", 4.8, 99], ["u", 1.36, 1.44]], "sonuc": "En az 2 gol (1,5 Üst)", "yuzde": 83, "mac": 845}, {"sart": [["rak", 3.74, 4.8], ["u", 1.53, 1.65]], "sonuc": "{F} kaybetmez", "yuzde": 84, "mac": 837}, {"sart": [["rak", 3.74, 4.8], ["u", 0, 1.36]], "sonuc": "{F} gol atar + en az 2 gol", "yuzde": 84, "mac": 862}, {"sart": [["fav", 0, 1.35], ["u", 1.36, 1.44]], "sonuc": "En az 2 gol (1,5 Üst)", "yuzde": 82, "mac": 948}, {"sart": [["rak", 4.8, 99], ["yer", 0]], "sonuc": "Berabere bitmez (1-2)", "yuzde": 83, "mac": 1439}, {"sart": [["x", 3.71, 99], ["yer", 0]], "sonuc": "Berabere bitmez (1-2)", "yuzde": 84, "mac": 1784}, {"sart": [["fav", 1.74, 1.9], ["u", 1.83, 99]], "sonuc": "En fazla 3 gol (3,5 Alt)", "yuzde": 82, "mac": 1177}, {"sart": [["fav", 1.74, 1.9], ["rak", 2.51, 2.78]], "sonuc": "{F} gol atar", "yuzde": 82, "mac": 1436}, {"sart": [["rak", 4.8, 99], ["u", 1.36, 1.44]], "sonuc": "{F} gol atar + en az 2 gol", "yuzde": 82, "mac": 845}, {"sart": [["fav", 1.74, 1.9], ["x", 0, 2.85]], "sonuc": "En fazla 3 gol (3,5 Alt)", "yuzde": 82, "mac": 1547}, {"sart": [["fav", 0, 1.35], ["u", 1.36, 1.44]], "sonuc": "{F} gol atar + en az 2 gol", "yuzde": 81, "mac": 948}, {"sart": [["fav", 1.9, 2.07], ["rak", 0, 2.51]], "sonuc": "{F} gol atar", "yuzde": 80, "mac": 1634}, {"sart": [["fav", 1.74, 1.9], ["u", 1.83, 99]], "sonuc": "{F} ilk yarıyı kaybetmez", "yuzde": 81, "mac": 1177}, {"sart": [["fav", 1.54, 1.74], ["x", 2.85, 3.0]], "sonuc": "{F} kaybetmez", "yuzde": 78, "mac": 1126}, {"sart": [["rak", 3.16, 3.74], ["u", 1.36, 1.44]], "sonuc": "{F} ilk yarıyı kaybetmez", "yuzde": 82, "mac": 618}, {"sart": [["rak", 3.16, 3.74], ["u", 1.36, 1.44]], "sonuc": "Berabere bitmez (1-2)", "yuzde": 78, "mac": 618}, {"sart": [["rak", 2.51, 2.78], ["x", 3.14, 3.33]], "sonuc": "Berabere bitmez (1-2)", "yuzde": 76, "mac": 885}];
  const dg={fav:fav,rak:Math.max(o[0],o[2]),x:ox,u:uv?u:null};
- if(msv)for(const k of BK){if(k.sart.every(t=>t[0]==='yer'?(evf?1:0)===t[1]:(dg[t[0]]!=null&&t[1]<=dg[t[0]]&&dg[t[0]]<t[2])))G.push([k.sonuc.replace('{F}',F).replace('{R}',Rk)+' (birleşik)',k.yuzde])}
+ const BKS={16:'s',27:'s',28:'s',5:'p',9:'p',11:'p',13:'p',17:'p',19:'p',20:'p',22:'p',24:'p',26:'p',29:'p',30:'p',31:'p',33:'p',34:'p',36:'p',37:'p',38:'p'};   /* 14 Aralik: 13 Aralik siniflari; digerleri cikarildi */
+ if(msv)BK.forEach((k,i)=>{const sn=BKS[i+1];if(!sn)return;if(k.sart.every(t=>t[0]==='yer'?(evf?1:0)===t[1]:(dg[t[0]]!=null&&t[1]<=dg[t[0]]&&dg[t[0]]<t[2])))G.push([(sn==='s'?'💪 ':'')+k.sonuc.replace('{F}',F).replace('{R}',Rk)+(sn==='s'?' (birleşik)':' (birleşik, potansiyel)'),k.yuzde])})
  {const s2=new Set();for(let i=G.length-1;i>=0;i--){}}
- if(!G.length)return '';G.sort((a,b)=>b[1]-a[1]);{const s3=new Set();for(let i=0;i<G.length;i++){const k=G[i][0].replace(' (birleşik)','');if(s3.has(k)){G.splice(i,1);i--}else s3.add(k)}}
- return `<div class="kart"><h2>📌 Bu oranlara uyan genel kurallar</h2>${G.map(([c,y])=>satir(c,y,100)).join('')}<p class="not">Tüm arşivde (gençler hariç, ${KN} maç) her ay aynı oranda tutan kurallar; yüzdeler her sabah tüm arşivle yeniden hesaplanır. "Birleşik" olanlar birden fazla oranın birlikte okunmasından çıktı (Temmuz–Ekim'de bulundu, Kasım'da da tuttu). 2,5 Üst kutusu boşsa sadece MS'e bakan kurallar çıkar. "Kör testte" yazanlar 18 Kasım'dan beri yeni maçlarda deneniyor; ilk yarı kuralları için KG ve İY kutularını doldur.</p></div>`}
+ if(!G.length)return '';G.sort((a,b)=>b[1]-a[1]);{const s3=new Set();for(let i=0;i<G.length;i++){const k=G[i][0].replace('💪 ','').replace(/ \((birleşik|potansiyel|birleşik, potansiyel|kombine [A-D])\)/g,'');if(s3.has(k)){G.splice(i,1);i--}else s3.add(k)}}
+ return `<div class="kart"><h2>📌 Bu oranlara uyan genel kurallar</h2>${G.map(([c,y])=>satir(c,y,100)).join('')}<p class="not">💪 = sağlam (13 Aralık testinde iki dönemde de oranların üstünde), (potansiyel) = takipte. Kötü çıkanlar gösterilmiyor. Yüzdeler tüm arşivde (gençler hariç, ${KN} maç) gerçekleşen oran, her sabah yeniden hesaplanır. "Birleşik" olanlar birden fazla oranın birlikte okunmasından çıktı (Temmuz–Ekim'de bulundu, Kasım'da da tuttu). 2,5 Üst kutusu boşsa sadece MS'e bakan kurallar çıkar. "Kör testte" yazanlar 18 Kasım'dan beri yeni maçlarda deneniyor; ilk yarı kuralları için KG ve İY kutularını doldur.</p></div>`}
 function iymsKart(im,n){const K=['1/1','1/X','1/2','X/1','X/X','X/2','2/1','2/X','2/2'],I=['im11','im1x','im12','imx1','imxx','imx2','im21','im2x','im22'];
  const O=I.map(i=>say(document.getElementById(i).value));const tam=O.every(v=>v>1&&v<500);const s=tam?O.reduce((a,v)=>a+1/v,0):0;
  let t='';if(tam){t=`<div class="sat" style="font-size:12px;color:var(--mut)"><span class="ad">İY/MS</span><span class="cub" style="background:none"></span><span class="y" style="flex:0 0 118px;font-weight:400">tuttu · oran</span></div>`}
@@ -280,7 +296,7 @@ function bul(){
  const o=['o1','ox','o2'].map(i=>say(document.getElementById(i).value));const u=say(document.getElementById('u25').value);const uVar=u>1.0&&u<20;const a=say(document.getElementById('a25').value);const aVar=a>1.0&&a<20;const lg=kucuk(document.getElementById('lig').value.trim());const EK=[['kgv',10],['kgy',11],['i1',12],['ix',13],['i2',14],['im11',15],['im1x',16],['im12',17],['imx1',18],['imxx',19],['imx2',20],['im21',21],['im2x',22],['im22',23],['iya',24],['iyu',25]].map(([i,j])=>[say(document.getElementById(i).value),j]).filter(([v])=>v>1.0&&v<100);
  const ham=['o1','ox','o2'].map(i=>document.getElementById(i).value.trim());
  const SV=SKA.map(([i,j])=>[say(document.getElementById(i).value),j]);const SH=[['sa10',0],['sa01',1]].map(([i,j])=>[say(document.getElementById(i).value),SV[j][0],j]).filter(([a,c])=>a>1&&a<500&&c>1&&c<500);
- const SI=SV.filter(([v,j])=>v>1&&v<500&&!SH.some(h=>h[2]===j));const SKF=SI.length||SH.length;const SMOD=skorModel();
+ const SI=SV.filter(([v,j])=>v>1&&v<500&&!SH.some(h=>h[2]===j));const SKF=SI.length||SH.length;const SMOD=skorModel()+ustOnay();
  const skorOk=r=>{if(!SKF)return true;const s=skr(r);if(!s)return false;
   for(const[v,j]of SI){const w=s[2*j+(AC?0:1)];if(!(w>1&&Math.abs(w-v)<=v*TOL))return false}
   for(const[a,c,j]of SH){const w0=s[2*j],w1=s[2*j+1];if(!(w0>1&&w1>1&&Math.abs(w0-a)<=a*TOL&&Math.abs((w1/w0-1)-(c/a-1))<=0.05))return false}return true};const msVar=o.every(x=>x>1.0&&x<100);
@@ -347,7 +363,8 @@ function cbul(){
   if(kal>0)yg++;if(kal==0)k0++;else if(kal==1)k1++;else k2++;if(fe>se)evg++;if(fd>sd)dpg++;
   if(fe+fd>=3)u25++;if(fe+fd>=4)u35++;if(fe>0&&fd>0)kg++;const q=fe+'-'+fd;sk[q]=(sk[q]||0)+1}
  const en=Object.entries(sk).sort((a,b)=>b[1]-a[1]).slice(0,6);const fz=v=>v>1?v.toFixed(2).replace('.',','):'–';
- S.innerHTML=`<div class="kart"><p class="say"><b>${n}</b> benzer an bulundu <span class="not">(${b}. dakika, ${se}-${sd})</span></p>
+ const fe_=o[0]<=o[2],fark_=fe_?se-sd:sd-se;const DON=(dk>=44&&dk<=50&&fark_===-1)?`<div class="uyari" style="background:var(--acbg);color:var(--tx)">🔄 Maç önü favorisi (${fe_?'ev sahibi':'deplasman'}) devreyi 1 farkla geride kapattı → <b>favori dönebilir</b>: 34.738 maçlık arşivde favori %18,6 kazandı (gol modeli %14,4); canlı kayıtta 260 maçta favori %28 kazandı, devre arası canlı oran %19 diyordu. Kör testte (15 Ocak'a kadar).</div>`:'';
+ S.innerHTML=DON+`<div class="kart"><p class="say"><b>${n}</b> benzer an bulundu <span class="not">(${b}. dakika, ${se}-${sd})</span></p>
  ${n<30?'<div class="uyari">Maç sayısı az (30 altı). Yüzdeler şanstan etkilenebilir; daha geniş aralık dene ya da aşağıdan maçlara tek tek bak.</div>':''}
  <h2>Maç nasıl bitti</h2>${satir('Ev kazandı',e,n)}${satir('Berabere',x,n)}${satir('Deplasman kazandı',d,n)}${satir('Sonuç bu andakinden değişti',deg,n)}</div>
  <div class="kart"><h2>Bu andan sonra</h2>${satir('En az 1 gol daha oldu',yg,n)}${satir('Hiç gol olmadı',k0,n)}${satir('Tam 1 gol daha',k1,n)}${satir('2 ve üstü gol daha',k2,n)}${satir('Ev en az 1 gol daha attı',evg,n)}${satir('Deplasman en az 1 gol daha attı',dpg,n)}</div>
