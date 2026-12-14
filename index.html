@@ -394,8 +394,8 @@ function secimlerHam(m){const L=new Map();const BK=new Set((m.ek&&m.ek.bekle)||[
   /* 14 Ara 12:41 (Ersoy '3'): %85 altindaki secimler uygulamada hic gorunmez (arka plan takibi secim_takip.py ile surer); 4,5 Alt hic gosterilmez */
   return [...L.values()].filter(x=>!/4,5 Alt/i.test(x.ad)).sort((a,b)=>(a.s!=='s')-(b.s!=='s')||b.y-a.y)}
 /* 14 Ara 17:35 (Ersoy '3'): %85+ sağlam çekirdek ayni kalir; %80-85 arasi sağlam secimler ayrica 'YAKIN' grubunda soluk gosterilir */
-function secimler(m){if(m.bk)return[];/* 14 Ara 19:50: bultenden kalkan (ertelenen) macta secim gosterilmez */if(m._shT!==veri){m._shT=veri;m._sh=secimlerHam(m)}return m._sh.filter(x=>x.y>=85)}
-function yakinlar(m){if(m.bk)return[];secimler(m);return m._sh.filter(x=>x.y>=80&&x.y<85&&x.s==='s')}
+function secimler(m){if(m.bk)return[];/* 14 Ara 19:50: bultenden kalkan (ertelenen) macta secim gosterilmez */if(m._shT!==veri){m._shT=veri;m._sh=secimlerHam(m)}return m._sh.filter(x=>x.y>=75)}/* 14 Ara 22:26 (Ersoy '%75e cek... alti hic cikmasin'): esik 85 -> 75 */
+function yakinlar(m){return[]}/* 14 Ara 22:26: esik %75 oldu, ayri 'Yakin %80-85' grubu kalkti */
 function secimKart(m,SK){const T=secimler(m);const S=T.filter(x=>x.s==='s'),P=T.filter(x=>x.s==='p');
   const sat=x=>`<div><div class="satir"><span>${esc(x.ad)}${isaret(tutar(x.ad,SK))}</span><b style="color:${yR(x.y)}">%${x.y}</b></div><div class="bar"><i style="width:${x.y}%;background:${yR(x.y)}"></i></div></div>`;
   let h=m.bk?`<div class="kart" style="border-color:#f5c86b55"><div class="not" style="color:#f5c86b">⏸ Bu maç Nesine bülteninden kalktı (ertelendi ya da iptal). Seçimler gösterilmiyor; analiz aşağıda bilgi olarak duruyor.</div></div>`:'';
@@ -433,7 +433,7 @@ function liste(){
   if(fLig)M=M.filter(m=>m.lig===fLig);
   if(fSaat==='ilk11')M=M.filter(m=>m.ilk11_ek||(m.mk&&m.mk.ilk11));
   else if(fSaat)M=M.filter(m=>m.saat===fSaat);
-  if(!M.length&&fSaglam)return '<div class="ozet"><button class="oz o5" data-saglam="1" style="outline:2px solid #f5c86b">🎯 %85+ · kapat ✕</button></div><div class="bos">Bu günde %85+ seçimli maç yok.</div>';
+  if(!M.length&&fSaglam)return '<div class="ozet"><button class="oz o5" data-saglam="1" style="outline:2px solid #f5c86b">🎯 %75+ · kapat ✕</button></div><div class="bos">Bu günde %75+ seçimli maç yok.</div>';
   if(!M.length&&(veri&&veri.maclar||[]).length)return '<div class="bos">'+(fMod==='takip'?'Takipte maç yok.':fSaat==='ilk11'?'İlk 11 gelen maç yok.':'Maç yok.')+'</div>';
   if(!M.length)return '<div class="bos">Bu gün için maç yok.</div>';
   const grupla=ML=>{const L={};for(const m of ML){(L[m.lig]=L[m.lig]||[]).push(m)}
@@ -446,7 +446,7 @@ function liste(){
   const C=M.filter(m=>canliMi(m)&&!bitti(m)),A=M.filter(m=>!bitti(m)&&!canliMi(m)),Bt=M.filter(bitti);
   const bitT=[0,0];for(const m of Bt){const t=tutanSay(m);if(t){bitT[0]+=t[0];bitT[1]+=t[1]}}
   const gS=tumM.filter(m=>!bitti(m)&&saglamMi(m)).length;
-  const ozet=`<div class="ozet">${C.length?`<span class="oz o2"><i class="nabiz"></i>${C.length} canlı</span>`:''}${A.length?`<span class="oz o3">⏳ ${A.length} oynanacak</span>`:''}${Bt.length?`<span class="oz o4">✅ ${Bt.length} bitti</span>`:''}${(gS||fSaglam)?`<button class="oz o5" data-saglam="1" style="border:0;font:inherit;cursor:pointer${fSaglam?';outline:2px solid #f5c86b':''}">🎯 ${fSaglam?'%85+ · kapat ✕':gS+' maç %85+ ▸'}</button>`:''}${'Notification' in window&&Notification.permission==='default'?'<button class="oz o6" data-bildirim="1">🔔 Bildirim aç</button>':''}</div>`;
+  const ozet=`<div class="ozet">${C.length?`<span class="oz o2"><i class="nabiz"></i>${C.length} canlı</span>`:''}${A.length?`<span class="oz o3">⏳ ${A.length} oynanacak</span>`:''}${Bt.length?`<span class="oz o4">✅ ${Bt.length} bitti</span>`:''}${(gS||fSaglam)?`<button class="oz o5" data-saglam="1" style="border:0;font:inherit;cursor:pointer${fSaglam?';outline:2px solid #f5c86b':''}">🎯 ${fSaglam?'%75+ · kapat ✕':gS+' maç %75+ ▸'}</button>`:''}${'Notification' in window&&Notification.permission==='default'?'<button class="oz o6" data-bildirim="1">🔔 Bildirim aç</button>':''}</div>`;
   // 4 Aralik 23:20 (Ersoy 'canli maclari acip kapatabilecegim bir buton'): kapali baslar, secim telefonda saklanir
   let cA=false;try{cA=localStorage.getItem('canliAcik')==='1'}catch(e){}
   const guv=f=>{try{return f()}catch(e){console.error(e);return ''}};
@@ -647,7 +647,7 @@ function ciz(){
   if(fLig&&ligler.length&&!ligler.includes(fLig)){fLig='';sakla('fLig','')}
   const saatler=[...new Set(((veri&&veri.maclar)||[]).filter(m=>!fLig||m.lig===fLig).map(m=>m.saat).filter(Boolean))].sort();
   if(fSaat&&fSaat!=='ilk11'&&!saatler.includes(fSaat))fSaat='';
-  $('#filtre').innerHTML=`<button data-fmod="tum" class="${fMod==='tum'?'sec':''}">Tümü</button><button data-fmod="takip" class="${fMod==='takip'?'sec':''}">⭐ Takip${takip.size?' ('+takip.size+')':''}</button><button data-saglam="1" class="${fSaglam?'sec':''}">🎯 %85+</button><button data-saglik="1">📈 Sağlık</button><select id="ligsec" aria-label="Lig seç"><option value="">Bütün ligler</option>${ligler.map(l=>`<option${l===fLig?' selected':''}>${esc(l)}</option>`).join('')}</select><select id="saatsec" aria-label="Saat seç"><option value="">Bütün saatler</option><option value="ilk11"${fSaat==='ilk11'?' selected':''}>✅ İlk 11 gelenler</option>${saatler.map(x=>`<option${x===fSaat?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
+  $('#filtre').innerHTML=`<button data-fmod="tum" class="${fMod==='tum'?'sec':''}">Tümü</button><button data-fmod="takip" class="${fMod==='takip'?'sec':''}">⭐ Takip${takip.size?' ('+takip.size+')':''}</button><button data-saglam="1" class="${fSaglam?'sec':''}">🎯 %75+</button><button data-saglik="1">📈 Sağlık</button><select id="ligsec" aria-label="Lig seç"><option value="">Bütün ligler</option>${ligler.map(l=>`<option${l===fLig?' selected':''}>${esc(l)}</option>`).join('')}</select><select id="saatsec" aria-label="Saat seç"><option value="">Bütün saatler</option><option value="ilk11"${fSaat==='ilk11'?' selected':''}>✅ İlk 11 gelenler</option>${saatler.map(x=>`<option${x===fSaat?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
   $('#gunler').innerHTML=G.map(g=>`<button class="gun${g===gun?' sec':''}" data-gun="${g}">${g===yerel(new Date())?'Bugün':gunYaz(g).split(' ').slice(0,2).join(' ')}</button>`).join('');
   const m=kod&&veri&&veri.maclar.find(x=>String(x.kod)===kod);
   const sg=location.hash==='#saglik';const lg=location.hash.startsWith('#lig-')?decodeURIComponent(location.hash.slice(5)):null;
