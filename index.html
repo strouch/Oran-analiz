@@ -530,7 +530,7 @@ function detay(m){
   }else if(sekme==='Oranlar'){
     const E=m.ek||{};const O=E.oranlar||[];
     if(!O.length)h+=`<div class="bos">Oran yok.</div>`;
-    else h+=`<div class="kart"><div class="baslik">ORANLAR · AÇILIŞ → ŞİMDİ</div>${O.map(p=>`<div class="or"><span style="font-weight:700">${esc(p.pazar)}${p.cizgi?' '+esc(p.cizgi):''}</span><span></span>${p.secenek.map(s=>{const f=s.son-s.ilk;const c=Math.abs(f)<0.005?'s':(f<0?'d':'y');return `<span>${esc(s.ad)}</span><span><span class="not">${s.ilk.toFixed(2)} →</span> <span class="${c}">${s.son.toFixed(2)} ${c==='d'?'▼':c==='y'?'▲':''}</span></span>`}).join('')}</div>`).join('')}<div class="not">${esc(E.zaman||'')}</div></div>`;
+    else h+=`<div class="kart"><div class="baslik">ORANLAR · AÇILIŞ → ŞİMDİ</div>${O.map(p=>`<div class="or"><span style="font-weight:700">${esc(p.pazar)}${p.cizgi?' '+esc(p.cizgi):''}</span><span></span>${p.secenek.map(s=>{if(s.son==null)return `<span>${esc(s.ad)}</span><span class="not">oyuna kapalı</span>`;const f=s.son-s.ilk;const c=Math.abs(f)<0.005?'s':(f<0?'d':'y');return `<span>${esc(s.ad)}</span><span><span class="not">${s.ilk.toFixed(2)} →</span> <span class="${c}">${s.son.toFixed(2)} ${c==='d'?'▼':c==='y'?'▲':''}</span></span>`}).join('')}</div>`).join('')}<div class="not">${esc(E.zaman||'')}</div></div>`;
     const P=E.populer||[];
     if(P.length)h+=`<div class="kart"><div class="baslik">EN ÇOK OYNANANLAR</div><div class="liste">${P.map(x=>`<div><span>${esc(x[0])}: <b>${esc(x[1])}</b></span><span class="not">${x[2]} kupon · ${x[3]} kişi</span></div>`).join('')}</div></div>`;
   }else if(sekme==='Kadro'){
