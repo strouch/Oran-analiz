@@ -370,7 +370,8 @@ function secimler(m){const L=new Map();const BK=new Set((m.ek&&m.ek.bekle)||[]);
     let ad=ARTI_AD[x.ad];if(String(x.ad).startsWith('🟦'))ad=x.sec==='1'?'Ev sahibi kazanır':'Ev sahibi kaybetmez';if(String(x.ad).startsWith('🌍'))ad='Berabere';if(!ad)ad=x.ad+' '+x.sec;ekle(ad,Math.round(x.ger),sn)}
   if(r&&r.erkenkgart){const kg=L.get('kg var');if(kg)kg.s='p'}/* 14 Ara: KG erken artip durduysa KG Var oranin altinda (-5/-9 puan) -> saglamdan duser */
   const u=L.get('en az 4 gol (3,5 üst)'),al=L.get('en fazla 3 gol (3,5 alt)');if(u&&al){L.delete('en az 4 gol (3,5 üst)');L.delete('en fazla 3 gol (3,5 alt)')}   // celisen isaretler: ikisi de gosterilmez
-  return [...L.values()].sort((a,b)=>(a.s!=='s')-(b.s!=='s')||b.y-a.y)}
+  /* 14 Ara 12:41 (Ersoy '3'): %85 altindaki secimler uygulamada hic gorunmez (arka plan takibi secim_takip.py ile surer); 4,5 Alt hic gosterilmez */
+  return [...L.values()].filter(x=>x.y>=85&&!/4,5 Alt/i.test(x.ad)).sort((a,b)=>(a.s!=='s')-(b.s!=='s')||b.y-a.y)}
 function secimKart(m,SK){const T=secimler(m);const S=T.filter(x=>x.s==='s'),P=T.filter(x=>x.s==='p');
   const sat=x=>`<div><div class="satir"><span>${esc(x.ad)}${isaret(tutar(x.ad,SK))}</span><b style="color:${yR(x.y)}">%${x.y}</b></div><div class="bar"><i style="width:${x.y}%;background:${yR(x.y)}"></i></div></div>`;
   let h=S.length?`<div class="kart"><div class="baslik">💪 SAĞLAM${S.length>=3?' · 🔥 ÇOKLU ONAY':''}</div>${S.map(sat).join('')}</div>`:`<div class="kart"><div class="not">Bu maçta sağlam seçim yok.</div></div>`;
