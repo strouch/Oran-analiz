@@ -343,7 +343,6 @@ function rozet(m){
   if(canliMi(m))return{t:(m.mds.s||'0-0')+' · '+(m.mds.dk||'canlı'),canli:true};
   if(m.mds&&m.mds.d==='post'&&m.mds.s){const ts=tutanSay(m);return{t:m.mds.s+(ts?' · ✓'+ts[0]+'/'+ts[1]:''),gri:true,skor:true,oran:ts?ts[0]/ts[1]:null}}
   if(m.sonuc&&m.sonuc.skor)return{t:m.sonuc.skor.split(' ')[0],gri:true,skor:true};
-  try{const G=guvenli(m);if(G.length)return{t:'✅ '+G[0].ad.replace(/\s*\([^)]*\)/g,'')+' %'+G[0].y}}catch(e){}
   if(m.radarOnly){const x=radarBul(m);return x?{t:'🎯 3,5 Üst %'+x.p,gri:x.p<42}:{t:'Radar',gri:true}}
   if(bitti(m)&&gun===yerel(new Date()))return{t:'Sonuç gelmedi · ertelenmiş olabilir',gri:true};
   if(m.secim||radarBul(m)||(m.ek&&m.ek.artilar)){const S=secimler(m);const x=S.find(z=>z.s==='s');if(x)return{t:(S.filter(z=>z.s==='s').length>=3?'🔥 ':'💪 ')+x.ad+' %'+x.y};/* 13 Ara: 3+ saglam ayni macta -> arsivde fark 3-10 puan daha buyuk */if(m.secim)return{t:m.sk?('Skor '+m.sk[0]):'Analiz',gri:true}}
@@ -362,24 +361,6 @@ function radarEkle(v){/* 9 Aralik (Ersoy '3'): radarda olup gunun listesinde olm
     M.push({kod:x.kod,bas:x.bas,saat:radarSaat(x),ev:x.ev,dep:x.dep,lig:x.lig||'Diğer',satirlar:[],radarOnly:true,mds:null,sonuc:null})}}
 /* 13 Aralik (Ersoy 'en sade sekilde revize et, kural aciklamasi koyma'): sadece SAGLAM / POTANSIYEL secimler */
 const ARTI_AD={'Ev sahibi 1,5 gol':'Ev sahibi en az 2 gol atar','Deplasman ilk yarı 0,5 gol':'Deplasman ilk yarıda gol atamaz','Handikaplı MS (ev +1)':'Ev sahibi kaybetmez','MS & 1,5':'Ev sahibi kazanır + en az 2 gol','MS & 3,5':'Ev sahibi kazanır + en fazla 3 gol','İY & İY KG':'İlk yarıyı ev sahibi önde kapatır, deplasman İY gol atamaz'};
-/* 14 Ara 01:02 (Ersoy 'bana en az iki modelin destekledigi %85 ve uzeri ihtimalleri versin, sadece o'):
-   kaynaklar: benzer maclar (ortak, gercekte ~%), kurallar (gercekci ≈%), saglam/potansiyel secim listesi (kural), gol modeli (oranlardan),
-   kadro modeli (ilk 11), 3,5 radar isaretleri, kucuk artilar. Ayni kaynak bir kez sayilir; %85+ olan en az 2 kaynak -> listelenir.
-   Gosterilen yuzde: destekleyen kaynaklarin en dusugu (temkinli). */
-function guvenli(m){if(m._gv)return m._gv;const K=new Map();
-  const ekle=(ad,y,src)=>{if(y==null||isNaN(y))return;const k=sKey(ad);if(!k)return;const o=K.get(k)||{ad,src:{}};if(!(src in o.src)||y>o.src[src])o.src[src]=y;if(String(ad).length<String(o.ad).length||!K.has(k))o.ad=o.ad||ad;K.set(k,o)};
-  let B={};try{B=bolumle(m.satirlar)}catch(e){}
-  try{for(const o of ortakler(B))ekle(o.ad,o.y,'benzer')}catch(e){}
-  try{for(const x of (B.kural?.mad||[])){const a=x.match(/^(.*?):/);if(!a)continue;const g=x.match(/gerçekçi\s*≈\s*%(\d+)/);const f=x.match(/%(\d+)/);const y=g?+g[1]:(f?+f[1]:null);ekle(a[1].replace(/ \(birleşik\)/,''),y,'kural')}}catch(e){}
-  try{for(const x of (m.secim||[]))ekle(x.ad,x.y,'kural')}catch(e){}
-  try{const r=radarBul(m);if(r){if(r.skm)ekle('En az 3 gol (2,5 Üst)',79,'radar');if(r.u35art)ekle('En az 3 gol (2,5 Üst)',68,'radar');if(r.yer10&&r.yer20)ekle('En fazla 3 gol (3,5 Alt)',68,'radar');if(r.geri_don)ekle('En fazla 3 gol (3,5 Alt)',72,'radar');if(r.skm20)ekle('En az 3 gol (2,5 Üst)',86,'radar')}}catch(e){}
-  try{for(const x of ((m.ek&&m.ek.artilar)||[])){if(x.yon!=='+'||String(x.ad).startsWith('📈'))continue;let ad=ARTI_AD[x.ad];if(String(x.ad).startsWith('🟦'))ad=x.sec==='1'?'Ev sahibi kazanır':'Ev sahibi kaybetmez';if(String(x.ad).startsWith('🌍'))ad='Berabere';if(ad)ekle(ad,Math.round(x.ger),'artı')}}catch(e){}
-  try{if(m.km&&m.km.P)for(const [ad,v] of Object.entries(m.km.P))ekle(ad,Math.round(v*100),'kadro')}catch(e){}
-  for(const o of K.values()){try{const q=pzOlas(m,o.ad);if(q!=null)o.src.gol=Math.round(q*100)}catch(e){}}
-  const out=[];for(const o of K.values()){if(/4,5 alt|en fazla 4 gol/i.test(o.ad))continue;/* 14 Ara 01:13 (Ersoy): 4,5 Alt gosterilmez */const v=Object.values(o.src).filter(y=>y>=85);if(v.length>=2)out.push({ad:o.ad,y:Math.min(...v),n:v.length})}
-  out.sort((a,b)=>b.n-a.n||b.y-a.y);return m._gv=out}
-function guvenliKart(m,SK){const G=guvenli(m);if(!G.length)return `<div class="kart"><div class="not">Bu maçta en az iki modelin %85+ dediği seçim yok.</div></div>`;
-  return `<div class="kart"><div class="baslik">✅ %85+ · EN AZ 2 MODEL</div>${G.map(x=>`<div><div class="satir"><span>${esc(x.ad)}${isaret(tutar(x.ad,SK))}</span><b style="color:${yR(x.y)}">%${x.y} <span class="not" style="font-weight:400">· ${x.n} model</span></b></div><div class="bar"><i style="width:${x.y}%;background:${yR(x.y)}"></i></div></div>`).join('')}</div>`}
 function secimler(m){const L=new Map();const BK=new Set((m.ek&&m.ek.bekle)||[]);const UEFA=/UEFA|Şampiyonlar|Avrupa Ligi|Konferans/i.test(m.lig||'');/* 13 Ara: Avrupa kupalarinda saglam kurallar arsivde oranlarin 3 puan altinda -> gizli */const ekle=(ad,y,sn)=>{if(BK.has(ad)||UEFA)sn='p';try{if(/kaybetmez/i.test(ad)&&!/ilk yar|\+/i.test(ad)&&m.km&&m.km.P){const kk=Object.keys(m.km.P).find(x=>sKey(x)===sKey(ad));const q=pzOlas(m,ad);if(kk&&q!=null&&m.km.P[kk]<q-0.03)sn='p'}}catch(e){}/* 13 Ara: ilk 11 son kontrol - kadro modeli itiraz ediyorsa saglam gizlenir (55 macta itiraz %52, destek %79) */const k=String(ad).toLocaleLowerCase('tr');const o=L.get(k);if(!o||(sn==='s'&&o.s!=='s')||(sn===o.s&&y>o.y))L.set(k,{ad,y,s:sn})};
   for(const x of (m.secim||[]))ekle(x.ad,x.y,x.s);
   const r=radarBul(m);if(r){if(r.skm)ekle('En az 3 gol (2,5 Üst)',79,'s');if(r.u35art)ekle('En az 3 gol (2,5 Üst)',68,'s');if(r.arti>=4)ekle('En az 4 gol (3,5 Üst)',r.arti>=5?62:55,'s');
@@ -416,11 +397,10 @@ function liste(){
   let M=((veri&&veri.maclar)||[]).filter(m=>!(m.radarOnly&&!m.cn&&m.bas&&Date.now()>=m.bas));/* 9 Aralik: radar maclarinin canli verisi yok; baslayinca listeden duser */
   if(fMod==='takip')M=M.filter(m=>takip.has(String(m.kod)));
   const saglamMi=m=>{try{return secimler(m).filter(x=>x.s==='s').length>=3}catch(e){return false}};/* sadece en saglamlar: 3+ saglam secim (cok onay) */
-  const tumM=M;M=M.filter(m=>{try{return guvenli(m).length>0}catch(e){return false}});
+  const tumM=M;if(fSaglam)M=M.filter(saglamMi);
   if(fLig)M=M.filter(m=>m.lig===fLig);
   if(fSaat==='ilk11')M=M.filter(m=>m.ilk11_ek||(m.mk&&m.mk.ilk11));
   else if(fSaat)M=M.filter(m=>m.saat===fSaat);
-  if(!M.length&&tumM.length)return '<div class="bos">Bu günde en az iki modelin %85+ dediği seçim yok. Analizler arka planda sürüyor.</div>';
   if(!M.length&&fSaglam)return '<div class="ozet"><button class="oz o5" data-saglam="1" style="outline:2px solid #f5c86b">🔥 En sağlamlar · kapat ✕</button></div><div class="bos">Bu günde en sağlam (çoklu onaylı) maç yok.</div>';
   if(!M.length&&(veri&&veri.maclar||[]).length)return '<div class="bos">'+(fMod==='takip'?'Takipte maç yok.':fSaat==='ilk11'?'İlk 11 gelen maç yok.':'Maç yok.')+'</div>';
   if(!M.length)return '<div class="bos">Bu gün için maç yok.</div>';
@@ -434,11 +414,11 @@ function liste(){
   const C=M.filter(m=>canliMi(m)&&!bitti(m)),A=M.filter(m=>!bitti(m)&&!canliMi(m)),Bt=M.filter(bitti);
   const bitT=[0,0];for(const m of Bt){const t=tutanSay(m);if(t){bitT[0]+=t[0];bitT[1]+=t[1]}}
   const gS=tumM.filter(m=>!bitti(m)&&saglamMi(m)).length;
-  const ozet=`<div class="ozet">${C.length?`<span class="oz o2"><i class="nabiz"></i>${C.length} canlı</span>`:''}${A.length?`<span class="oz o3">⏳ ${A.length} oynanacak</span>`:''}${Bt.length?`<span class="oz o4">✅ ${Bt.length} bitti</span>`:''}${M.length?`<span class="oz o5">✅ ${M.length} maç · %85+</span>`:''}${'Notification' in window&&Notification.permission==='default'?'<button class="oz o6" data-bildirim="1">🔔 Bildirim aç</button>':''}</div>`;
+  const ozet=`<div class="ozet">${C.length?`<span class="oz o2"><i class="nabiz"></i>${C.length} canlı</span>`:''}${A.length?`<span class="oz o3">⏳ ${A.length} oynanacak</span>`:''}${Bt.length?`<span class="oz o4">✅ ${Bt.length} bitti</span>`:''}${(gS||fSaglam)?`<button class="oz o5" data-saglam="1" style="border:0;font:inherit;cursor:pointer${fSaglam?';outline:2px solid #f5c86b':''}">🔥 ${fSaglam?'En sağlamlar · kapat ✕':gS+' en sağlam ▸'}</button>`:''}${'Notification' in window&&Notification.permission==='default'?'<button class="oz o6" data-bildirim="1">🔔 Bildirim aç</button>':''}</div>`;
   // 4 Aralik 23:20 (Ersoy 'canli maclari acip kapatabilecegim bir buton'): kapali baslar, secim telefonda saklanir
   let cA=false;try{cA=localStorage.getItem('canliAcik')==='1'}catch(e){}
   const guv=f=>{try{return f()}catch(e){console.error(e);return ''}};
-  return ozet+(C.length?`<details class="canli-kutu" ${cA?'open':''} ontoggle="try{localStorage.setItem('canliAcik',this.open?'1':'0')}catch(e){}"><summary class="canli-bas"><span><i class="nabiz"></i> CANLI · ${C.length} maç${canli&&canli.zaman?' · '+esc(canli.zaman):''}</span><span class="canli-dug"><span class="ac">Göster ▼</span><span class="kp">Gizle ▲</span></span></summary><div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">${grupla(C)}</div></details>`:'')+(Bt.length?`<details class="bitenler" ${(window.bitAcik||(!A.length&&!C.length))?'open':''} ontoggle="window.bitAcik=this.open"><summary><span>✅ Bitenler · ${Bt.length} maç</span>${bitT[1]?`<span class="b-oz ${bitT[0]/bitT[1]>=.75?'iyi':bitT[0]/bitT[1]>=.6?'orta':'kotu'}">✓ ${bitT[0]}/${bitT[1]} · %${Math.round(100*bitT[0]/bitT[1])}</span>`:''}<span class="canli-dug b-dug"><span class="ac">Göster ▼</span><span class="kp">Gizle ▲</span></span></summary><div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">${grupla(Bt)}</div></details>`:'')+(A.length?grupla(A):(Bt.length&&!C.length?'':'<div class="bos">Bu günün maçları bitti.</div>'));
+  return ozet+guv(kuponKart)+guv(radarKart)+(C.length?`<details class="canli-kutu" ${cA?'open':''} ontoggle="try{localStorage.setItem('canliAcik',this.open?'1':'0')}catch(e){}"><summary class="canli-bas"><span><i class="nabiz"></i> CANLI · ${C.length} maç${canli&&canli.zaman?' · '+esc(canli.zaman):''}</span><span class="canli-dug"><span class="ac">Göster ▼</span><span class="kp">Gizle ▲</span></span></summary><div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">${grupla(C)}</div></details>`:'')+(Bt.length?`<details class="bitenler" ${(window.bitAcik||(!A.length&&!C.length))?'open':''} ontoggle="window.bitAcik=this.open"><summary><span>✅ Bitenler · ${Bt.length} maç</span>${bitT[1]?`<span class="b-oz ${bitT[0]/bitT[1]>=.75?'iyi':bitT[0]/bitT[1]>=.6?'orta':'kotu'}">✓ ${bitT[0]}/${bitT[1]} · %${Math.round(100*bitT[0]/bitT[1])}</span>`:''}<span class="canli-dug b-dug"><span class="ac">Göster ▼</span><span class="kp">Gizle ▲</span></span></summary><div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">${grupla(Bt)}</div></details>`:'')+(A.length?grupla(A):(Bt.length&&!C.length?'':'<div class="bos">Bu günün maçları bitti.</div>'));
 }
 
 // ---- detay ----
@@ -484,7 +464,12 @@ function detay(m){
     if(ks.length&&c.d!=='post')h+=`<div class="kart"><div class="baslik">CANLI ORANLAR</div>${ks.map(k=>{const L=ad[k]||(k.startsWith('Sıradaki')?['Ev','Olmaz','Dep']:CO[k].map((_,i)=>i+1));return `<div class="or"><span style="font-weight:700">${esc(k)}</span><span></span>${CO[k].map((v,i)=>`<span>${esc(L[i]||'')}</span><span>${v>1?Number(v).toFixed(2):'kapalı'}</span>`).join('')}</div>`}).join('')}</div>`;
     h+=`<div class="not">Güncelleme ${esc((canli&&canli.zaman)||'')}</div>`;
   }else if(sekme==='Analiz'){
-    h+=guvenliKart(m,skorlar(m));
+    const SK=skorlar(m);
+    if(m.lh!=null)h+=`<div class="kart"><div class="baslik">MAÇ NASIL BİTER</div><div class="ikili"><div class="kutu"><span>Beklenen gol</span><b>${String(m.lh).replace('.',',')} – ${String(m.la).replace('.',',')}</b></div><div class="kutu"><span>En olası skor</span><b>${esc((m.sk||[])[0]||'–')}</b></div></div>${m.sk&&m.sk.length>1?`<div class="not">Sonra: ${esc(m.sk.slice(1).join(', '))}</div>`:''}</div>`;
+    h+=secimKart(m,SK);
+    {const x=radarBul(m);if(x)h+=`<div class="kart"><div class="baslik">🎯 3,5 ÜST RADARI</div><div class="ikili"><div class="kutu"><span>3,5 Üst</span><b>%${x.p}</b></div><div class="kutu"><span>2,5 Üst</span><b>${x.p25!=null?'%'+x.p25:'–'}</b></div></div></div>`}
+    if(!m.secim){const GU=gucluSay(B);if(O.length)h+=`<div class="kart"><div class="baslik">ORTAK NOKTALAR</div>${O.map(o=>`<div class="satir"><span>${esc(o.ad)}${isaret(tutar(o.ad,SK))}</span><b>%${gy(m,o.ad,o.y)}</b></div>`).join('')}</div>`;
+      if(Kr.length)h+=`<div class="kart"><div class="baslik">UYAN KURALLAR</div>${Kr.map(k=>`<div class="satir"><span>${esc(k.ad)}${isaret(tutar(k.ad,SK))}</span>${k.y!=null?`<b>%${gy(m,k.ad,k.y)}</b>`:''}</div>`).join('')}</div>`;}
   }else if(sekme==='Form'){
     const mb=m.mb;
     if(!mb)h+=`<div class="bos">Form henüz gelmedi.</div>`;
