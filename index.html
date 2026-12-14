@@ -322,6 +322,12 @@ function skorlar(m){const s=m.mds&&m.mds.s;if(!s||!bitti(m))return null;const a=
 function tek(p,S){const t=S.e+S.d;let x;
   if((x=p.match(/^(Ev sahibi|Deplasman) (kazanır|kaybetmez|gol atar|ilk yarıyı kaybetmez)$/i))){const ev=x[1].toLowerCase()==='ev sahibi',a=ev?S.e:S.d,b=ev?S.d:S.e,f=x[2].toLowerCase();
     if(f==='kazanır')return a>b;if(f==='kaybetmez')return a>=b;if(f==='gol atar')return a>0;if(S.ie==null)return null;const ia=ev?S.ie:S.id,ib=ev?S.id:S.ie;return ia>=ib}
+  /* 14 Ara 21:00 (denetim): uygulamada gorunen ama tik/carpi alamayan secimler (secim_takip.tut ile ayni tanim) */
+  if((x=p.match(/^(Ev sahibi|Deplasman) en az (\d+) gol atar$/i)))return (x[1].toLowerCase()==='ev sahibi'?S.e:S.d)>=+x[2];
+  if((x=p.match(/^(Ev sahibi|Deplasman) ilk yarıda gol atamaz$/i)))return S.ie==null?null:(x[1].toLowerCase()==='ev sahibi'?S.ie:S.id)===0;
+  if(/^İY\/MS X\/X olmaz$/i.test(p))return S.ie==null?null:!(S.ie===S.id&&S.e===S.d);
+  if(/^İlk yarıyı ev sahibi önde kapatır, deplasman İY gol atamaz$/i.test(p))return S.ie==null?null:(S.ie>S.id&&S.id===0);
+  if((x=p.match(/^Model 2,5 (Üst|Alt)$/i)))return x[1].toLowerCase()==='üst'?t>=3:t<=2;
   if((x=p.match(/^en az (\d+) gol/i)))return t>=+x[1];if((x=p.match(/^en fazla (\d+) gol/i)))return t<=+x[1];
   if(/^berabere bitmez/i.test(p))return S.e!==S.d;if(/^berabere$/i.test(p))return S.e===S.d;
   if(/^KG Var/i.test(p))return S.e>0&&S.d>0;if(/^KG Yok/i.test(p))return !(S.e>0&&S.d>0);
