@@ -394,7 +394,8 @@ function secimlerHam(m){const L=new Map();/* 15 Ara (Ersoy 'en durust en objekti
   const u=L.get('en az 4 gol (3,5 üst)'),al=L.get('en fazla 3 gol (3,5 alt)');if(u&&al){L.delete('en az 4 gol (3,5 üst)');L.delete('en fazla 3 gol (3,5 alt)')}   // celisen isaretler: ikisi de gosterilmez
   /* 14 Ara 12:41 (Ersoy '3'): %85 altindaki secimler uygulamada hic gorunmez (arka plan takibi secim_takip.py ile surer); 4,5 Alt hic gosterilmez */
   for(const x of L.values()){const q=pzOlas(m,x.ad);x.olc=q!=null;x.y=q==null?x.y0:Math.round(100*Math.min(.99,q+fdK(sKey(x.ad),q)))}
-  return [...L.values()].filter(x=>x.olc&&!/4,5 Alt/i.test(x.ad)).sort((a,b)=>(a.s!=='s')-(b.s!=='s')||b.y-a.y)}
+  return [...L.values()].filter(x=>x.olc&&!/4,5 Alt|3,5 Alt/i.test(x.ad))   /* 15 Ara 09:40 (Ersoy '3,5 Alt tutmuyorsa kaldir'): 3,5 Alt gosterilmez, takip surer */
+  .sort((a,b)=>(a.s!=='s')-(b.s!=='s')||b.y-a.y)}
 /* 14 Ara 17:35 (Ersoy '3'): %85+ sağlam çekirdek ayni kalir; %80-85 arasi sağlam secimler ayrica 'YAKIN' grubunda soluk gosterilir */
 function secimler(m){if(m.bk)return[];/* 14 Ara 19:50: bultenden kalkan (ertelenen) macta secim gosterilmez */if(m._shT!==veri){m._shT=veri;m._sh=secimlerHam(m)}return m._sh.filter(x=>x.y>=75)}/* 14 Ara 22:26 (Ersoy '%75e cek... alti hic cikmasin'): esik 85 -> 75 */
 function yakinlar(m){return[]}/* 14 Ara 22:26: esik %75 oldu, ayri 'Yakin %80-85' grubu kalkti */
