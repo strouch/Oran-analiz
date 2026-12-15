@@ -87,6 +87,11 @@ details.bitenler{background:var(--kart);border-radius:16px;padding:10px 14px}det
 details summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--acik);min-height:32px;display:flex;align-items:center}
 .not{font-size:12px;color:var(--sonuk)}
 .tablo{width:100%;border-collapse:collapse;font-size:12px}.tablo th{color:var(--sonuk);font-weight:600;text-align:right;padding:4px 3px}.tablo th:nth-child(2),.tablo td:nth-child(2){text-align:left}.tablo td{padding:5px 3px;text-align:right;border-top:1px solid var(--cizgi)}.tablo tr.biz td{background:#1d3a2b;color:var(--yesil);font-weight:700}
+/* 15 Ara: Mackolik gibi puan durumu */
+.pdust{display:flex;gap:6px;align-items:center;margin:4px 0 10px;flex-wrap:wrap}.pdb{border:0;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;background:#24302b;color:var(--sonuk)}.pdb.on{background:#2f6fd6;color:#fff}
+.pdsec{margin-left:auto;background:#2f6fd6;color:#fff;border:0;border-radius:999px;padding:7px 10px;font-size:13px;font-weight:700}
+.pd td:first-child{white-space:nowrap;position:relative;padding-left:7px}.pd .bolge{position:absolute;left:0;top:3px;bottom:3px;width:4px;border-radius:3px}.pd .ok{font-size:9px;margin-left:2px}.pd .yuk{color:#22c55e}.pd .dus{color:#ef4444}
+.pd td:nth-child(2){max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pdlej{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:11px;color:var(--sonuk)}.pdlej i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .fm{display:grid;grid-template-columns:62px 1fr auto 1fr 22px;gap:6px;align-items:center;font-size:13px;padding:6px 0;border-top:1px solid var(--cizgi)}.fm:first-of-type{border-top:0}.fm .e{text-align:right}.fm b{text-align:center}.fm .h{font-weight:800;text-align:center;border-radius:5px;font-size:11px;padding:2px 0;color:#0b1410}.hG{background:var(--yesil)}.hB{background:#b9cbc1}.hM{background:var(--kirmizi)}
 .or{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13px;padding:6px 0;border-top:1px solid var(--cizgi)}.or:first-of-type{border-top:0}.or .d{color:var(--kirmizi);font-weight:700}.or .y{color:var(--yesil);font-weight:700}.or .s{color:var(--sonuk)}
 .ik{display:grid;grid-template-columns:1fr 70px 70px;gap:4px;font-size:13px;padding:5px 0;border-top:1px solid var(--cizgi)}.ik span:not(:first-child){text-align:right}
@@ -522,7 +527,9 @@ function detay(m){
           return `${esc(ad)} ${r_}. sırada, orta sıralarda`};
         const a=durum(T.ev_id,m.ev),b=durum(T.dep_id,m.dep);
         if(a||b)h+=`<div class="kart"><div class="baslik">MAÇIN ÖNEMİ</div><div class="liste">${[a,b].filter(Boolean).map(x=>`<div><span>${x}</span></div>`).join('')}</div></div>`}
-      if(T&&T.satirlar&&T.satirlar.length){
+      const LV=T&&T.lig_id?ligVeri(T.lig_id):null;
+      if(LV&&LV.gruplar&&LV.gruplar.length){const G=LV.gruplar.find(g=>g.tablo.some(r=>r[2]===T.ev_id||r[2]===T.dep_id))||LV.gruplar[0];h+=pdKart(LV,G,[T.ev_id,T.dep_id],T.lig_id+'|'+G.ad)}
+      else if(T&&T.satirlar&&T.satirlar.length){
         h+=`<div class="kart"><div class="baslik">PUAN DURUMU · ${esc(T.lig||'')}</div><table class="tablo"><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Av</th><th>P</th></tr>${T.satirlar.map(s=>`<tr class="${s[2]===T.ev_id||s[2]===T.dep_id?'biz':''}"><td>${s[0]}</td><td>${esc(s[1])}</td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td>${esc(s[9])}</td><td><b>${esc(s[10])}</b></td></tr>`).join('')}</table></div>`;
       }
       for(const [t,ad] of [['ev',mb.ev_ad||m.ev],['dep',mb.dep_ad||m.dep]]){
@@ -617,6 +624,35 @@ function detay(m){
   return h;
 }
 
+// ---- 15 Ara (Ersoy 'Mackolik gibi: genel / ic saha / deplasman, hafta secimi, her lige'): puan durumu ----
+// Veri: veri/lig/<lig_id>.json (PC: mackolik_bilgi.py lig_coz). Tablolar oynanmis maclardan hesaplanir; en son haftanin Genel tablosu
+// Mackolik'in resmi tablosudur (puan silme vb. dahil). Oklar: bir onceki haftaya gore sira degisimi.
+const LIGV={},PDS={};
+function ligVeri(id){if(!id)return null;if(LIGV[id]===undefined){LIGV[id]=null;al('veri/lig/'+id+'.json').then(v=>{LIGV[id]=v||false;const y=window.scrollY;try{ciz()}catch(_){}window.scrollTo(0,y)}).catch(()=>{LIGV[id]=false})}return LIGV[id]}
+function pdMaclar(V,G){const uy=new Set(G.tablo.map(r=>r[2]));const ayni=V.maclar.some(z=>z[6]===G.asama);return V.maclar.filter(z=>(!ayni||z[6]===G.asama)&&uy.has(z[2])&&uy.has(z[3]))}
+function pdHesap(V,G,M,tur,hafta){const S={};for(const r of G.tablo)S[r[2]]={t:r[2],ad:r[1],O:0,G:0,B:0,M:0,A:0,Y:0,P:0};
+  for(const [w,ts,h,a,gh,ga] of M){if(hafta!=null&&w>hafta)continue;
+    for(const [t,f,y,ic] of [[h,gh,ga,1],[a,ga,gh,0]]){if((tur==='ic'&&!ic)||(tur==='dis'&&ic))continue;const r=S[t];if(!r)continue;r.O++;r.A+=f;r.Y+=y;if(f>y){r.G++;r.P+=3}else if(f===y){r.B++;r.P++}else r.M++}}
+  return Object.values(S).sort((x,y)=>y.P-x.P||(y.A-y.Y)-(x.A-x.Y)||y.A-x.A||String(x.ad).localeCompare(String(y.ad),'tr'))}
+function pdKart(V,G,vurgu,anahtar){
+  const st=PDS[anahtar]||(PDS[anahtar]={sek:'genel',hafta:null});const M=pdMaclar(V,G);
+  const H=[...new Set(M.map(z=>z[0]).filter(w=>w>0))].sort((a,b)=>a-b);const son=H.length?H[H.length-1]:null;
+  const hf=st.hafta!=null&&H.includes(st.hafta)?st.hafta:son;const onceki=hf!=null?H[H.indexOf(hf)-1]:undefined;
+  const resmi=st.sek==='genel'&&hf===son;const Z={};for(const r of G.tablo)Z[r[2]]=r;
+  let L;if(resmi)L=G.tablo.map(r=>({t:r[2],ad:r[1],O:+r[3],G:+r[4],B:+r[5],M:+r[6],A:+r[7],Y:+r[8],P:+r[9],es:r[10]}));
+  else{L=pdHesap(V,G,M,st.sek,hf);if(onceki!==undefined){const E=pdHesap(V,G,M,st.sek,onceki);const ix={};E.forEach((r,i)=>ix[r.t]=i+1);L.forEach(r=>r.es=ix[r.t])}}
+  const ok=(i,es)=>!es||es===i?'':es>i?`<span class="ok yuk">▲</span>`:`<span class="ok dus">▼</span>`;
+  const sek=[['genel','Genel'],['ic','İç Saha'],['dis','Deplasman']].map(([k,a])=>`<button class="pdb${st.sek===k?' on':''}" data-pdsek="${k}" data-pdk="${esc(anahtar)}">${a}</button>`).join('');
+  const sec=H.length>1?`<select class="pdsec" data-pdhafta="${esc(anahtar)}">${H.slice().reverse().map(w=>`<option value="${w}"${w===hf?' selected':''}>${w}. Hafta</option>`).join('')}</select>`:'';
+  const bolgeler=[];const satir=L.map((r,i)=>{const z=Z[r.t]||[];const renk=st.sek==='genel'&&z[12]?z[12]:'';if(renk&&z[11]&&!bolgeler.some(b=>b[0]===z[11]))bolgeler.push([z[11],renk]);
+    return `<tr class="${vurgu.includes(r.t)?'biz':''}"><td>${renk?`<i class="bolge" style="background:${esc(renk)}"></i>`:''}${i+1}${ok(i+1,r.es)}</td><td><i class="tn" style="background:${forma(r.ad)}"></i>${esc(r.ad)}</td><td>${r.O}</td><td>${r.G}</td><td>${r.B}</td><td>${r.M}</td><td>${r.A}</td><td>${r.Y}</td><td>${r.A-r.Y>0?'+':''}${r.A-r.Y}</td><td><b>${r.P}</b></td></tr>`}).join('');
+  return `<div class="kart"><div class="baslik">PUAN DURUMU · ${esc(G.ad&&G.ad!==V.lig?V.lig+' · '+G.ad:V.lig||'')}</div><div class="pdust">${sek}${sec}</div>
+  <table class="tablo pd"><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>A</th><th>Y</th><th>Av</th><th>P</th></tr>${satir}</table>
+  ${bolgeler.length?`<div class="pdlej">${bolgeler.map(([a,c])=>`<span><i style="background:${esc(c)}"></i>${esc(a)}</span>`).join('')}</div>`:''}
+  <div class="not" style="margin-top:6px">Kaynak Mackolik · ${esc(V.zaman||'')}${hf!=null?` · ${hf}. haftaya kadar`:''}${st.sek!=='genel'?' · sadece '+(st.sek==='ic'?'iç saha':'deplasman')+' maçları':''}</div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pdsek]');if(!b)return;const k=b.dataset.pdk;(PDS[k]||(PDS[k]={hafta:null})).sek=b.dataset.pdsek;const y=window.scrollY;try{ciz()}catch(_){}window.scrollTo(0,y)});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.pdhafta==null)return;const k=t.dataset.pdhafta;(PDS[k]||(PDS[k]={sek:'genel'})).hafta=+t.value;const y=window.scrollY;try{ciz()}catch(_){}window.scrollTo(0,y)});
+
 // ---- 7 Aralik (Ersoy 'Mackolik gibi: puan durumu + fikstur'): lig sayfasi ----
 const GV={};let ligYuk=null;
 async function ligGunler(){const L=[...new Set([...gunler,gun])].sort();const eksik=L.filter(g=>!GV[g]&&g!==gun);if(veri)GV[gun]=veri;
@@ -627,7 +663,9 @@ function ligSayfa(lig){
   for(const g of Object.keys(GV).sort())for(const m of (GV[g].maclar||[]))if(m.lig===lig&&!m.radarOnly)T_.push([g,m]);
   let h=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><button class="geri" id="geri" aria-label="Geri"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e8f1ec" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button><b style="font-size:18px">${esc(lig)}</b></div>`;
   let T=null;for(const [g,m] of T_){const x=m.mb&&m.mb.tablo;if(x&&x.satirlar&&x.satirlar.length&&(!T||String(x.zaman||'')>String(T.zaman||'')))T=x}
-  if(T)h+=`<div class="kart"><div class="baslik">PUAN DURUMU${T.zaman?' · '+esc(T.zaman):''}</div><table class="tablo"><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Av</th><th>P</th></tr>${T.satirlar.map(s=>`<tr><td>${s[0]}</td><td><i class="tn" style="background:${forma(s[1])}"></i>${esc(s[1])}</td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td>${esc(s[9])}</td><td><b>${esc(s[10])}</b></td></tr>`).join('')}</table></div>`;
+  const LV=T&&T.lig_id?ligVeri(T.lig_id):null;
+  if(LV&&LV.gruplar&&LV.gruplar.length)for(const G of LV.gruplar)h+=pdKart(LV,G,[],T.lig_id+'|'+G.ad);
+  else if(T)h+=`<div class="kart"><div class="baslik">PUAN DURUMU${T.zaman?' · '+esc(T.zaman):''}</div><table class="tablo"><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>Av</th><th>P</th></tr>${T.satirlar.map(s=>`<tr><td>${s[0]}</td><td><i class="tn" style="background:${forma(s[1])}"></i>${esc(s[1])}</td><td>${esc(s[3])}</td><td>${esc(s[4])}</td><td>${esc(s[5])}</td><td>${esc(s[6])}</td><td>${esc(s[9])}</td><td><b>${esc(s[10])}</b></td></tr>`).join('')}</table></div>`;
   else h+=`<div class="kart"><div class="baslik">PUAN DURUMU</div><div class="not">${hazir?'Puan durumu yok.':'Yükleniyor…'}</div></div>`;
   const sk=m=>(m.mds&&m.mds.d!=='pre'&&m.mds.s)||(m.sonuc&&m.sonuc.skor?m.sonuc.skor.split(' ')[0]:null);
   const satir=(g,m,s)=>`<button class="fx" data-kod="${esc(m.kod)}" data-kgun="${g}"><span class="not">${esc(gunYaz(g).split(' ').slice(0,2).join(' '))}<br>${esc(m.saat||'')}</span><span class="e"><i class="tn" style="background:${forma(m.ev)}"></i>${esc(m.ev)}</span><b>${s?esc(s):'–'}</b><span><i class="tn" style="background:${forma(m.dep)}"></i>${esc(m.dep)}</span></button>`;
