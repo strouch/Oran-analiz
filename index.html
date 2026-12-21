@@ -413,15 +413,20 @@ function secimlerHam(m){const L=new Map();/* 15 Ara (Ersoy 'en durust en objekti
   const u=L.get('en az 4 gol (3,5 üst)'),al=L.get('en fazla 3 gol (3,5 alt)');if(u&&al){L.delete('en az 4 gol (3,5 üst)');L.delete('en fazla 3 gol (3,5 alt)')}   // celisen isaretler: ikisi de gosterilmez
   /* 14 Ara 12:41 (Ersoy '3'): %85 altindaki secimler uygulamada hic gorunmez (arka plan takibi secim_takip.py ile surer); 4,5 Alt hic gosterilmez */
   for(const x of L.values()){const q=pzOlas(m,x.ad);x.olc=q!=null;x.y=q==null?x.y0:Math.round(100*Math.min(.99,q+fdK(sKey(x.ad),q)))}
+  /* 21 Ara 23:50 (Ersoy 'en iyi birlesimleri sisteme al'): ARTI DESTEKLI - saglam kucuk arti + ayni yondeki secim. Yuzde DEGISMEZ (TEK KURAL); secim sağlam'a alinir ve 🤝 ile isaretlenir.
+     A) Handikap ev+1 (1,00-1,30) devrede + Ev sahibi kaybetmez/kazanir: 23 Kas-21 Ara 536 secim, gosterilen %82 -> gelen %89 (iki donemde de +7)
+     D) Ev kaz & 1,5U (1,00-1,30) devrede + Ev sahibi kazanir / ev gol atar + en az: 46 mac %84 -> %92; arti yokken 94 mac %84 -> %77. Kor test 22 Ara-20 Oca (uyg_ek kayit birlesim-A/D). */
+  try{const AA=((m.ek&&m.ek.artilar)||[]).map(x=>String(x.ad));const hA=AA.includes('Handikaplı MS (ev +1)'),hD=AA.includes('MS & 1,5');
+    if(hA||hD)for(const x of L.values()){const a=String(x.ad);if((hA&&/^Ev sahibi (kaybetmez|kazanır)/.test(a))||(hD&&/^Ev sahibi (kazanır|gol atar \+ en az)/.test(a))){x.tag='🤝';x.s='s'}}}catch(e){}
   return [...L.values()].filter(x=>x.olc&&!/4,5 Alt|3,5 Alt/i.test(x.ad))   /* 15 Ara 09:40 (Ersoy '3,5 Alt tutmuyorsa kaldir'): 3,5 Alt gosterilmez, takip surer */
   .sort((a,b)=>(a.s!=='s')-(b.s!=='s')||b.y-a.y)}
 /* 14 Ara 17:35 (Ersoy '3'): %85+ sağlam çekirdek ayni kalir; %80-85 arasi sağlam secimler ayrica 'YAKIN' grubunda soluk gosterilir */
 function secimler(m){if(m.bk)return[];/* 14 Ara 19:50: bultenden kalkan (ertelenen) macta secim gosterilmez */if(m._shT!==veri){m._shT=veri;m._sh=secimlerHam(m)}return m._sh.filter(x=>x.y>=75)}/* 14 Ara 22:26 (Ersoy '%75e cek... alti hic cikmasin'): esik 85 -> 75 */
 function yakinlar(m){return[]}/* 14 Ara 22:26: esik %75 oldu, ayri 'Yakin %80-85' grubu kalkti */
 function secimKart(m,SK){const T=secimler(m);const S=T.filter(x=>x.s==='s'),P=T.filter(x=>x.s==='p');
-  const sat=x=>`<div><div class="satir"><span>${esc(x.ad)}${isaret(tutar(x.ad,SK))}</span><b style="color:${yR(x.y)}">%${x.y}</b></div><div class="bar"><i style="width:${x.y}%;background:${yR(x.y)}"></i></div></div>`;
+  const sat=x=>`<div><div class="satir"><span>${esc(x.ad)}${x.tag?' <span title="Artı destekli">🤝</span>':''}${isaret(tutar(x.ad,SK))}</span><b style="color:${yR(x.y)}">%${x.y}</b></div><div class="bar"><i style="width:${x.y}%;background:${yR(x.y)}"></i></div></div>`;
   let h=m.bk?`<div class="kart" style="border-color:#f5c86b55"><div class="not" style="color:#f5c86b">⏸ Bu maç Nesine bülteninden kalktı (ertelendi ya da iptal). Seçimler gösterilmiyor; analiz aşağıda bilgi olarak duruyor.</div></div>`:'';
-  h+=S.length?`<div class="kart"><div class="baslik">💪 SAĞLAM${S.length>=3?' · 🔥 ÇOKLU ONAY':''}</div>${S.map(sat).join('')}</div>`:`<div class="kart"><div class="not">Bu maçta sağlam seçim yok.</div></div>`;
+  h+=S.length?`<div class="kart"><div class="baslik">💪 SAĞLAM${S.length>=3?' · 🔥 ÇOKLU ONAY':''}</div>${S.map(sat).join('')}${S.some(x=>x.tag)?'<div class="not" style="margin-top:6px">🤝 Artı destekli: küçük artı ile aynı yönde. Geçen ay bu seçimler gösterilenden ~7 puan sık tuttu; yüzde değiştirilmedi, kör testte.</div>':''}</div>`:`<div class="kart"><div class="not">Bu maçta sağlam seçim yok.</div></div>`;
   /* 13 Ara 23:20 (Ersoy '1'): potansiyeller ve birlesik model ayri deneme kartinda */
   {const Y=yakinlar(m);if(Y.length)h+=`<div class="kart" style="opacity:.7"><div class="baslik">🟡 YAKIN · %80–85</div>${Y.map(x=>`<div class="satir"><span>${esc(x.ad)}${isaret(tutar(x.ad,SK))}</span><b>%${x.y}</b></div>`).join('')}</div>`}
   if(P.length)h+=`<div class="kart" style="opacity:.85"><div class="baslik">🧪 DENEME</div>${P.map(x=>`<div class="satir"><span>${esc(x.ad)}${isaret(tutar(x.ad,SK))}</span><b>%${x.y}</b></div>`).join('')}</div>`;
