@@ -107,6 +107,8 @@ h2{font-size:15px;margin:0 0 8px;font-weight:600}
  </div>
  <p class="not" style="margin:4px 0 0">2,5 Alt/Üst isteğe bağlı: yazarsan benzer maçlar gol oranına göre de seçilir.</p>
  <div style="margin-top:10px"><label for="lig">Lig (isteğe bağlı – yazarsan sadece o ligin maçları)</label><input id="lig" list="ligler" placeholder="ör. İran" style="font-size:16px;text-align:left"><datalist id="ligler"></datalist></div>
+ <div class="yak" id="orgsec" role="group" aria-label="Maç türü" style="margin-top:8px"><button data-o="lig" class="sec">Lig maçları</button><button data-o="kupa">Kupa</button><button data-o="uluslararasi">Avrupa / uluslararası</button><button data-o="">Hepsi</button></div>
+ <p class="not" style="margin:4px 0 0">22 Ara: lig maçı lig arşivinden, kupa maçı kupa arşivinden aranır (maç önü notuyla aynı ayrım).</p>
  <div class="yak" role="group" aria-label="Yakınlık">
   <button data-t="0.02">±%2</button><button data-t="0.04" class="sec">±%4</button><button data-t="0.08">±%8</button><button data-t="0.15">±%15</button>
  </div>
@@ -188,12 +190,15 @@ function skorHareket(M){const L=M.map(skr).filter(Boolean);if(L.length<5)return 
  for(const[,j,ad]of SKA){const X=L.filter(s=>s[2*j]>1&&s[2*j+1]>1);if(X.length<5)continue;const a=X.reduce((t,s)=>t+s[2*j],0)/X.length,c=X.reduce((t,s)=>t+s[2*j+1],0)/X.length;h+=`<span>${ad} ${f(a)} → ${f(c)}</span>`}
  return h+'</div>'}
 document.getElementById('ekac').onclick=function(){const e=document.getElementById('ekk');const a=e.style.display==='none';e.style.display=a?'block':'none';this.textContent='KG ve İlk yarı oranları '+(a?'▴':'▾')};
-document.querySelectorAll('#onu .yak:not(#acmod) button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#onu .yak:not(#acmod) button').forEach(x=>x.classList.remove('sec'));b.classList.add('sec');TOL=+b.dataset.t;if(sonVar)bul();});
+document.querySelectorAll('#onu .yak:not(#acmod):not(#orgsec) button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#onu .yak:not(#acmod):not(#orgsec) button').forEach(x=>x.classList.remove('sec'));b.classList.add('sec');TOL=+b.dataset.t;if(sonVar)bul();});
 const say=v=>parseFloat(String(v).replace(',','.'));
 const yz=(a,n)=>n?Math.round(100*a/n):0;
 let sonVar=false;const LG=r=>(r[9]||'').split('|')[3]||'';
 (()=>{const c={};for(const r of D){const l=LG(r);if(l)c[l]=(c[l]||0)+1}document.getElementById('ligler').innerHTML=Object.keys(c).sort((a,b)=>a.localeCompare(b,'tr')).map(l=>`<option value="${l}">`).join('')})();
 const kucuk=t=>t.toLocaleLowerCase('tr');
+const _KUPA=/kupa|cup\b|trophy|pokal|copa|coppa|coupe|ta[cç]a|beker|playoff|play-off|\bpo\b|düşme turu|eleme turu|\belm\.|elemeler|final turu|finaller/i,_ULUS=/uefa|şampiyonlar ligi|şamp\. ligi|avrupa ligi|konferans ligi|libertadores|sudamericana|concacaf|\bafc\b|\bcaf\b|ulus\. ligi|uluslar ligi/i;
+const ORGF=r=>{const l=LG(r);return _ULUS.test(l)?'uluslararasi':_KUPA.test(l)?'kupa':'lig'};let ORG='lig';
+document.querySelectorAll('#orgsec button').forEach(b=>b.addEventListener('click',()=>{ORG=b.dataset.o;document.querySelectorAll('#orgsec button').forEach(x=>x.classList.toggle('sec',x===b));if(sonVar)bul()}));
 function ligOzet(lg){const A=D.filter(r=>kucuk(LG(r)).includes(lg));if(!A.length)return '';let g=0,u=0,k=0,x=0;for(const r of A){const t=r[7]+r[8];g+=t;if(t>=3)u++;if(r[7]>0&&r[8]>0)k++;if(r[7]==r[8])x++}const n=A.length;
  return `<div class="kart"><h2>Bu ligde tüm maçlar (oran fark etmeksizin)</h2><p class="not" style="font-size:14px;color:var(--tx);margin:0 0 6px"><b>${n}</b> maç · ortalama gol <b>${(g/n).toFixed(1).replace('.',',')}</b></p>${satir('En az 3 gol (2,5 Üst)',u,n)}${satir('KG Var (iki takım da gol attı)',k,n)}${satir('KG Yok',n-k,n)}${satir('Berabere',x,n)}</div>`}
 function liste(M){const f=v=>v>1?v.toFixed(2).replace('.',','):'–';const S=M.slice(-500).reverse();
@@ -302,7 +307,7 @@ function bul(){
   for(const[a,c,j]of SH){const w0=s[2*j],w1=s[2*j+1];if(!(w0>1&&w1>1&&Math.abs(w0-a)<=a*TOL&&Math.abs((w1/w0-1)-(c/a-1))<=0.05))return false}return true};const msVar=o.every(x=>x>1.0&&x<100);
  const MSK=[0,1,2].filter(j=>o[j]>1.0&&o[j]<100);
  const GK=golKart();if(!MSK.length&&!uVar&&!aVar&&!EK.length&&!SKF){if(GK){document.getElementById('sonuc').innerHTML=GK;sonVar=true;return}h.textContent='En az bir oran yaz (MS, 2,5 Alt/Üst, KG ya da İlk yarı).';return}
- const M=(AC?DAc():D).filter(r=>MSK.every(j=>Math.abs(r[j]-o[j])<=o[j]*TOL)&&(!uVar||(r[3]>1&&Math.abs(r[3]-u)<=u*TOL))&&(!aVar||(r[4]>1&&Math.abs(r[4]-a)<=a*TOL))&&(!lg||kucuk(LG(r)).includes(lg))&&EK.every(([v,j])=>{const w=(AC&&j>=15)?r[15][j]:r[j];return w>1&&Math.abs(w-v)<=v*TOL})&&skorOk(r));SONM=M;
+ const M=(AC?DAc():D).filter(r=>MSK.every(j=>Math.abs(r[j]-o[j])<=o[j]*TOL)&&(!uVar||(r[3]>1&&Math.abs(r[3]-u)<=u*TOL))&&(!aVar||(r[4]>1&&Math.abs(r[4]-a)<=a*TOL))&&(!lg||kucuk(LG(r)).includes(lg))&&(!ORG||lg||ORGF(r)===ORG)&&EK.every(([v,j])=>{const w=(AC&&j>=15)?r[15][j]:r[j];return w>1&&Math.abs(w-v)<=v*TOL})&&skorOk(r));SONM=M;
  sonVar=true;const n=M.length,S=document.getElementById('sonuc');
  if(!n){S.innerHTML=GK+SMOD+'<div class="kart"><p class="say">Bu oranlara yakın maç bulunamadı.</p><p class="not">Daha geniş aralık (±%8, ±%15) dene'+(lg?' ya da lig kutusunu boşalt':'')+'.</p>'+(msVar?favNot(o,uVar?u:null)+h15Not(o,uVar?u:null):'')+'</div>'+(lg?ligOzet(lg):'');return}
  let e2=0,d2=0,e=0,x=0,d=0,ue=0,u35=0,a01=0,a23=0,a4=0,kg=0,iyg=0,iy1=0,iyx=0,iy2=0;const sk={},im={};
