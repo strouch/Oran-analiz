@@ -288,7 +288,11 @@ function pzOlas(m,ad){if(m.lh==null||m.la==null)return null;m._pz=m._pz||{};if(a
 // (ortak: yazdigimiz %89, oranlar %80, gercek %81). Bu yuzden buyuk rakam artik oranlarin yuzdesi; arsiv yuzdesi kucuk yazilir.
 /* 14 Ara 17:40 (Ersoy 'en mantiklisini yap'): FAVORI DUZELTMESI - 10.128 arsiv macinda oranlar net favorilerde ihtimali dusuk gosteriyor (ev kaybetmez %80-90: oran %84, gelen %87,5; KG Yok favori: fazla gosteriliyor). Bant bazli temkinli katki (favori_kalibre.json, veri.fd); eski donemden ogrenilip yeni donemde test edildi: %85+ 2.250 secim, gosterilen %88,5, gelen %89,1. Canli izlemede bozulursa durum=kapali. */
 const FDAD={'ev sahibi kaybetmez':'Ev sahibi kaybetmez','deplasman kaybetmez':'Deplasman kaybetmez','berabere bitmez':'Berabere bitmez','en az 2 gol':'En az 2 gol (1,5 Üst)','en fazla 3 gol':'En fazla 3 gol (3,5 Alt)','ev sahibi gol atar':'Ev sahibi gol atar','deplasman gol atar':'Deplasman gol atar','ev sahibi kazanır':'Ev sahibi kazanır','deplasman kazanır':'Deplasman kazanır','en az 3 gol':'En az 3 gol (2,5 Üst)','kg var':'KG Var','kg yok':'KG Yok'};
-function fdK(k,p){try{const F=veri&&veri.fd;if(!F||F.durum==='kapali'||p==null)return 0;const a=(F.katki||{})[k];if(!a)return 0;const M=[.55,.65,.75,.85,.95];if(p<=M[0])return a[0];if(p>=M[4])return a[4];for(let i=0;i<4;i++)if(p<=M[i+1]){const f=(p-M[i])/(M[i+1]-M[i]);return a[i]+(a[i+1]-a[i])*f}}catch(e){}return 0}
+/* 22 Ara (Ersoy 'hepsini hallet'): TUMLEYEN TUTARLILIGI - favori duzeltmesi iki tarafa ayri olculdugu icin toplam 100'u gecebiliyordu
+   (Atalanta: Ev kaybetmez %81 + Dep kazanir %23 = 104). Artik ihtimali %50 ve ustu olan taraf kendi duzeltmesini alir, diger taraf 100 eksi o. */
+const _TUM=(()=>{const P=[['ev sahibi kaybetmez','deplasman kazanır'],['deplasman kaybetmez','ev sahibi kazanır'],['en az 2 gol','en fazla 1 gol'],['en az 3 gol','en fazla 2 gol'],['en az 4 gol','en fazla 3 gol'],['en az 5 gol','en fazla 4 gol'],['kg var','kg yok'],['berabere bitmez','berabere']];const o={};for(const[a,b]of P){o[a]=b;o[b]=a}return o})();
+function fdK(k,p){const kc=_TUM[k];if(kc&&p!=null&&p<.5){const pc=1-p;return (1-Math.min(.99,pc+fdK0(kc,pc)))-p}return fdK0(k,p)}
+function fdK0(k,p){try{const F=veri&&veri.fd;if(!F||F.durum==='kapali'||p==null)return 0;const a=(F.katki||{})[k];if(!a)return 0;const M=[.55,.65,.75,.85,.95];if(p<=M[0])return a[0];if(p>=M[4])return a[4];for(let i=0;i<4;i++)if(p<=M[i+1]){const f=(p-M[i])/(M[i+1]-M[i]);return a[i]+(a[i+1]-a[i])*f}}catch(e){}return 0}
 function gy(m,ad,y){const q=pzOlas(m,ad);return q==null?y:Math.round(q*100)}
 function arsEt(){return ''}/* 9 Aralik sade arayuz */
 function pzEt(m,ad,y){const q=pzOlas(m,ad);if(q==null)return '';const o=Math.round(q*100),f=y-o;return ` <span class="pz ${f>=3?'pz-art':f<=-3?'pz-eks':''}">oranlar %${o}</span>`}
@@ -338,20 +342,20 @@ function saglikSayfa(){const S=saglik;
   if(top)h+=`<div class="kart"><div class="baslik">NEDEN YATTI</div>${Y.map(([a,n])=>`<div><div class="satir"><span>${esc(a)}</span><b>%${Math.round(100*n/top)}</b></div><div class="bar"><i style="width:${100*n/top}%;background:#f5c86b"></i></div></div>`).join('')}</div>`;
   return h}
 function kurallar(B){return (B.kural?.mad||[]).map(x=>{const m=x.match(/^(.*?):.*?%(\d+)/);return m?{ad:m[1],y:+m[2]}:{ad:x,y:null}})}
-function skorlar(m){/* 22 Ara (Ersoy 'hepsini duzelt'): sadece BITMIS mac skoru sayilir; yarida kalan (Basel-Zurih 1-0 'DUR') ya da canli takili skor sayilmaz */let s=null,iy='';if(m.mds&&m.mds.d==='post'&&m.mds.s){s=m.mds.s;iy=m.mds.iy||''}else if(m.sonuc&&m.sonuc.skor){const z=String(m.sonuc.skor);s=z.split(' ')[0];iy=(z.match(/\((?:İY )?(\d+-\d+)\)/)||[])[1]||''}if(!s||!bitti(m))return null;const a=s.split('-').map(Number);if(a.length!==2||a.some(isNaN))return null;const b=iy.split('-').map(Number);return {e:a[0],d:a[1],ie:b.length===2&&!b.some(isNaN)?b[0]:null,id:b.length===2&&!b.some(isNaN)?b[1]:null}}
+function skorlar(m){/* 22 Ara (Ersoy 'hepsini duzelt'): sadece BITMIS mac skoru sayilir; yarida kalan (Basel-Zurih 1-0 'DUR') ya da canli takili skor sayilmaz */let s=null,iy='';if(m.mds&&m.mds.d==='post'&&m.mds.s){s=m.mds.s;iy=m.mds.iy||((m.sonuc&&String(m.sonuc.skor||'').split(' ')[0]===s&&(String(m.sonuc.skor).match(/\((?:İY )?(\d+-\d+)\)/)||[])[1])||'')}/* 22 Ara: Mackolik IY skoru yoksa sonuc dosyasindan (ayni MS skoruysa) */else if(m.sonuc&&m.sonuc.skor){const z=String(m.sonuc.skor);s=z.split(' ')[0];iy=(z.match(/\((?:İY )?(\d+-\d+)\)/)||[])[1]||''}if(!s||!bitti(m))return null;const a=s.split('-').map(Number);if(a.length!==2||a.some(isNaN))return null;const b=iy.split('-').map(Number);return {e:a[0],d:a[1],ie:b.length===2&&!b.some(isNaN)?b[0]:null,id:b.length===2&&!b.some(isNaN)?b[1]:null}}
 function tek(p,S){const t=S.e+S.d;let x;
   if((x=p.match(/^(Ev sahibi|Deplasman) (kazanır|kaybetmez|gol atar|ilk yarıyı kaybetmez)$/i))){const ev=x[1].toLowerCase()==='ev sahibi',a=ev?S.e:S.d,b=ev?S.d:S.e,f=x[2].toLowerCase();
     if(f==='kazanır')return a>b;if(f==='kaybetmez')return a>=b;if(f==='gol atar')return a>0;if(S.ie==null)return null;const ia=ev?S.ie:S.id,ib=ev?S.id:S.ie;return ia>=ib}
   /* 14 Ara 21:00 (denetim): uygulamada gorunen ama tik/carpi alamayan secimler (secim_takip.tut ile ayni tanim) */
   if((x=p.match(/^(Ev sahibi|Deplasman) en az (\d+) gol atar$/i)))return (x[1].toLowerCase()==='ev sahibi'?S.e:S.d)>=+x[2];
-  if((x=p.match(/^(Ev sahibi|Deplasman) ilk yarıda gol atamaz$/i)))return S.ie==null?null:(x[1].toLowerCase()==='ev sahibi'?S.ie:S.id)===0;
+  if((x=p.match(/^(Ev sahibi|Deplasman) ilk yarıda gol atamaz$/i))){const ev=x[1].toLowerCase()==='ev sahibi';if(S.ie==null)return (ev?S.e:S.d)===0?true:null;return (ev?S.ie:S.id)===0}/* 22 Ara: IY skoru yoksa takim macta hic gol atmadiysa kesin tuttu */
   if(/^İY\/MS X\/X olmaz$/i.test(p))return S.ie==null?null:!(S.ie===S.id&&S.e===S.d);
   if(/^İlk yarıyı ev sahibi önde kapatır, deplasman İY gol atamaz$/i.test(p))return S.ie==null?null:(S.ie>S.id&&S.id===0);
   if((x=p.match(/^Model 2,5 (Üst|Alt)$/i)))return x[1].toLowerCase()==='üst'?t>=3:t<=2;
   if((x=p.match(/^en az (\d+) gol/i)))return t>=+x[1];if((x=p.match(/^en fazla (\d+) gol/i)))return t<=+x[1];
   if(/^berabere bitmez/i.test(p))return S.e!==S.d;if(/^berabere$/i.test(p))return S.e===S.d;
   if(/^KG Var/i.test(p))return S.e>0&&S.d>0;if(/^KG Yok/i.test(p))return !(S.e>0&&S.d>0);
-  if(/^(i|İ)lk yarıda gol olur/i.test(p))return S.ie==null?null:S.ie+S.id>0;if(/^2\. yarıda gol olur/i.test(p))return S.ie==null?null:t-S.ie-S.id>0;
+  if(/^(i|İ)lk yarıda gol olur/i.test(p))return S.ie==null?(t===0?false:null):S.ie+S.id>0;if(/^2\. yarıda gol olur/i.test(p))return S.ie==null?(t===0?false:null):t-S.ie-S.id>0;
   return null}
 function tutar(ad,S){if(!S)return null;const t=String(ad).split(' – ')[0].replace(/\s*\([^)]*\)/g,'').trim();let ok=true;for(const p of t.split(' + ')){const v=tek(p.trim(),S);if(v===null)return null;ok=ok&&v}return ok}
 const isaret=v=>v===true?' <span class="ok">✓</span>':v===false?' <span class="no">✗</span>':'';
