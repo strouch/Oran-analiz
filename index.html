@@ -175,6 +175,9 @@ details.bitenler>summary{flex-wrap:wrap!important;white-space:normal!important;r
 .kafa .cubuk span:nth-child(1){background:#c9f5dc!important}.kafa .cubuk span:nth-child(2){background:#ffffff70!important}.kafa .cubuk span:nth-child(3){background:#ffd29a!important}
 .lig-bas>span:only-child{margin-left:0!important;font-size:13px;color:var(--acik);font-weight:700}
 .lig-bas{padding:10px 14px!important}
+
+.pdcanli{display:inline-block;font-size:10.5px;font-weight:800;color:#fff;background:#d23c3c;border-radius:6px;padding:1px 5px;margin-left:4px;white-space:nowrap}
+.pdtd{display:flex;align-items:center;min-width:0}.pdad{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 auto}.pdtd .pdcanli{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -822,16 +825,26 @@ function pdKart(V,G,vurgu,anahtar){
   const hf=st.hafta!=null&&H.includes(st.hafta)?st.hafta:son;const onceki=hf!=null?H[H.indexOf(hf)-1]:undefined;
   const resmi=st.sek==='genel'&&hf===son;const Z={};for(const r of G.tablo)Z[r[2]]=r;
   let L;if(resmi)L=G.tablo.map(r=>({t:r[2],ad:r[1],O:+r[3],G:+r[4],B:+r[5],M:+r[6],A:+r[7],Y:+r[8],P:+r[9],es:r[10]}));
+  /* 23 Ara 22:25 (Ersoy 'Mackolik teki gibi canli oynanan macin skoruna gore puan tablosuna yansit'): Genel + son hafta gorunumunde bu gruptaki canli maclar
+     anlik skorla tabloya islenir, sira yeniden dizilir, ok resmi siraya gore. Tablo canli maci zaten saymissa (Mackolik guncellediyse) tekrar eklenmez. */
+  const CL={};let canliVar=false;
+  if(resmi){const say=t=>V.maclar.filter(z=>(z[2]===t||z[3]===t)&&z[4]!=null&&z[4]!==''&&!isNaN(+z[4])).length;
+    for(const x of ((veri&&veri.maclar)||[])){const T_=x.mb&&x.mb.tablo;if(!T_||String(T_.lig_id)!==String(V.lig_id)||!canliMi(x)||!x.mds||!x.mds.s)continue;
+      const s=String(x.mds.s).split('-').map(Number);if(s.length!==2||s.some(isNaN))continue;const e=L.find(r=>r.t===T_.ev_id),d=L.find(r=>r.t===T_.dep_id);if(!e||!d)continue;
+      const vm=V.maclar.find(z=>z[2]===T_.ev_id&&z[3]===T_.dep_id&&z[4]!=null&&z[4]!==''&&!isNaN(+z[4]));if(vm&&e.O===say(T_.ev_id))continue;
+      const [a,b]=s;const ek=(r,x_,y_)=>{r.O++;r.A+=x_;r.Y+=y_;if(x_>y_){r.G++;r.P+=3}else if(x_===y_){r.B++;r.P+=1}else r.M++};ek(e,a,b);ek(d,b,a);
+      const dk=typeof dkY==='function'?dkY(x.mds):'';CL[e.t]=`${a}-${b}${dk?' '+dk:''}`;CL[d.t]=`${b}-${a}${dk?' '+dk:''}`;canliVar=true}
+    if(canliVar){const rs={};G.tablo.forEach((r,i)=>rs[r[2]]=i+1);L.sort((x,y)=>(y.P-x.P)||((CL[x.t]||CL[y.t])?(((y.A-y.Y)-(x.A-x.Y))||(y.A-x.A)):0)||(rs[x.t]-rs[y.t]));/* esitlikte canli olmayanlar resmi sirasini korur */L.forEach(r=>r.es=rs[r.t])}}
   else{L=pdHesap(V,G,M,st.sek,hf);if(onceki!==undefined){const E=pdHesap(V,G,M,st.sek,onceki);const ix={};E.forEach((r,i)=>ix[r.t]=i+1);L.forEach(r=>r.es=ix[r.t])}}
   const ok=(i,es)=>!es||es===i?'':es>i?`<span class="ok yuk">▲</span>`:`<span class="ok dus">▼</span>`;
   const sek=[['genel','Genel'],['ic','İç Saha'],['dis','Deplasman']].map(([k,a])=>`<button class="pdb${st.sek===k?' on':''}" data-pdsek="${k}" data-pdk="${esc(anahtar)}">${a}</button>`).join('');
   const sec=H.length>1?`<select class="pdsec" data-pdhafta="${esc(anahtar)}">${H.slice().reverse().map(w=>`<option value="${w}"${w===hf?' selected':''}>${w}. Hafta</option>`).join('')}</select>`:'';
-  const bolgeler=[];const satir=L.map((r,i)=>{const z=Z[r.t]||[];const renk=st.sek==='genel'&&z[12]?z[12]:'';if(renk&&z[11]&&!bolgeler.some(b=>b[0]===z[11]))bolgeler.push([z[11],renk]);
-    return `<tr class="${vurgu.includes(r.t)?'biz':''}"><td>${renk?`<i class="bolge" style="background:${esc(renk)}"></i>`:''}${i+1}${ok(i+1,r.es)}</td><td><i class="tn" style="background:${forma(r.ad)}"></i>${esc(r.ad)}</td><td>${r.O}</td><td>${r.G}</td><td>${r.B}</td><td>${r.M}</td><td>${r.A}</td><td>${r.Y}</td><td>${r.A-r.Y>0?'+':''}${r.A-r.Y}</td><td><b>${r.P}</b></td></tr>`}).join('');
+  const bolgeler=[];const satir=L.map((r,i)=>{const z=Z[r.t]||[];const zb=canliVar?(G.tablo[i]||[]):z;const renk=st.sek==='genel'&&zb[12]?zb[12]:'';if(renk&&zb[11]&&!bolgeler.some(b=>b[0]===zb[11]))bolgeler.push([zb[11],renk]);
+    return `<tr class="${vurgu.includes(r.t)?'biz':''}"><td>${renk?`<i class="bolge" style="background:${esc(renk)}"></i>`:''}${i+1}${ok(i+1,r.es)}</td><td>${CL[r.t]?`<span class="pdtd"><i class="tn" style="background:${forma(r.ad)}"></i><span class="pdad">${esc(r.ad)}</span><span class="pdcanli">${esc(CL[r.t])}</span></span>`:`<i class="tn" style="background:${forma(r.ad)}"></i>${esc(r.ad)}`}</td><td>${r.O}</td><td>${r.G}</td><td>${r.B}</td><td>${r.M}</td><td>${r.A}</td><td>${r.Y}</td><td>${r.A-r.Y>0?'+':''}${r.A-r.Y}</td><td><b>${r.P}</b></td></tr>`}).join('');
   return `<div class="kart"><div class="baslik">PUAN DURUMU · ${esc(G.ad&&G.ad!==V.lig?V.lig+' · '+G.ad:V.lig||'')}</div><div class="pdust">${sek}${sec}</div>
   <table class="tablo pd"><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>A</th><th>Y</th><th>Av</th><th>P</th></tr>${satir}</table>
   ${bolgeler.length?`<div class="pdlej">${bolgeler.map(([a,c])=>`<span><i style="background:${esc(c)}"></i>${esc(a)}</span>`).join('')}</div>`:''}
-  <div class="not" style="margin-top:6px">Kaynak Mackolik · ${esc(V.zaman||'')}${hf!=null?` · ${hf}. haftaya kadar`:''}${st.sek!=='genel'?' · sadece '+(st.sek==='ic'?'iç saha':'deplasman')+' maçları':''}</div></div>`}
+  <div class="not" style="margin-top:6px">${canliVar?'<b style="color:#d23c3c">● Canlı skorlarla anlık tablo</b> · oklar resmi sıraya göre · ':''}Kaynak Mackolik · ${esc(V.zaman||'')}${hf!=null?` · ${hf}. haftaya kadar`:''}${st.sek!=='genel'?' · sadece '+(st.sek==='ic'?'iç saha':'deplasman')+' maçları':''}</div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pdsek]');if(!b)return;const k=b.dataset.pdk;(PDS[k]||(PDS[k]={hafta:null})).sek=b.dataset.pdsek;const y=window.scrollY;try{ciz()}catch(_){}window.scrollTo(0,y)});
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.pdhafta==null)return;const k=t.dataset.pdhafta;(PDS[k]||(PDS[k]={sek:'genel'})).hafta=+t.value;const y=window.scrollY;try{ciz()}catch(_){}window.scrollTo(0,y)});
 
