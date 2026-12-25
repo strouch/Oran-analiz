@@ -434,9 +434,9 @@ function rTur(t){t=String(t);if(t.startsWith('💪'))return 'r-guclu';if(/alt|en
 function rozet(m){
   if(m.bk&&!canliMi(m)&&!(m.mds&&m.mds.d==='post'))return{t:'⏸ ertelendi / bültenden kalktı',gri:true};/* 14 Ara 19:50 (Ersoy 'Plzen macina ne oldu'): Nesine bulteninden kalkan mac */
   if(canliMi(m))return{t:(m.mds.s||'0-0')+' · '+(dkY(m.mds)||'canlı'),canli:true};
-  if(m.radarOnly&&m.mds&&m.mds.d==='post'&&m.mds.s){const x=radarBul(m),s=x&&radarSec(x,null),b=x&&!s&&radarBilgi(x),S=skorlar(m);if(s&&S){const ok=s.ok(S.e+S.d);return{t:m.mds.s,ek:'🎯 '+s.ad+' %'+s.y+(ok?' ✓':' ✗'),gri:true,skor:true,oran:ok?1:0}}if(b&&S){const ok=b.ok(S.e+S.d);return{t:m.mds.s,ek:'radar '+b.ad+' %'+b.y+(ok?' ✓':' ✗'),gri:true,skor:true,oran:null}}}
-  if(m.mds&&m.mds.d==='post'&&m.mds.s){const ts=tutanSay(m);return{t:m.mds.s+(ts?' · ✓'+ts[0]+'/'+ts[1]:''),gri:true,skor:true,oran:ts?ts[0]/ts[1]:null}}
-  if(m.sonuc&&m.sonuc.skor)return{t:m.sonuc.skor.split(' ')[0],gri:true,skor:true};
+  if(m.radarOnly&&m.mds&&m.mds.d==='post'&&m.mds.s){const x=radarBul(m),s=x&&radarSec(x,null),b=x&&!s&&radarBilgi(x),S=skorlar(m);if(s&&S){const ok=s.ok(S.e+S.d);return{t:'MS '+m.mds.s,ek:'🎯 '+s.ad+' %'+s.y+(ok?' ✓':' ✗'),gri:true,skor:true,oran:ok?1:0}}if(b&&S){const ok=b.ok(S.e+S.d);return{t:'MS '+m.mds.s,ek:'radar '+b.ad+' %'+b.y+(ok?' ✓':' ✗'),gri:true,skor:true,oran:null}}}
+  if(m.mds&&m.mds.d==='post'&&m.mds.s){const ts=tutanSay(m);/* 25 Ara (Ersoy 'bu maclar niye baslamadi gozukuyor'): bitenlere MS etiketi */return{t:'MS '+m.mds.s+(ts?' · ✓'+ts[0]+'/'+ts[1]:''),gri:true,skor:true,oran:ts?ts[0]/ts[1]:null}}
+  if(m.sonuc&&m.sonuc.skor)return{t:'MS '+m.sonuc.skor.split(' ')[0],gri:true,skor:true};
   if(m.radarOnly){const x=radarBul(m),s=x&&radarSec(x,null);const b=x&&!s&&radarBilgi(x);return s?{t:'🎯 '+s.ad+' %'+s.y}:b?{t:'radar '+b.ad+' %'+b.y,gri:true}:{t:'Radar',gri:true}}
   if(bitti(m)&&gun===yerel(new Date()))return{t:'Sonuç gelmedi · ertelenmiş olabilir',gri:true};
   if(m.secim||radarBul(m)||(m.ek&&m.ek.artilar)){const S=secimler(m);const x=S.find(z=>z.s==='s');if(x)return{t:(S.filter(z=>z.s==='s').length>=3?'🔥 ':'💪 ')+x.ad+' %'+x.y};const xp=S[0];if(xp)return{t:'🧪 '+xp.ad+' %'+xp.y};/* 14 Ara: saglam yoksa %85+ deneme secimi rozet olur *//* 13 Ara: 3+ saglam ayni macta -> arsivde fark 3-10 puan daha buyuk */if(m.secim)return{t:m.sk?('Olası skor '+m.sk[0]):'Analiz',gri:true}}
