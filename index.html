@@ -324,14 +324,14 @@ const gucluEt=(G,ad,grup)=>zayifMi(ad,grup)?' <span class="zayif">⚠️ zayıf<
 // 6 Aralik (Ersoy '2'): kadro (oyuncu) modeli 'deneme' olarak gosterilir; test bitene kadar 'guclu' sayimina girmez
 // 7 Aralik (Ersoy 'Ekle'): H47 kor testi - sadece kaybetmez secimlerinde kadro modeli gol modelinden 3+ puan asagi/yukari ise bilgi etiketi.
 // Sadece bilgi: kupon secimini ve 'guclu' sayimini degistirmez. 150 yeni macta basarili cikarsa sisteme eklenecek.
-function kadroEt(m,ad){if(!m.km||!m.km.P||!/kaybetmez/i.test(ad)||/ilk yar|\+/i.test(ad))return '';const k=Object.keys(m.km.P).find(x=>sKey(x)===sKey(ad));if(!k)return '';
+function kadroEt(m,ad){return '';/* 26 Ara (Ersoy 'Al'): H47 kor testi 104 macta basarisiz -> 'kadro itiraz ediyor / destekliyor' etiketi kaldirildi */if(!m.km||!m.km.P||!/kaybetmez/i.test(ad)||/ilk yar|\+/i.test(ad))return '';const k=Object.keys(m.km.P).find(x=>sKey(x)===sKey(ad));if(!k)return '';
   const q=m.km.P[k],o=pzOlas(m,k);if(q==null||o==null)return '';const d=q-o;
   if(d<=-.03)return ` <span class="kdr kdr-i" title="Kadro modeli %${Math.round(q*100)} diyor (deneme)">⚠️ kadro itiraz ediyor · %${Math.round(q*100)}</span>`;
   if(d>=.03)return ` <span class="kdr kdr-d" title="Kadro modeli %${Math.round(q*100)} diyor (deneme)">💪 kadro destekliyor · %${Math.round(q*100)}</span>`;return ''}
 function kadroModel(m){const k=m.km;if(!k||!k.P)return '';const S=skorlar(m);
   const L=Object.entries(k.P).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([a,v])=>esc(a)+' %'+Math.round(v*100)+isaret(tutar(a,S))).join(' · ');
   const g=k.lh!=null?`beklenen gol ${String(k.lh).replace('.',',')} – ${String(k.la).replace('.',',')}`:'';const sk=k.sk&&k.sk.length?`en olası skor ${esc(k.sk.join(', '))}`:'';
-  return `<div class="kmodel"><div class="kbas">🧪 KADRO MODELİ · DENEME</div><div class="not">${[g,sk].filter(Boolean).join(' · ')}</div><div class="metin">${L}</div><div class="not">İlk 11'in gücüne göre düzeltilmiş gol modeli. Henüz test aşamasında (46 maçta %73 tuttu), "güçlü" sayımına girmez. Kaybetmez seçimlerinde "⚠️ kadro itiraz ediyor / 💪 kadro destekliyor" etiketi: kadro modeli oranlara göre hesaptan 3+ puan farklıysa çıkar (yanındaki yüzde kadro modelinin ihtimali). 55 maçta itiraz edilen kaybetmez seçimleri %52, desteklenenler %79 tuttu; itiraz edilen seçim kupona alınmaz. Gol seçimlerinde kadro modeli kullanılmaz. 8 Aralık’tan itibaren 150 yeni maçta ölçülmeye devam ediyor.</div></div>`}
+  return `<div class="kmodel"><div class="kbas">🧪 KADRO MODELİ · DENEME</div><div class="not">${[g,sk].filter(Boolean).join(' · ')}</div><div class="metin">${L}</div><div class="not">İlk 11'in gücüne göre düzeltilmiş gol modeli. Henüz test aşamasında (46 maçta %73 tuttu), "güçlü" sayımına girmez. Kör testte (104 maç) oranların üstüne bir şey katmadı; sadece bilgi olarak gösterilir.</div></div>`}
 // 6 Aralik 23:00 (Ersoy 'Basla', GPT onerisi): her tahminin yaninda 'oranlarin bekledigi' (mac onu oranlardan gol modeli; ilk yari payi %44)
 const _pf=(l,k)=>{let f=1;for(let i=2;i<=k;i++)f*=i;return Math.exp(-l)*Math.pow(l,k)/f};
 function pzOlas(m,ad){if(m.lh==null||m.la==null)return null;m._pz=m._pz||{};if(ad in m._pz)return m._pz[ad];
