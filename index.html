@@ -96,7 +96,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--acik);
 .or{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13px;padding:6px 0;border-top:1px solid var(--cizgi)}.or:first-of-type{border-top:0}.or .d{color:var(--kirmizi);font-weight:700}.or .y{color:var(--yesil);font-weight:700}.or .s{color:var(--sonuk)}
 .ik{display:grid;grid-template-columns:1fr 70px 70px;gap:4px;font-size:13px;padding:5px 0;border-top:1px solid var(--cizgi)}.ik span:not(:first-child){text-align:right}
 a.hb{color:var(--acik);text-decoration:none}
-.ok{color:var(--yesil);font-weight:800}.no{color:var(--kirmizi);font-weight:800}
+.ok{color:var(--yesil);font-weight:800}.no{color:#e00000;font-weight:800}
 /* 6 Aralik (Ersoy 'canli ve renkli yap') */
 body{background:radial-gradient(900px 340px at 50% -120px,#d8f1e5 0%,rgba(238,243,240,0) 70%) no-repeat,var(--bg)}
 .ust{background:linear-gradient(180deg,rgba(238,243,240,.97),rgba(238,243,240,.97));backdrop-filter:blur(6px);border-bottom:1px solid #e8f1ec}
@@ -117,7 +117,7 @@ button.lig-bas{width:100%;border:0;border-bottom:1px solid var(--cizgi);color:in
 .r-mavi{background:linear-gradient(135deg,#d8e6f3,#d0e0f1);color:#0065c5}
 .r-turuncu{background:linear-gradient(135deg,#f5eade,#f4e6d8);color:#a95400}
 .r-guclu{background:linear-gradient(135deg,#f4edda,#f1e7cd);color:#b38300;box-shadow:0 0 0 1px #8a6d1d inset}
-.skor.s-iyi{color:#19713e}.skor.s-orta{color:#815a09}.skor.s-kotu{color:#8a1010}
+.skor.s-iyi{color:#19713e}.skor/* 26 Ara 22:05 (Ersoy 'Kirmizilari canli kirmizi kahverengini de sari yap'): skor renkleri canli kirmizi / sari, ✗ ve kirmizi kart bandi canli kirmizi */.s-orta{color:#e0a800}.skor.s-kotu{color:#e00000}
 .nabiz{display:inline-block;width:8px;height:8px;border-radius:50%;background:#840000;margin-right:6px;vertical-align:1px;box-shadow:0 0 0 0 rgba(255,91,91,.7);animation:nb 1.4s infinite}
 @keyframes nb{0%{box-shadow:0 0 0 0 rgba(255,91,91,.7)}70%{box-shadow:0 0 0 8px rgba(255,91,91,0)}100%{box-shadow:0 0 0 0 rgba(255,91,91,0)}}
 .ozet{display:flex;flex-wrap:wrap;gap:6px}
@@ -134,7 +134,7 @@ details.bitenler .kp{display:none}details.bitenler[open] .kp{display:inline}deta
 .kart{border:1px solid #e7f0eb}
 .baslik{color:#20814a}
 .bar i{background:linear-gradient(90deg,#19665f,#19713e)}
-#kkuyari{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:50;background:linear-gradient(135deg,#7a1414,#b3261e);color:#14201a;border-radius:14px;padding:12px 40px 12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);transform:translateY(-150%);transition:transform .3s;cursor:pointer;max-width:620px;margin:0 auto}
+#kkuyari{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:50;background:linear-gradient(135deg,#e00000,#ff3b30);color:#ffffff;border-radius:14px;padding:12px 40px 12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);transform:translateY(-150%);transition:transform .3s;cursor:pointer;max-width:620px;margin:0 auto}
 #kkuyari.goster{transform:none;animation:kkt .6s 3}
 @keyframes kkt{0%,100%{box-shadow:0 0 0 0 rgba(255,80,80,.7)}50%{box-shadow:0 0 0 10px rgba(255,80,80,0)}}
 .kk-bas{font-weight:800;font-size:15px}.kk-yazi{font-size:13px;white-space:pre-line;margin-top:3px}
