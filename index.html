@@ -452,13 +452,15 @@ function radarBul(m){return ((veri&&veri.radar)||[]).find(z=>String(z.kod)===Str
 /* 23 Ara 20:26 (Ersoy 'arayuzu tek tek kontrol et... mantiksiz yarim hicbir sey birakma') */
 /* 26 Ara 16:10 (Ersoy '4-5 gol oranlarindan da destek al... en ust olasiligi 2.5-3.5 ust gibi 4-5 gol uyarisiyla sisteme sok'): radar %40+ VE (3,5 Ust orani acilistan 0,05+ dustu | KG Var orani 1,50 ustu | skor kurali). Arsiv 9-26 Ara 262 mac: 2,5U %76, 3,5U %62, 4-5 gol %43, 6+ %19 (uc donemde de ayni yon). 4-5 gol oraninin kendi hareketi ek bilgi vermedi. Kor test: model/3_hipotez/radar_gol_kor.py. %75 listesine/kupona/tutma sayisina girmez */
 const R45={u25:76,u35:62,g45:43};
+/* 26 Ara 16:35 (Ersoy 'En mantiklisini'): radar formulu 19 Eki-24 Ara tum maclara uygulandi -> uyari alan maclarda 4-5 gol %36 / %30 / %37 (oranlar %33), 2,5U %73/%70/%77 (oran %68), 3,5U %51/%47/%57 (oran %50). Fazlalik sadece Aralik'ta -> uygulamada GOSTERILMEZ. Kor test (radar_gol_kor.py K1-K4) kayda devam eder; 26 Oca'da gecerse R45_GOSTER=true. */
+const R45_GOSTER=false;
 /* 26 Ara 16:40 (Ersoy 'Ust ile ilgili ... hepsini son kez en iyi haliyle test et... En iyiyi ver bana'): 19 Eki-24 Ara 11.684 mac, ~5.000 kombinasyon + kontrol.
    Uc donemde de (19Eki-14Kas / 15Kas-4Ara / 5-24Ara) oranlarin ustunde kalan en iyi iki kural:
    A) favori orani <=1,40 VE 2,5 Ust %70+ : 160 mac 2,5U %83 (oran %74), 3,5U %66 (oran %56)
    B) skor kurali (1-0 ve 0-1 yukseldi, KG sabit) VE 3,5 Ust ihtimali artti : 81 mac 2,5U %83 (oran %67), 3,5U %65 (oran %48)
    ikisi birden: 21 mac 2,5U %95, 3,5U %76 (az veri). %75 listesine/kupona/tutma sayisina girmez. */
 function enIyiUst(x,m){if(!x)return null;const A=!!(x.fav&&x.fav<=1.40&&x.p25!=null&&x.p25>=70),B=!!(x.skm&&x.u35art);if(!A&&!B)return null;return A&&B?{u25:95,u35:76,ne:'güçlü favori + skor kuralı (21 maç, az veri)'}:A?{u25:83,u35:66,ne:'favori oranı '+Number(x.fav).toFixed(2).replace('.',',')+' + 2,5 Üst %'+x.p25}:{u25:83,u35:65,ne:'skor kuralı + 3,5 Üst arttı'}}
-function radar45(x,m){if(!x||x.p==null||x.p<40)return null;const L=[];if(x.u&&x.u_ac&&x.u<x.u_ac-0.04)L.push('3,5 Üst oranı düştü');if((x.kgv||0)>1.5)L.push('KG Var oranı yüksek');if(radarKural(x,m))L.push('skor kuralı');return L.length?L:null}
+function radar45(x,m){if(!R45_GOSTER||!x||x.p==null||x.p<40)return null;const L=[];if(x.u&&x.u_ac&&x.u<x.u_ac-0.04)L.push('3,5 Üst oranı düştü');if((x.kgv||0)>1.5)L.push('KG Var oranı yüksek');if(radarKural(x,m))L.push('skor kuralı');return L.length?L:null}
 function radarSec(x,m){const kb=radarKural(x,m);if(kb)return{ad:'2,5 Üst',y:kb.u25,ok:t=>t>=3,k:1};if(x.p>=50)return{ad:'3,5 Üst',y:x.p,ok:t=>t>=4};if(x.p25!=null&&x.p25>=70)return{ad:'2,5 Üst',y:x.p25,ok:t=>t>=3};if(x.p>=40)return{ad:'3,5 Üst (potansiyel)',y:x.p,ok:t=>t>=4,pot:1};/* 26 Ara (Ersoy 'Goster'): %40-49 bandi 9-26 Ara 261 macta %53 tuttu (dedigi %45) */if(x.p25!=null&&100-x.p25>=60)return{ad:'2,5 Alt',y:100-x.p25,ok:t=>t<=2};return null}
 /* esik altindaki radar maci: sadece bilgi (gri) - 2,5 Ust/Alt hangisi %50+ ise; 2,5 yoksa 3,5 Ust */
 function radarBilgi(x){if(x.p25!=null)return x.p25>=50?{ad:'2,5 Üst',y:x.p25,ok:t=>t>=3}:{ad:'2,5 Alt',y:100-x.p25,ok:t=>t<=2};return x.p!=null?{ad:'3,5 Üst',y:x.p,ok:t=>t>=4}:null}
