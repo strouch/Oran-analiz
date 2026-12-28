@@ -181,6 +181,141 @@ details.bitenler>summary{flex-wrap:wrap!important;white-space:normal!important;r
 
 .pdcanli{display:inline-block;font-size:10.5px;font-weight:800;color:#fff;background:#d23c3c;border-radius:6px;padding:1px 5px;margin-left:4px;white-space:nowrap}
 .pdtd{display:flex;align-items:center;min-width:0}.pdad{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 auto}.pdtd .pdcanli{flex:0 0 auto}
+
+/* ===== 28 Ara 17:10 (Ersoy 'Tamam bana en iyisini ver'): STROUCH koyu tema + yeni arayuz. Sadece gorunum; tahmin/yuzde/kural hesaplari degismedi. Eski hal: index_onceki_strouch.html ===== */
+:root{--bg:#060c18;--kart:#0e1829;--kart2:#15223a;--cizgi:#20304c;--yazi:#e6edf7;--sonuk:#8798b6;--acik:#b8c5db;--yesil:#2ee68a;--turuncu:#ffa53d;--kirmizi:#ff5a5a;--mavi:#45a3ff;--gri:#93a1b8}
+html{background:var(--bg)}
+body{background:radial-gradient(700px 300px at 20% -80px,rgba(46,230,138,.13),transparent 70%),radial-gradient(700px 320px at 90% -60px,rgba(69,163,255,.16),transparent 70%),var(--bg)!important;background-attachment:fixed!important;color:var(--yazi)}
+main{padding-bottom:96px!important}
+.ust{background:rgba(6,12,24,.9)!important;backdrop-filter:blur(10px);border-bottom:1px solid var(--cizgi)!important}
+h1{background:linear-gradient(90deg,#2ee68a,#45a3ff 60%,#a78bfa)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;letter-spacing:.02em}
+h1.logo{font-size:28px;font-weight:900;font-style:italic;letter-spacing:.06em;margin:2px 0 8px}
+.sistem{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:var(--yesil);border:1px solid rgba(46,230,138,.45);background:rgba(46,230,138,.08);border-radius:99px;padding:2px 9px;margin-left:8px;vertical-align:1px}
+.sistem i{width:7px;height:7px;border-radius:50%;background:var(--yesil);box-shadow:0 0 8px var(--yesil)}.sistem.kapali{color:#ffb347;border-color:rgba(255,179,71,.5);background:rgba(255,179,71,.08)}.sistem.kapali i{background:#ffb347;box-shadow:none}
+.gun{background:var(--kart2)!important;color:var(--sonuk)!important}.gun.sec{background:linear-gradient(135deg,#17b46a,#1479c9)!important;color:#fff!important;box-shadow:0 4px 16px rgba(46,230,138,.25)!important}
+.filtre button,.filtre select{background:var(--kart2)!important;color:var(--acik)!important;border:1px solid var(--cizgi)!important}
+.filtre button.sec{background:var(--yesil)!important;color:#04120a!important}
+.lig,.kart,.bos,details.bitenler{background:linear-gradient(180deg,#101c31,#0c1626)!important;border:1px solid var(--cizgi)!important;box-shadow:0 6px 22px rgba(0,0,0,.35)!important}
+.lig{border-left:3px solid var(--lr,#2ee68a)!important}
+.lig-bas{background:linear-gradient(90deg,rgba(255,255,255,.04),transparent)!important;border-bottom:1px solid var(--cizgi)!important}
+.mac{border-top:1px solid var(--cizgi)!important}.mac:active,.mac:hover{background:rgba(69,163,255,.07)!important}
+.saat{color:var(--mavi)!important}
+.rozet{background:rgba(46,230,138,.12)!important;color:var(--yesil)!important}
+.rozet.gri{background:var(--kart2)!important;color:var(--acik)!important}.rozet.canli{background:rgba(255,90,90,.15)!important;color:#ff7b7b!important}
+.r-yesil{background:rgba(46,230,138,.12)!important;color:#4bf29c!important}.r-mavi{background:rgba(69,163,255,.13)!important;color:#7cbcff!important}.r-turuncu{background:rgba(255,165,61,.13)!important;color:#ffbb6b!important}.r-guclu{background:rgba(245,197,66,.13)!important;color:#ffd35c!important;box-shadow:0 0 0 1px rgba(245,197,66,.45) inset!important}
+.ch.taraf{background:rgba(46,230,138,.12)!important;color:#4bf29c!important}.ch.gol{background:rgba(69,163,255,.13)!important;color:#7cbcff!important}.ch.alt{background:rgba(255,165,61,.13)!important;color:#ffbb6b!important}.ch.fazla{background:var(--kart2)!important;color:var(--sonuk)!important}
+.skor.s-iyi{color:#2ee68a!important}.skor.s-orta{color:#ffd35c!important}.skor.s-kotu{color:#ff5a5a!important}
+.o1{color:#4bf29c!important}.o2{color:#ff7b7b!important;background:rgba(255,90,90,.12)!important}.o3{color:#7cbcff!important;background:rgba(69,163,255,.12)!important}.o4{color:#4bf29c!important;background:rgba(46,230,138,.1)!important}.o5{color:#ffd35c!important;background:rgba(245,197,66,.12)!important}.o6{color:#ff7b7b!important;background:rgba(255,90,90,.12)!important}
+.b-oz.iyi{background:rgba(46,230,138,.13)!important;color:#4bf29c!important}.b-oz.orta{background:rgba(245,197,66,.13)!important;color:#ffd35c!important}.b-oz.kotu{background:rgba(255,90,90,.13)!important;color:#ff7b7b!important}
+.b-dug,.canli-dug{background:var(--kart2)!important;color:var(--acik)!important}
+.kafa{background:linear-gradient(150deg,#0f3b2c 0%,#0f2442 55%,#1b1d4a 100%)!important;border:1px solid rgba(46,230,138,.35)!important;box-shadow:0 0 0 1px rgba(69,163,255,.12),0 12px 34px rgba(0,0,0,.5)!important}
+.kafa .cubuk{background:#081020!important}
+.baslik{color:#5fe3a1!important}
+.etiket{background:rgba(46,230,138,.12)!important;color:var(--yesil)!important}
+.metin{color:#c9f5dc!important}
+.saha{background:linear-gradient(180deg,#0d3a24,#0a2c1c)!important;border-color:#1f7a45!important}
+.tablo tr.biz td{background:rgba(46,230,138,.12)!important;color:var(--yesil)!important}
+.pdb{background:var(--kart2)!important;color:var(--sonuk)!important}.pdb.on,.pdsec{background:#2f6fd6!important;color:#fff!important}
+.asek button{background:var(--kart2)!important;color:var(--acik)!important;box-shadow:none!important;border:1px solid var(--cizgi)!important}
+.asek button.on{background:linear-gradient(135deg,#17b46a,#1479c9)!important;color:#fff!important;border-color:transparent!important}.asek button.cn{color:#ff7b7b!important}.asek button.cn.on{background:#d23c3c!important;color:#fff!important}
+.ozk .on{outline:3px solid #e6edf7!important}
+.bild{background:rgba(255,90,90,.12)!important;color:#ff9b9b!important}
+.uyari-serit{background:rgba(245,197,66,.12)!important;color:#ffd35c!important}
+.serit{background:var(--kart2)!important}
+.yenile{border-color:var(--cizgi)!important}
+.pz-art{color:#4bf29c!important}.pz-eks{color:#ff7b7b!important}
+.zayif,.ynd span{background:rgba(245,197,66,.12)!important;color:#ffd35c!important}
+.guclu{background:rgba(46,230,138,.12)!important;color:#4bf29c!important}
+.dr-iyi{background:rgba(46,230,138,.12)!important;color:#4bf29c!important}.dr-kotu{background:rgba(255,90,90,.12)!important;color:#ff7b7b!important}.dr-ayni,.dr-az{background:var(--kart2)!important;color:var(--sonuk)!important}
+.kdr-i{background:rgba(255,90,90,.12)!important;color:#ff7b7b!important}.kdr-d{background:rgba(167,139,250,.14)!important;color:#c4b5fd!important}
+.kbas{color:#c4b5fd!important}
+.no{color:#ff5a5a!important}.ok{color:var(--yesil)!important}
+.sekmeler{background:var(--bg)!important}
+.sekme{background:var(--kart2)!important;color:var(--acik)!important}.sekme.sec{background:linear-gradient(135deg,#17b46a,#1479c9)!important;color:#fff!important}
+.geri,.yildiz{background:var(--kart2)!important}
+.bar,.cubuk{background:var(--kart2)!important}
+.pd .dus{color:#ff7b7b!important}
+.arma{color:#fff!important}
+/* sayfa icindeki sabit (acik tema) renkler */
+[style*="color:#196640"],[style*="color:#19713e"],[style*="color:#228744"],[style*="color:#149548"],[style*="color:#20814a"]{color:#3ff09a!important}
+[style*="color:#815a09"],[style*="color:#b38300"],[style*="color:#a95400"]{color:#ffc857!important}
+[style*="color:#004ba8"],[style*="color:#0065c5"],[style*="color:#1764a8"]{color:#6fb6ff!important}
+[style*="color:#c30000"],[style*="color:#dc0000"],[style*="color:#b30000"],[style*="color:#a30000"],[style*="color:#c40000"]{color:#ff6b6b!important}
+[style*="color:#4000dc"]{color:#b9a6ff!important}
+[style*="color:#14201a"]{color:var(--yazi)!important}
+[style*="background:#e0efe7"],[style*="background:#e7f3ed"],[style*="background:#deeee5"],[style*="background:#d8efe3"],[style*="background:#dcf5e6"],[style*="background:#d5f3e1"]{background:rgba(46,230,138,.12)!important}
+[style*="background:#f6f1e5"],[style*="background:#f6eddf"],[style*="background:#f4f0df"],[style*="background:#f2ecdf"],[style*="background:#fdeed6"]{background:rgba(245,197,66,.12)!important}
+[style*="background:#f4e5e5"],[style*="background:#eedede"],[style*="background:#efe0e0"],[style*="background:#f4dfdf"],[style*="background:#f4d8d8"],[style*="background:#fdeaea"]{background:rgba(255,90,90,.12)!important}
+[style*="background:#e1ebf4"],[style*="background:#dcebfa"],[style*="background:#dfdaed"]{background:rgba(69,163,255,.12)!important}
+[style*="background:#eef3f0"],[style*="background:#eaf2ee"],[style*="background:#e5ece9"],[style*="background:#e3ebe6"],[style*="background:#d9e2dd"],[style*="background:#fff;"],[style*="background:#ffffff;"]{background:var(--kart2)!important}
+[style*="border-color:#815a09"]{border-color:rgba(245,197,66,.4)!important}
+/* alt menu */
+#altnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;background:rgba(8,14,27,.96);backdrop-filter:blur(12px);border-top:1px solid var(--cizgi);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+#altnav button{all:unset;cursor:pointer;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:#7183a3;padding:4px 0;border-radius:12px;min-height:44px;justify-content:center}
+#altnav button svg{width:23px;height:23px}
+#altnav button.on{color:#45a3ff}#altnav button.on svg{filter:drop-shadow(0 0 6px rgba(69,163,255,.7))}
+/* ozet */
+.oz3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.oz3 button{all:unset;cursor:pointer;border-radius:16px;padding:10px 4px 9px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid}
+.oz3 b{font-size:26px;font-weight:900;line-height:1.1}.oz3 span{font-size:12px;font-weight:700}.oz3 em{font-style:normal;font-size:16px}
+.oz3 .k-g{background:linear-gradient(160deg,rgba(46,230,138,.22),rgba(46,230,138,.05));border-color:rgba(46,230,138,.55);color:#4bf29c}
+.oz3 .k-i{background:linear-gradient(160deg,rgba(69,163,255,.22),rgba(69,163,255,.05));border-color:rgba(69,163,255,.55);color:#7cbcff}
+.oz3 .k-d{background:linear-gradient(160deg,rgba(255,165,61,.24),rgba(255,165,61,.05));border-color:rgba(255,165,61,.6);color:#ffbb6b}
+.oz3 button.on{box-shadow:0 0 0 2px #e6edf7}
+.ozserit{display:flex;gap:6px;flex-wrap:wrap}
+.ozserit button,.ozserit span{all:unset;font-size:12px;font-weight:700;color:var(--acik);background:var(--kart2);border:1px solid var(--cizgi);border-radius:99px;padding:5px 10px;cursor:pointer}
+.ozserit .cn{color:#ff7b7b}
+.ozbas{display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:800;margin:4px 2px -2px}
+.ozbas small{font-size:12px;color:var(--sonuk);font-weight:700}
+.oz-kart{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:9px;border-radius:18px;padding:12px 14px;background:linear-gradient(160deg,#0f2036,#0b1424);border:1.5px solid}
+.oz-kart.sg{border-color:rgba(46,230,138,.7);box-shadow:0 0 18px rgba(46,230,138,.12),inset 0 0 22px rgba(46,230,138,.05)}
+.oz-kart.si{border-color:rgba(69,163,255,.7);box-shadow:0 0 18px rgba(69,163,255,.12)}
+.oz-kart.sd{border-color:rgba(255,165,61,.7)}.oz-kart.sm{border-color:rgba(147,161,184,.5)}
+.oz-ust{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--acik);font-weight:600}
+.oz-saat{background:var(--kart2);border:1px solid var(--cizgi);border-radius:8px;padding:2px 7px;font-weight:800;color:var(--yazi)}
+.oz-lig{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oz-tur{font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.oz-tur.sg{background:rgba(46,230,138,.15);color:#4bf29c;border:1px solid rgba(46,230,138,.5)}
+.oz-tur.si{background:rgba(69,163,255,.15);color:#7cbcff;border:1px solid rgba(69,163,255,.5)}
+.oz-tur.sd{background:rgba(255,165,61,.15);color:#ffbb6b;border:1px solid rgba(255,165,61,.5)}
+.oz-tur.sm{background:rgba(147,161,184,.14);color:#c0cadb;border:1px solid rgba(147,161,184,.45)}
+.oz-tk{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800}
+.oz-tk b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oz-tk b:last-of-type{text-align:right}
+.oz-tk span{color:var(--sonuk)}
+.oz-ar{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10.5px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+.oz-alt{display:flex;align-items:center;gap:12px}
+.oz-y{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.oz-y b{font-size:38px;font-weight:900;line-height:1;letter-spacing:-.01em}
+.oz-kart.sg .oz-y b{color:#2ee68a;text-shadow:0 0 18px rgba(46,230,138,.45)}.oz-kart.si .oz-y b{color:#45a3ff;text-shadow:0 0 18px rgba(69,163,255,.4)}.oz-kart.sd .oz-y b{color:#ffa53d}.oz-kart.sm .oz-y b{color:#c0cadb}
+.oz-y span{font-size:14px;font-weight:800;letter-spacing:.02em;color:var(--yazi)}
+.sistem{font-style:normal}
+.oz-sy small{max-width:120px;text-align:right;line-height:1.15}
+.oz-mod{text-align:right;font-size:11px;color:var(--sonuk);font-weight:700;border-left:1px solid var(--cizgi);padding-left:12px}
+.oz-mod b{display:block;font-size:19px;color:var(--acik)}
+.oz-et{display:flex;flex-wrap:wrap;gap:5px}
+.oz-et span{font-size:11px;font-weight:700;border-radius:8px;padding:3px 8px;background:var(--kart2);color:var(--acik);border:1px solid var(--cizgi)}
+.oz-et span.v::before{content:"✓ ";color:var(--yesil)}
+.oz-2{font-size:12px;color:var(--sonuk);font-weight:600}.oz-2 b{color:var(--acik)}
+.ozfil{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.ozfil::-webkit-scrollbar{display:none}
+.ozfil button{all:unset;cursor:pointer;flex:0 0 auto;font-size:12px;font-weight:800;color:var(--acik);background:var(--kart2);border:1px solid var(--cizgi);border-radius:99px;padding:6px 12px}
+.ozfil button.on{background:linear-gradient(135deg,#17b46a,#1479c9);color:#fff;border-color:transparent}
+.ozliste{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;border:1px solid var(--cizgi);background:linear-gradient(180deg,#101c31,#0c1626)}
+.oz-sat{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--cizgi);border-left:3px solid transparent}
+.oz-sat:first-child{border-top:0}.oz-sat:active{background:rgba(69,163,255,.07)}
+.oz-sat.sg{border-left-color:#2ee68a}.oz-sat.si{border-left-color:#45a3ff}.oz-sat.sd{border-left-color:#ffa53d}.oz-sat.sm{border-left-color:#6b7a93}
+.oz-no{flex:0 0 auto;width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;background:var(--kart2);color:var(--acik)}
+.oz-sat:nth-child(1) .oz-no{background:#f5c542;color:#1a1400}.oz-sat:nth-child(2) .oz-no{background:#c9d3e3;color:#101820}.oz-sat:nth-child(3) .oz-no{background:#d08a4e;color:#1a0d00}
+.oz-ad{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.oz-ad b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oz-ad small{font-size:11.5px;color:var(--sonuk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oz-sy{display:flex;flex-direction:column;align-items:flex-end;flex:0 0 auto}
+.oz-sy b{font-size:20px;font-weight:900;line-height:1.1}.oz-sy small{font-size:11px;font-weight:800;color:var(--acik)}
+.oz-sat.sg .oz-sy b{color:#2ee68a}.oz-sat.si .oz-sy b{color:#45a3ff}.oz-sat.sd .oz-sy b{color:#ffa53d}.oz-sat.sm .oz-sy b{color:#c0cadb}
+.oz-sat .oz-tur{font-size:10px;padding:2px 7px}
+.ozlej{display:flex;flex-direction:column;gap:8px}
+.ozlej div{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--sonuk)}
+.ozlej div b{color:var(--yazi);font-size:13px}
+.ozlej .oz-tur{min-width:84px;text-align:center}
 </style>
 </head>
 <body>
@@ -261,7 +396,7 @@ function kkUyar(m,c){
 }
 document.addEventListener('click',e=>{const u=e.target.closest('#kkuyari');if(!u)return;u.className='';if(!e.target.closest('.kk-kapat')&&u.dataset.kod){sekme='Canlı';location.hash='m-'+u.dataset.kod;window.scrollTo(0,0)}});
 let aSek=oku('aSek','oyn');/* 23 Ara: ana sekme (Oynanacak / Canli / Biten / Radar / Diger / Kupon) */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-asek]');if(!b)return;aSek=b.dataset.asek;sakla('aSek',aSek);try{ciz()}catch(_){}if(b.classList.contains('digerdug')){try{window.scrollTo({top:0,behavior:'smooth'})}catch(_){}}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-asek]');if(!b)return;aSek=b.dataset.asek;sakla('aSek',aSek);/* 28 Ara: alt menu */anaS=['radar','kupon'].includes(aSek)?aSek:'maclar';sakla('anaS',anaS);if(location.hash){location.hash='';window.scrollTo(0,0);return}try{ciz()}catch(_){}if(b.classList.contains('digerdug')){try{window.scrollTo({top:0,behavior:'smooth'})}catch(_){}}});
 let fSaglam=false;/* 13 Ara 23:27 (Ersoy): ustteki 'sağlam' dugmesi -> sadece saglam secimli maclar */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-saglam]');if(!b)return;fSaglam=!fSaglam;try{ciz();window.scrollTo(0,0)}catch(_){}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bildirim]');if(!b||!('Notification' in window))return;Notification.requestPermission().then(()=>ciz())});
@@ -648,9 +783,10 @@ function liste(){
   const kup=guv(kuponKart),rad=guv(radarKart),dig=guv(digerKart);
   const radN=((veri&&veri.radar)||[]).filter(x=>x&&radarSec(x,null)).length,digN=((veri&&veri.diger)||[]).filter(m=>(m.secim||[]).length).length;
   const SK=[['oyn','Oynanacak',A.length],['canli','● Canlı',C.length],['biten','Biten',Bt.length],['radar','🎯 Radar',null,rad],['diger','Diğer ligler',((veri&&veri.diger)||[]).length,dig],['kupon','🎟️ Kupon',null,kup]].filter(z=>z[3]===undefined?true:!!z[3]);
-  let as=aSek;const dolu=k=>{const z=SK.find(y=>y[0]===k);return z&&(z[3]!==undefined||z[2]>0)};
-  if(!dolu(as))as=['oyn','canli','biten'].find(dolu)||as;
-  h_+=`<div class="asek">${SK.filter(z=>z[0]!=='diger').map(([k,a,n])=>`<button data-asek="${k}" class="${k===as?'on':''}${k==='canli'?' cn':''}">${a}${n!=null?`<i>${n}</i>`:''}</button>`).join('')}</div>`;
+  let as=anaS==='radar'?'radar':anaS==='kupon'?'kupon':(['radar','kupon'].includes(aSek)?'oyn':aSek);const dolu=k=>{const z=SK.find(y=>y[0]===k);return z&&(z[3]!==undefined||z[2]>0)};
+  if(anaS==='radar'&&!rad)return '<div class="bos">Bu gün için radar işareti yok.</div>';if(anaS==='kupon'&&!kup)return '<div class="bos">Bu gün için kupon seçimi yok. PC ilk 11\'i gelen maçlardan kupon seçince burada görünür.</div>';
+  if(anaS==='maclar'&&!dolu(as))as=['oyn','canli','biten'].find(dolu)||as;if(anaS!=='maclar')h_='';
+  if(anaS==='maclar')h_+=`<div class="asek">${SK.filter(z=>['oyn','canli','biten'].includes(z[0])).map(([k,a,n])=>`<button data-asek="${k}" class="${k===as?'on':''}${k==='canli'?' cn':''}">${a}${n!=null?`<i>${n}</i>`:''}</button>`).join('')}</div>`;
   const ac=s=>s.replace(/<details class="bitenler"/,'<details open class="bitenler"');
   if(as==='oyn'){const Ak=A.filter(m=>!m.bk),Ab=A.filter(m=>m.bk);h_+=(Ak.length?grupla(Ak):'<div class="bos">Oynanacak maç kalmadı.</div>')+(Ab.length?'<div class="bolumbas">⏸ Ertelenen / bültenden kalkan</div>'+grupla(Ab):'')}
   else if(as==='canli')h_+=(C.length?`<div class="bolumbas">Canlı · ${C.length} maç${canli&&canli.zaman?' · '+esc(canli.zaman):''}</div>`+grupla(C):'<div class="bos">Şu an canlı maç yok.</div>');
@@ -899,6 +1035,61 @@ function ligSayfa(lig){
   return h}
 
 // ---- cizim ----
+/* ===== 28 Ara 17:10 (Ersoy 'Tamam bana en iyisini ver'): STROUCH yeni arayuz (GPT taslagi + Claude duzeltmeleri)
+   - Alt menu: Ozet · Maclar · Radar · Kupon · Saglik
+   - Gunun Ozeti: her mac TEK kez (en guclu secimiyle), guc sirasi; renk kanit turune gore:
+       SAGLAM (yesil) = sistemin saglam secimi / sağlam kural %80+  ·  IZLENECEK (mavi) = saglam %75-79 ya da birlesik isaret
+       DENEME (turuncu) = kor testteki kurallar  ·  MODEL (gri) = kural destegi yok, sadece oranlardan gol modeli %70+
+   - Ayni sinyal birden cok kaynaktan gelirse SAYILMAZ (3 destek demez); sadece etiket olarak yazilir.
+   - Yuzdeler, esikler, kurallar ve kayit sistemi DEGISMEDI. */
+let anaS=oku('anaS','ozet');if(!['ozet','maclar','radar','kupon'].includes(anaS))anaS='ozet';
+let fOz=oku('fOz','tum');if(!['tum','g','i','d','m'].includes(fOz))fOz='tum';
+const OZR={g:0,i:1,d:2,m:3},OZT={g:'Sağlam',i:'İzlenecek',d:'Deneme',m:'Model'},OZC={g:'sg',i:'si',d:'sd',m:'sm'};
+const OZPZ={'2,5 üst':'En az 3 gol (2,5 Üst)','2,5 alt':'En fazla 2 gol (2,5 Alt)','3,5 alt':'En fazla 3 gol (3,5 Alt)','3,5 üst':'En az 4 gol (3,5 Üst)','1,5 üst':'En az 2 gol (1,5 Üst)'};
+function hEt(ad){return hKisa(ad).replace(/^Ev sahibi /,'Ev ').replace(/^Deplasman /,'Dep. ').toLocaleUpperCase('tr')}
+function hKisa(ad){const a=String(ad).split(' – ')[0];const p=a.match(/\(([^)]+)\)/);return (p?p[1]:a).trim()}
+function ozAday(m,x){const C=new Map();const ek=(s,y,ad,kay)=>{if(y==null||isNaN(y))return;const k=hKisa(ad).toLocaleLowerCase('tr');const o=C.get(k);if(!o){C.set(k,{s,y,ad,K:[kay]});return}if(!o.K.includes(kay))o.K.push(kay);if(OZR[s]<OZR[o.s]||(s===o.s&&y>o.y)){o.s=s;o.y=y;o.ad=ad}};
+  const KAP=new Set(((m&&m.ek&&m.ek.kapali)||[]).map(z=>String(z).toLocaleLowerCase('tr')));/* Nesine'de kapali (1,00) secim ana secim olmaz, sona kayar */
+  if(m){let L=[];try{L=secimler(m)}catch(e){}for(const z of L)if(!KAP.has(String(z.ad).toLocaleLowerCase('tr')))ek(z.s==='s'?(z.y>=80?'g':'i'):'d',z.y,z.ad,z.s==='s'?'sistem seçimi':'deneme kuralı')}
+  if(x){let rk=null;try{rk=radarKural(x,m);if(rk)ek(rk.u25>=80?'g':'i',rk.u25,'En az 3 gol (2,5 Üst)',rk.bg?'skor kuralı + 2,5Ü artışı':'skor kuralı')}catch(e){}
+    try{const eu=enIyiUst(x,m);if(eu&&(!rk||eu.u25>rk.u25))ek(eu.u25>=80?'g':'i',eu.u25,'En az 3 gol (2,5 Üst)','en iyi üst')}catch(e){}
+    try{for(const z of biL(x,m))if(z[1]>=65)ek('i',z[1],z[0],'birleşik işaret')}catch(e){}/* %65 alti birlesik (orn. KG Var %58) ozete girmez, Radar'da durur */}
+  if(m){try{for(const g of (golTarafi(m)||[]))if(g[1]>=70)ek('m',g[1],g[2],'gol modeli')}catch(e){}}
+  return [...C.values()].sort((a,b)=>OZR[a.s]-OZR[b.s]||b.y-a.y)}
+function ozOran(o,a){const ad=OZPZ[hKisa(a.ad).toLocaleLowerCase('tr')]||a.ad;if(o.m){const q=pzOlas(o.m,ad);if(q!=null)return Math.round(q*100)}if(o.x&&/2,5 üst/i.test(ad)&&o.x.p25!=null)return o.x.p25;if(o.x&&/2,5 alt/i.test(ad)&&o.x.p25!=null)return 100-o.x.p25;return null}
+function ozSaat(o){return o.m&&o.m.saat?o.m.saat:new Date(o.bas).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'})}
+function ozMaclar(){const M=(veri&&veri.maclar)||[],R=(veri&&veri.radar)||[],now=Date.now(),U=[],gor=new Set(),cift=new Set();
+  const ekle=o=>{const k=[o.ev,o.dep].join('|')+'|'+Math.round((o.bas||0)/6e5);if(cift.has(k))return;cift.add(k);U.push(o)};
+  for(const m of M){if(m.bk||bitti(m)||canliMi(m)||(m.bas&&m.bas<=now))continue;gor.add(String(m.kod));const x=radarBul(m);const A=ozAday(m,x);if(A.length)ekle({m,x,A,bas:m.bas,ev:m.ev,dep:m.dep,lig:m.lig||'',kod:m.kod})}
+  for(const x of R){if(!x||gor.has(String(x.kod))||!x.bas||x.bas<=now)continue;const A=ozAday(null,x).filter(a=>a.s!=='m');if(A.length)ekle({m:null,x,A,bas:x.bas,ev:x.ev,dep:x.dep,lig:x.lig||'',kod:x.kod})}
+  return U.sort((a,b)=>OZR[a.A[0].s]-OZR[b.A[0].s]||b.A[0].y-a.A[0].y||a.bas-b.bas)}
+function ozArma(ad){return `<i class="oz-ar" style="background:${forma(ad)}">${esc(kisa(ad))}</i>`}
+function ozKart(o){const a=o.A[0],c=OZC[a.s],q=ozOran(o,a),b=o.A.find((z,i)=>i>0&&z.s!=='m')||o.A[1];const tag=o.m?'button':'div';
+  return `<${tag} class="oz-kart ${c}"${o.m?` data-kod="${esc(o.kod)}"`:''}><div class="oz-ust"><span class="oz-saat">${esc(ozSaat(o))}</span><span class="oz-lig">${bayrak(o.lig)?bayrak(o.lig)+' ':''}${esc(o.lig)}</span><span class="oz-tur ${c}">${a.s==='g'?'✓ ':''}${OZT[a.s]}</span></div>
+  <div class="oz-tk">${ozArma(o.ev)}<b>${esc(o.ev)}</b><span>–</span><b>${esc(o.dep)}</b>${ozArma(o.dep)}</div>
+  <div class="oz-alt"><div class="oz-y"><b>%${a.y}</b><span>${esc(hEt(a.ad))}</span></div>${q!=null&&q!==a.y?`<div class="oz-mod">Oranların dediği<b>%${q}</b></div>`:''}</div>
+  <div class="oz-et">${a.K.map(k=>`<span class="${a.s==='g'||a.s==='i'?'v':''}">${esc(k)}</span>`).join('')}</div>${b?`<div class="oz-2">Ayrıca: <b>${esc(hKisa(b.ad))} %${b.y}</b> · ${OZT[b.s].toLocaleLowerCase('tr')}</div>`:''}</${tag}>`}
+function ozSatir(o,i){const a=o.A[0],c=OZC[a.s],tag=o.m?'button':'div';
+  return `<${tag} class="oz-sat ${c}"${o.m?` data-kod="${esc(o.kod)}"`:''}><span class="oz-no">${i+1}</span><span class="oz-ad"><b>${esc(o.ev)} – ${esc(o.dep)}</b><small>${esc(ozSaat(o))} · ${esc(o.lig)}${o.A.length>1?' · +'+(o.A.length-1)+' seçim':''}</small></span><span class="oz-sy"><b>%${a.y}</b><small>${esc(hEt(a.ad))}</small></span><span class="oz-tur ${c}">${OZT[a.s]}</span></${tag}>`}
+function ozetSayfa(){const U=ozMaclar(),M=(veri&&veri.maclar)||[];const say={g:0,i:0,d:0,m:0};for(const o of U)say[o.A[0].s]++;
+  const C=M.filter(m=>canliMi(m)&&!bitti(m)).length;let tT=0,tN=0;for(const m of M){if(!bitti(m)||!orgLig(m.lig))continue;const t=tutanSay(m);if(t){tT+=t[0];tN+=t[1]}}
+  const sira=M.filter(m=>!m.bk&&!bitti(m)&&!canliMi(m)&&m.bas&&m.bas>Date.now()).sort((a,b)=>a.bas-b.bas);const ilk=sira[0];
+  let h=`<div class="oz3"><button class="k-g${fOz==='g'?' on':''}" data-foz="g"><em>★</em><b>${say.g}</b><span>Güçlü</span></button><button class="k-i${fOz==='i'?' on':''}" data-foz="i"><em>◉</em><b>${say.i}</b><span>İzlenecek</span></button><button class="k-d${fOz==='d'?' on':''}" data-foz="d"><em>⚗</em><b>${say.d}</b><span>Deneme</span></button></div>`;
+  h+=`<div class="ozserit">${ilk?`<button data-asek="oyn">⏱ Sıradaki ${esc(ilk.saat||'')} · ${sira.filter(m=>m.saat===ilk.saat).length} maç</button>`:''}${C?`<button data-asek="canli" class="cn">● ${C} maç canlı</button>`:''}${tN?`<button data-asek="biten">✓ Bugün ${tT}/${tN} tuttu · %${Math.round(100*tT/tN)}</button>`:''}</div>`;
+  if(!U.length)return h+`<div class="bos">${sira.length?'Şu an seçimi olan oynanacak maç yok.':'Bu günün oynanacak maçı kalmadı.'}<br><button class="yenile" data-asek="biten">Bitenlere bak</button></div>`;
+  const ONE=U.filter(o=>o.A[0].s==='g').slice(0,3);const one=ONE.length?ONE:U.filter(o=>o.A[0].s==='i').slice(0,2);
+  if(one.length&&fOz==='tum')h+=`<div class="ozbas"><span>🔥 Günün öne çıkanları</span><small>${one.length} maç</small></div>`+one.map(ozKart).join('');
+  const F=fOz==='tum'?U:U.filter(o=>o.A[0].s===fOz);
+  h+=`<div class="ozbas" id="ozliste"><span>📊 Güç sıralaması</span><small>${F.length} maç · her maç bir kez</small></div><div class="ozfil">${[['tum','Tümü',U.length],['g','Sağlam',say.g],['i','İzlenecek',say.i],['d','Deneme',say.d],['m','Model',say.m]].map(([k,a,n])=>`<button data-foz="${k}" class="${fOz===k?'on':''}">${a} ${n}</button>`).join('')}</div>`;
+  h+=F.length?`<div class="ozliste">${F.map(ozSatir).join('')}</div>`:'<div class="bos">Bu grupta maç yok.</div>';
+  if(fOz!=='tum'&&F.length&&F.length<=3)h+=F.map(ozKart).join('');
+  h+=`<div class="kart ozlej"><div class="baslik">RENKLER NE DEMEK?</div><div><span class="oz-tur sg">✓ Sağlam</span><span><b>Sistemin sağlam seçimi</b> · arşivde doğrulanmış kural, %80+</span></div><div><span class="oz-tur si">İzlenecek</span><span><b>Sağlam %75–79</b> ya da birleşik işaret (arşiv, %65+)</span></div><div><span class="oz-tur sd">Deneme</span><span><b>Kör testteki kural</b> · henüz kanıtlanmadı</span></div><div><span class="oz-tur sm">Model</span><span><b>Kural desteği yok</b> · sadece oranlardan gol modeli %70+</span></div><div class="not" style="display:block">Renk yüzdeye göre değil kanıtın türüne göre. Aynı sinyal birden çok yerden gelse de bir kez sayılır; etiketler sadece kaynağı gösterir. Büyük yüzde: bizim kuralın arşivde tuttuğu oran; "Oranların dediği": bahis oranlarından çıkan ihtimal.</div></div>`;
+  return h}
+const NAVI={ozet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>',maclar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',radar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',kupon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',saglik:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9-9.5C1.6 7.6 4.3 4 8 4c2 0 3.2 1.2 4 2.4C12.8 5.2 14 4 16 4c3.7 0 6.4 3.6 5 7.5-2 5-9 9.5-9 9.5z"/><path d="M8.5 12.5l2.2 2.2 4.8-5"/></svg>'};
+function navCiz(){let n=document.getElementById('altnav');if(!n){n=document.createElement('nav');n.id='altnav';document.body.appendChild(n)}const sg=location.hash==='#saglik',ak=sg?'saglik':anaS;
+  n.innerHTML=[['ozet','Özet'],['maclar','Maçlar'],['radar','Radar'],['kupon','Kupon'],['saglik','Sağlık']].map(([k,a])=>`<button data-nav="${k}" class="${k===ak?'on':''}" aria-label="${a}">${NAVI[k]}<span>${a}</span></button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b){const k=b.dataset.nav;if(k==='saglik'){location.hash='saglik';window.scrollTo(0,0);return}anaS=k;sakla('anaS',anaS);if(location.hash)location.hash='';else{try{ciz()}catch(_){}}window.scrollTo(0,0);return}
+  const f=e.target.closest('[data-foz]');if(f){fOz=fOz===f.dataset.foz&&f.dataset.foz!=='tum'?'tum':f.dataset.foz;sakla('fOz',fOz);try{ciz()}catch(_){}const L=document.getElementById('ozliste');if(L&&f.closest('.oz3'))L.scrollIntoView({behavior:'smooth',block:'start'})}});
 function ciz(){
   const kod=(location.hash.match(/^#m-(\d+)$/)||[])[1];
   takipTemizle();
@@ -910,14 +1101,15 @@ function ciz(){
   if(fLig&&ligler.length&&!ligler.includes(fLig)){fLig='';sakla('fLig','')}
   const saatler=[...new Set(((veri&&veri.maclar)||[]).filter(m=>!fLig||m.lig===fLig).map(m=>m.saat).filter(Boolean))].sort();
   if(fSaat&&fSaat!=='ilk11'&&!saatler.includes(fSaat))fSaat='';
-  $('#filtre').innerHTML=`<button data-fmod="tum" class="${fMod==='tum'?'sec':''}">Tümü</button>${(()=>{const n=((veri&&veri.diger)||[]).length;return n?`<button data-asek="diger" class="digerdug${aSek==='diger'?' acik':''}">🌍 Diğer ligler <i>${n} maç</i></button>`:''})()}<button data-saglik="1">📈 Sağlık</button><select id="ligsec" aria-label="Lig seç"><option value="">Bütün ligler</option>${ligler.map(l=>`<option${l===fLig?' selected':''}>${esc(l)}</option>`).join('')}</select><select id="saatsec" aria-label="Saat seç"><option value="">Bütün saatler</option><option value="ilk11"${fSaat==='ilk11'?' selected':''}>✅ İlk 11 gelenler</option>${saatler.map(x=>`<option${x===fSaat?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
+  $('#filtre').innerHTML=`<button data-fmod="tum" class="${fMod==='tum'?'sec':''}">Tümü</button>${(()=>{const n=((veri&&veri.diger)||[]).length;return n?`<button data-asek="diger" class="digerdug${aSek==='diger'?' acik':''}">🌍 Diğer ligler <i>${n} maç</i></button>`:''})()}<select id="ligsec" aria-label="Lig seç"><option value="">Bütün ligler</option>${ligler.map(l=>`<option${l===fLig?' selected':''}>${esc(l)}</option>`).join('')}</select><select id="saatsec" aria-label="Saat seç"><option value="">Bütün saatler</option><option value="ilk11"${fSaat==='ilk11'?' selected':''}>✅ İlk 11 gelenler</option>${saatler.map(x=>`<option${x===fSaat?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
   $('#gunler').innerHTML=G.map(g=>`<button class="gun${g===gun?' sec':''}" data-gun="${g}">${g===yerel(new Date())?'Bugün':gunYaz(g).split(' ').slice(0,2).join(' ')}</button>`).join('');
   const m=kod&&veri&&veri.maclar.find(x=>String(x.kod)===kod);
   const sg=location.hash==='#saglik';const lg=location.hash.startsWith('#lig-')?decodeURIComponent(location.hash.slice(5)):null;
-  ust.style.display=m||sg||lg?'none':'';
-  let h='';try{h=sg?saglikSayfa():lg?ligSayfa(lg):m?detay(m):liste()}catch(e){console.error(e);h=`<div class="bos">Bu bölüm açılamadı. <button class="yenile" data-yenile="1">Yenile</button></div>`}
+  ust.style.display=m||sg||lg?'none':'';{const B=$('#bas');B.className=anaS==='ozet'?'logo':'';const ak=zaman&&!hataVar&&Date.now()-zaman<15*60000;B.innerHTML=anaS==='ozet'?`STROUCH<span class="sistem${ak?'':' kapali'}"><i></i>${ak?'Sistem aktif':'Bağlantı bekleniyor'}</span>`:anaS==='radar'?'Radar':anaS==='kupon'?'Kupon':'Günün maçları';$('#filtre').style.display=anaS==='ozet'||anaS==='kupon'?'none':''}
+  let h='';try{h=sg?saglikSayfa():lg?ligSayfa(lg):m?detay(m):anaS==='ozet'?ozetSayfa():liste()}catch(e){console.error(e);h=`<div class="bos">Bu bölüm açılamadı. <button class="yenile" data-yenile="1">Yenile</button></div>`}
   if(hataVar&&!m&&!sg&&!lg)h=`<div class="uyari-serit">Bağlantı sorunu · son gelen veri gösteriliyor</div>`+h;
   ana.innerHTML=h;
+  try{navCiz()}catch(e){console.error(e)}
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
