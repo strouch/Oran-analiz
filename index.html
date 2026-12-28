@@ -318,7 +318,7 @@ h1.logo{font-size:28px;font-weight:900;font-style:italic;letter-spacing:.06em;ma
 .ozlej .oz-tur{min-width:84px;text-align:center}
 
 /* 28 Ara: gunun 4 kuponu */
-.gk-dug{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 8px}
+.gk-dug{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:5px;margin:10px 0 8px}
 .gk-dug button{border:1px solid var(--cizgi);background:var(--kart2);color:var(--acik);border-radius:12px;padding:7px 2px;font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;cursor:pointer}
 .gk-dug button b{font-size:14px;color:var(--yazi)}.gk-dug button span{font-size:11px;white-space:nowrap}
 .gk-dug button.on{border-color:var(--yesil);background:color-mix(in srgb,var(--yesil) 14%,var(--kart2))}
@@ -762,8 +762,8 @@ function gkDurum(k){const V=(k.maclar||[]).map(x=>{const m=gkMac(x.kod);const S=
 function gkKart(){const G=gkupon;if(!G||!(G.kuponlar||[]).length)return '';const L=G.kuponlar;
   const D=L.map(gkDurum);const fs=v=>Number(v).toFixed(2).replace('.',',');
   const dug=L.map((k,i)=>{const d=D[i];const ik=!k.maclar.length?'':d.r===true?'✅':d.r===false?'❌':d.t?`${d.t}/${d.n}`:'';
-    return `<button data-gk="${k.hedef}" class="${String(k.hedef)===String(gkSec)?'on':''}"><b>${k.hedef}'lik</b><span>${k.toplam_oran?fs(k.toplam_oran):'–'}${ik?' '+ik:''}</span></button>`}).join('');
-  let i=L.findIndex(k=>String(k.hedef)===String(gkSec));if(i<0)i=0;const k=L[i],d=D[i];
+    const ky=String(k.anahtar||k.hedef);return `<button data-gk="${ky}" class="${ky===String(gkSec)?'on':''}"><b>${esc(k.ad||k.hedef+"'lik")}</b><span>${k.toplam_oran?fs(k.toplam_oran):'–'}${ik?' '+ik:''}</span></button>`}).join('');
+  let i=L.findIndex(k=>String(k.anahtar||k.hedef)===String(gkSec));if(i<0)i=0;const k=L[i],d=D[i];
   let ic;
   if(!k.maclar.length)ic='<div class="not" style="padding:8px 2px">Bugünkü bültende bu orana yetecek kadar uygun seçim yok.</div>';
   else ic='<div class="gk-liste">'+k.maclar.map(x=>{const m=x._m;let dr='';
@@ -772,9 +772,9 @@ function gkKart(){const G=gkupon;if(!G||!(G.kuponlar||[]).length)return '';const
       return `<div class="gk-s"><div class="gk-sol"><div class="gk-ust"><span class="gk-saat">${esc(x.saat||'')}</span>${esc(x.mac)}${x.grup==='diger'?' <span class="rozet gri" style="font-size:10px;padding:1px 6px;white-space:nowrap;display:inline-block">diğer lig</span>':''}</div><div class="not">${esc(x.lig||'')}${dr?' · '+dr:''}</div></div><div class="gk-sag"><div class="gk-sec">${esc(x.nesine)}</div><div><b>${fs(x.oran)}</b> <span class="not">%${x.yuzde}</span>${isaret(x._v)}</div></div></div>`}).join('')+'</div>';
   const durum=d.r===true?'<span class="ok">✅ KAZANDI</span>':d.r===false?'<span class="no">❌ KAYBETTİ</span>':d.t?`<span class="not">${d.t}/${d.n} tuttu</span>`:'';
   const bas=k.maclar.length?`${k.maclar.length} maç · oran <b style="color:var(--yazi)">${fs(k.toplam_oran)}</b> · tutma ihtimali %${String(k.ihtimal).replace('.',',')}`:'';
-  return `<div class="kart gk"><div class="baslik">🎟️ GÜNÜN 4 KUPONU${G.durum==='taslak'?' <span class="rozet gri" style="font-size:10px;padding:2px 7px">taslak · 10:00\'da kesinleşir</span>':''}</div>
+  return `<div class="kart gk"><div class="baslik">🎟️ GÜNÜN KUPONLARI${G.durum==='taslak'?' <span class="rozet gri" style="font-size:10px;padding:2px 7px">taslak · 10:00\'da kesinleşir</span>':''}</div>
     <div class="gk-dug">${dug}</div><div class="gk-bas"><span>${bas}</span>${durum}</div>${ic}
-    <div class="not" style="margin-top:8px">Maçlar 4 kuponda ortak değil. Hedef orana en yüksek tutma ihtimaliyle ulaşan seçimler alındı (yüzde: oranların dediği + ölçülmüş düzeltme). Para / Nesine işlemi yok.</div></div>`}
+    <div class="not" style="margin-top:8px">${k.anahtar==='cs'?'ÇŞ 10: sadece çifte şans seçimleri, 2/5/10/15 kuponlarından ayrı (aynı maç olabilir); yüzde MS oranlarından. ':''}Maçlar 2/5/10/15 kuponlarında ortak değil. Hedef orana en yüksek tutma ihtimaliyle ulaşan seçimler alındı (yüzde: oranların dediği + ölçülmüş düzeltme). Para / Nesine işlemi yok.</div></div>`}
 function kuponKart(){const L=(kupon&&kupon.kuponlar)||[];if(!L.length)return '';
   const M=(veri&&veri.maclar)||[];let t=0,y=0;
   const sat=x=>{const m=M.find(z=>String(z.kod)===String(x.kod));const S=m?skorlar(m):null;const v=S?tutar(x.secim,S):null;if(v===true)t++;else if(v===false)y++;
