@@ -554,6 +554,8 @@ function tek(p,S){const t=S.e+S.d;let x;
   if((x=p.match(/^(Ev sahibi|Deplasman) ilk yarıda gol atamaz$/i))){const ev=x[1].toLowerCase()==='ev sahibi';if(S.ie==null)return (ev?S.e:S.d)===0?true:null;return (ev?S.ie:S.id)===0}/* 22 Ara: IY skoru yoksa takim macta hic gol atmadiysa kesin tuttu */
   if(/^İY\/MS X\/X olmaz$/i.test(p))return S.ie==null?null:!(S.ie===S.id&&S.e===S.d);
   if(/^İlk yarıyı ev sahibi önde kapatır, deplasman İY gol atamaz$/i.test(p))return S.ie==null?null:(S.ie>S.id&&S.id===0);
+  /* 29 Ara: sistem kuponu (IY/MS, toplam 4-5 gol) */if((x=p.match(/^İY\/MS ([12X])\/([12X])$/))){if(S.ie==null)return null;const r=(a,b)=>a>b?'1':a==b?'X':'2';return r(S.ie,S.id)===x[1]&&r(S.e,S.d)===x[2]}
+  if(/^Toplam 4-5 gol$/.test(p))return t>=4&&t<=5;
   if(/^(i|İ)lk yarıda en az 2 gol/i.test(p))return S.ie==null?(t<2?false:null):S.ie+S.id>=2;   /* 28 Ara: gunun kuponlari (IY 1,5 Ust) */
   if((x=p.match(/^Model 2,5 (Üst|Alt)$/i)))return x[1].toLowerCase()==='üst'?t>=3:t<=2;
   if((x=p.match(/^en az (\d+) gol/i)))return t>=+x[1];if((x=p.match(/^en fazla (\d+) gol/i)))return t<=+x[1];
@@ -758,11 +760,14 @@ let gkSec=(()=>{try{return localStorage.getItem('gkSec')||'2'}catch(e){return '2
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gk]');if(!b)return;gkSec=b.dataset.gk;try{localStorage.setItem('gkSec',gkSec)}catch(e){}ciz()});
 function gkMac(kod){const k=String(kod);for(const L of [(veri&&veri.maclar)||[],(veri&&veri.diger)||[],(veri&&veri.radar)||[]]){const m=L.find(z=>String(z.kod)===k);if(m)return m}return null}
 function gkDurum(k){const V=(k.maclar||[]).map(x=>{const m=gkMac(x.kod);const S=m?skorlar(m):null;const v=S?tutar(x.secim,S):null;x._m=m;x._v=v;return v});
-  const t=V.filter(v=>v===true).length,y=V.filter(v=>v===false).length;return {r:y?false:V.length&&t===V.length?true:null,t,y,n:V.length}}
+  const t=V.filter(v=>v===true).length,y=V.filter(v=>v===false).length;
+  if(k.sistem){/* 29 Ara: sistem kuponu - tutan kombinlerin oran carpimi toplami, kombin sayisina (yatirilan) gore */const T=k.maclar.filter(x=>x._v===true).map(x=>x.oran);let g=0;const kb=(s0,i,c)=>{if(c===k.k){g+=s0;return}for(let j=i;j<T.length;j++)kb(s0*T[j],j+1,c+1)};kb(1,0,0);
+    const bitti_=t+y===V.length;return {r:bitti_?g>=k.kombin:(y>V.length-k.k?false:null),t,y,n:V.length,g}}
+  return {r:y?false:V.length&&t===V.length?true:null,t,y,n:V.length}}
 function gkKart(){const G=gkupon;if(!G||!(G.kuponlar||[]).length)return '';const L=G.kuponlar;
   const D=L.map(gkDurum);const fs=v=>Number(v).toFixed(2).replace('.',',');
   const dug=L.map((k,i)=>{const d=D[i];const ik=!k.maclar.length?'':d.r===true?'✅':d.r===false?'❌':d.t?`${d.t}/${d.n}`:'';
-    const ky=String(k.anahtar||k.hedef);return `<button data-gk="${ky}" class="${ky===String(gkSec)?'on':''}"><b>${esc(k.ad||k.hedef+"'lik")}</b><span>${k.toplam_oran?fs(k.toplam_oran):'–'}${ik?' '+ik:''}</span></button>`}).join('');
+    const ky=String(k.anahtar||k.hedef);return `<button data-gk="${ky}" class="${ky===String(gkSec)?'on':''}"><b>${esc(k.ad||k.hedef+"'lik")}</b><span>${k.sistem?esc(k.sistem):k.toplam_oran?fs(k.toplam_oran):'–'}${ik?' '+ik:''}</span></button>`}).join('');
   let i=L.findIndex(k=>String(k.anahtar||k.hedef)===String(gkSec));if(i<0)i=0;const k=L[i],d=D[i];
   let ic;
   if(!k.maclar.length)ic='<div class="not" style="padding:8px 2px">Bugünkü bültende bu orana yetecek kadar uygun seçim yok.</div>';
@@ -771,10 +776,10 @@ function gkKart(){const G=gkupon;if(!G||!(G.kuponlar||[]).length)return '';const
       else{const S=m?skorlar(m):null;if(S)dr=`<span class="not">MS</span> <b>${S.e}-${S.d}</b>`}
       return `<div class="gk-s"><div class="gk-sol"><div class="gk-ust"><span class="gk-saat">${esc(x.saat||'')}</span>${esc(x.mac)}${x.grup==='diger'?' <span class="rozet gri" style="font-size:10px;padding:1px 6px;white-space:nowrap;display:inline-block">diğer lig</span>':''}</div><div class="not">${esc(x.lig||'')}${dr?' · '+dr:''}</div></div><div class="gk-sag"><div class="gk-sec">${esc(x.nesine)}</div><div><b>${fs(x.oran)}</b> <span class="not">%${x.yuzde}</span>${isaret(x._v)}</div></div></div>`}).join('')+'</div>';
   const durum=d.r===true?'<span class="ok">✅ KAZANDI</span>':d.r===false?'<span class="no">❌ KAYBETTİ</span>':d.t?`<span class="not">${d.t}/${d.n} tuttu</span>`:'';
-  const bas=k.maclar.length?`${k.maclar.length} maç · oran <b style="color:var(--yazi)">${fs(k.toplam_oran)}</b> · tutma ihtimali %${String(k.ihtimal).replace('.',',')}`:'';
+  const bas=k.sistem?`Sistem <b style="color:var(--yazi)">${esc(k.sistem)}</b> · ${k.kombin} kombin · parayı en az geri alma ihtimali %${String(k.ihtimal).replace('.',',')}${d.g!=null&&d.t?' · geri dönüş '+fs(d.g)+' / '+k.kombin:''}`:k.maclar.length?`${k.maclar.length} maç · oran <b style="color:var(--yazi)">${fs(k.toplam_oran)}</b> · tutma ihtimali %${String(k.ihtimal).replace('.',',')}`:'';
   return `<div class="kart gk"><div class="baslik">🎟️ GÜNÜN KUPONLARI${G.durum==='taslak'?' <span class="rozet gri" style="font-size:10px;padding:2px 7px">taslak · 10:00\'da kesinleşir</span>':''}</div>
     <div class="gk-dug">${dug}</div><div class="gk-bas"><span>${bas}</span>${durum}</div>${ic}
-    <div class="not" style="margin-top:8px">${(k.anahtar||'').startsWith('cs')?(k.anahtar==='cs3s'?'Serbest ÇŞ: 3 oran, her orandan çifte şans (1,05+)':'Sadece 1,08–1,15 oranlı çifte şans seçimleri')+'; çifte şans kuponları kendi aralarında ve 2/5/10/15 kuponlarından ayrı (aynı maç olabilir); yüzde MS oranlarından. ':''}Maçlar 2/5/10/15 kuponlarında ortak değil. Hedef orana en yüksek tutma ihtimaliyle ulaşan seçimler alındı (yüzde: oranların dediği + ölçülmüş düzeltme). Para / Nesine işlemi yok.</div></div>`}
+    <div class="not" style="margin-top:8px">${k.anahtar==='sis'?'Sistem: günün en yüksek ihtimalli İY/MS ve toplam 4-5 gol seçimleri; yüzde o pazarın oranlarından. Sistem şekli, yatırılan parayı en az geri alma ihtimali en yüksek olacak şekilde seçildi; her kombine eşit pay. ':''}${(k.anahtar||'').startsWith('cs')?(k.anahtar==='cs3s'?'Serbest ÇŞ: 3 oran, her orandan çifte şans (1,05+)':'Sadece 1,08–1,15 oranlı çifte şans seçimleri')+'; çifte şans kuponları kendi aralarında ve 2/5/10/15 kuponlarından ayrı (aynı maç olabilir); yüzde MS oranlarından. ':''}Maçlar 2/5/10/15 kuponlarında ortak değil. Hedef orana en yüksek tutma ihtimaliyle ulaşan seçimler alındı (yüzde: oranların dediği + ölçülmüş düzeltme). Para / Nesine işlemi yok.</div></div>`}
 function kuponKart(){const L=(kupon&&kupon.kuponlar)||[];if(!L.length)return '';
   const M=(veri&&veri.maclar)||[];let t=0,y=0;
   const sat=x=>{const m=M.find(z=>String(z.kod)===String(x.kod));const S=m?skorlar(m):null;const v=S?tutar(x.secim,S):null;if(v===true)t++;else if(v===false)y++;
