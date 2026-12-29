@@ -389,6 +389,11 @@ body.kyfisli main{padding-bottom:150px}
 .ky-not small{font-size:11px;color:var(--sonuk)}.ky-not.bos2{background:var(--kart);border-color:var(--cizgi);color:var(--sonuk);font-size:12px}
 .ky-op.kr{border:2px solid #2ee68a;background:rgba(46,230,138,.12)}.ky-op.kr span{color:#4bf29c}.ky-op.kr i{font-style:normal;font-size:10px;font-weight:800;margin-left:4px;color:#4bf29c}
 .ky-op.on.kr{border-color:#2ee68a}
+.ky-ob{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}.ky-ob em{font-style:normal;font-size:11px;margin-right:2px}
+.ky-ob{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;max-width:62%}.ky-ob small{flex-basis:100%;text-align:right;font-size:10px;font-weight:600;color:var(--sonuk)}
+.ky-ob em.yuk,.ky-lej .yuk{color:#2ee68a}.ky-ob em.dus,.ky-lej .dus{color:#ff5a5a}
+.ky-lej{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--sonuk);font-weight:700;padding:0 2px 2px}
+.ky-op.on .ky-ob small,.ky-op.on .ky-ob em{color:#1a1300!important}
 </style>
 </head>
 <body>
@@ -1283,7 +1288,7 @@ function kyListeHtml(L){
   return h+'</div>'}
 function kyPazarHtml(m){
   const d=KY.mac[m[0]];if(!d){if(!KY.yuk[m[0]]){KY.yuk[m[0]]=1;kyMacAl(m[0]).then(()=>{KY.yuk[m[0]]=0;kyYenidenCiz()})}return '<div class="kucuk" style="padding:10px">Pazarlar yükleniyor…</div>'}
-  const G=new Map();for(const r of d.o){const key=r[0]+'|'+r[1];if(!G.has(key))G.set(key,{p:r[0],c:r[1],o:[]});G.get(key).o.push(r)}
+  const G=new Map();d.o.forEach((r,i)=>{const key=r[0]+'|'+r[1];if(!G.has(key))G.set(key,{p:r[0],c:r[1],o:[]});r._ac=(d.io&&d.io[i])||0;G.get(key).o.push(r)});
   const kat=['Hepsi','Genel','Gol','Yarı','Skor','Korner·Kart','Diğer'].filter(k=>k==='Hepsi'||[...G.values()].some(g=>kyKat(g.p)===k));
   if(!kat.includes(KY.sek))KY.sek='Hepsi';
   const sira=Object.keys(KYKAT).concat('Diğer');
@@ -1291,9 +1296,10 @@ function kyPazarHtml(m){
   const ss=kSlip.find(x=>x.k===m[0]);
   let h='';{const x=KY.kural[m[0]];if(x&&(x.s.length||x.i11))h+=`<div class="ky-not"><b>Sistemin notu</b>${x.i11?'<span class="ky-i11">✅ İlk 11 açıklandı</span>':''}${x.s.map(z=>`<div><span>${esc(z.ad)}</span>${z.y!=null?`<b>%${z.y}</b>`:''}<em>${esc(z.t)}</em></div>`).join('')}${x.s.length?'<small>Bu seçimlerin pazarları aşağıda yeşil çerçeveli.</small>':''}</div>`;else if(KY.kz)h+='<div class="ky-not bos2">Bu maç için sistemin seçimi yok.</div>'}
   h+=`<div class="ky-kat">${kat.map(k=>`<button data-kkat="${k}" class="${k===KY.sek?'on':''}">${k}</button>`).join('')}</div>`;
+  if(d.io)h+=`<div class="ky-lej"><span class="yuk">▲ oran yükseldi</span><span class="dus">▼ oran düştü</span><span>küçük rakam: açılış oranı</span></div>`;
   for(const g of GL){const mm=(d.m&&d.m[g.p+'|'+g.c])||d.mbs||0;
     h+=`<div class="ky-g"><div class="ky-gb">${esc(kyBaslik(g.p,g.c))}${mm?`<span class="ky-mbs">MBS ${mm}</span>`:''}</div><div class="ky-ops${g.o.length===2?' iki':g.o.length===3?' uc':''}">`+
-      g.o.map(r=>{const on=ss&&ss.p===r[0]&&ss.c===r[1]&&String(ss.s)===String(r[2])&&(ss.a||'')===(r[4]||'');const kz=kyKurOp(m[0],r);return `<button class="ky-op${on?' on':''}${kz?' kr':''}"${kz?` title="${esc(kz.ad)}"`:''} data-kop="${m[0]}|${r[0]}|${esc(r[1])}|${esc(r[2])}|${esc(r[4]||'')}"><span>${esc(kySecAd(r[0],r[2],r[4]))}${kz?`<i>★${kz.y!=null?' %'+kz.y:''}</i>`:''}</span><b>${kyOran(r[3])}</b></button>`}).join('')+'</div></div>'}
+      g.o.map(r=>{const on=ss&&ss.p===r[0]&&ss.c===r[1]&&String(ss.s)===String(r[2])&&(ss.a||'')===(r[4]||'');const kz=kyKurOp(m[0],r);return `<button class="ky-op${on?' on':''}${kz?' kr':''}"${kz?` title="${esc(kz.ad)}"`:''} data-kop="${m[0]}|${r[0]}|${esc(r[1])}|${esc(r[2])}|${esc(r[4]||'')}"><span>${esc(kySecAd(r[0],r[2],r[4]))}${kz?`<i>★${kz.y!=null?' %'+kz.y:''}</i>`:''}</span><b class="ky-ob">${r._ac?`<em class="${r[3]>r._ac?'yuk':'dus'}">${r[3]>r._ac?'▲':'▼'}</em>`:''}${kyOran(r[3])}${r._ac?`<small>açılış ${kyOran(r._ac)}</small>`:''}</b></button>`}).join('')+'</div></div>'}
   return h}
 function kyOpSec(v){const [k,p,c,s,a]=v.split('|');const kod=+k,pp=+p;const m=(KY.liste.m||[]).find(x=>x[0]===kod);const d=KY.mac[kod];if(!m||!d)return;
   const r=d.o.find(x=>x[0]===pp&&x[1]===c&&String(x[2])===s&&(x[4]||'')===a);if(!r)return;
