@@ -333,6 +333,56 @@ button.gk-s{all:unset;box-sizing:border-box;display:flex;justify-content:space-b
 .gk-ok{align-self:center;color:var(--sonuk);font-size:20px;line-height:1;margin-left:2px}
 details.gk-s{display:block}details.gk-s>summary{display:flex;justify-content:space-between;gap:10px;list-style:none;cursor:pointer}details.gk-s>summary::-webkit-details-marker{display:none}
 details.gk-s[open] .gk-ok{transform:rotate(90deg)}.gk-ek{margin-top:6px;line-height:1.5}
+/* 30 Ara: Kupon Yap / Arkadas Kuponlari */
+.ky-ust{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ky-ust button{border:1px solid var(--cizgi);background:var(--kart);border-radius:14px;padding:11px 6px;font-weight:800;font-size:13px;min-height:44px}
+.ky-ust button.on{background:linear-gradient(135deg,#17b46a,#1479c9);color:#fff;border-color:transparent}
+.ky-ust i{font-style:normal;background:rgba(255,255,255,.25);border-radius:99px;padding:0 7px;margin-left:3px}
+.ky-msj{background:rgba(69,163,255,.12);color:#6fb6ff;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600}
+.ky-ara{width:100%;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px}
+.ky-mac{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:54px;cursor:pointer;border-top:1px solid var(--cizgi)}
+.ky-mac.ac{background:var(--kart2)}.ky-mac.sec .ky-sa{color:#45a3ff}
+.ky-sa{font-weight:800;font-size:13px;color:var(--yesil);width:42px;flex:none}
+.ky-tk{flex:1;display:flex;flex-direction:column;line-height:1.25}.ky-tk b{font-size:14px;font-weight:700}.ky-tk small{font-size:11px;color:var(--sonuk)}
+.ky-n{font-size:12px;font-weight:800;color:var(--sonuk);background:var(--kart2);border-radius:99px;padding:4px 9px;flex:none}
+.ky-pz{padding:4px 10px 12px;background:var(--kart2);border-top:1px solid var(--cizgi)}
+.ky-kat{display:flex;gap:6px;overflow-x:auto;padding:6px 0}
+.ky-kat button{border:1px solid var(--cizgi);background:var(--kart);border-radius:99px;padding:7px 12px;font-size:12px;font-weight:700;white-space:nowrap;min-height:36px}
+.ky-kat button.on{background:#1479c9;color:#fff;border-color:transparent}
+.ky-g{margin-top:8px}.ky-gb{font-size:12px;font-weight:800;color:var(--acik);padding:2px 2px 5px;display:flex;align-items:center;gap:6px}
+.ky-mbs{margin-left:auto;font-size:10px;color:var(--sonuk);border:1px solid var(--cizgi);border-radius:6px;padding:0 5px}
+.ky-ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.ky-ops.iki{grid-template-columns:1fr 1fr}.ky-ops.uc{grid-template-columns:1fr 1fr 1fr}
+.ky-op{border:1px solid var(--cizgi);background:var(--kart);border-radius:10px;padding:7px 8px;display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:42px;text-align:left}
+.ky-op span{font-size:12px;color:var(--sonuk);font-weight:600}.ky-op b{font-size:14px;font-weight:800}
+.ky-op.on{background:#ffc107;border-color:#ffc107}.ky-op.on span,.ky-op.on b{color:#1a1300!important}
+body.kyfisli main{padding-bottom:150px}
+#kyfis{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:29;max-width:640px;margin:0 auto}
+#kyfis.kapali button{all:unset;box-sizing:border-box;cursor:pointer;margin:0 10px;width:calc(100% - 20px);display:flex;align-items:center;gap:10px;background:#ffc107;color:#1a1300;border-radius:14px;padding:12px 14px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#kyfis.kapali em{margin-left:auto;font-style:normal;font-size:12px}
+#kyfis.acik{background:var(--kart);border:1px solid var(--cizgi);border-radius:18px 18px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.45);max-height:72vh;overflow-y:auto;padding:10px 12px 12px}
+.ky-fb{display:flex;align-items:center;justify-content:space-between;font-size:16px;position:sticky;top:-10px;background:var(--kart);padding:4px 0 8px}
+.ky-fb button{border:0;background:var(--kart2);border-radius:99px;padding:7px 12px;font-weight:700;font-size:12px}
+.ky-fs{display:flex;align-items:center;gap:8px;border-top:1px solid var(--cizgi);padding:8px 0}
+.ky-fs div{flex:1;display:flex;flex-direction:column;line-height:1.3}.ky-fs small{font-size:11px;color:var(--sonuk)}.ky-fs b{font-size:13px}.ky-fs span{font-size:12px;color:#ffc107;font-weight:700}
+.ky-fs em{font-size:11px;color:#ff7b7b;font-style:normal;font-weight:700}.ky-fs.bas{opacity:.75}
+.ky-fs strong{font-size:15px}.ky-fs button{border:0;background:var(--kart2);border-radius:99px;width:32px;height:32px;font-weight:800}
+.ky-fa{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:6px}
+.ky-fa label{font-size:11px;color:var(--sonuk);font-weight:700;display:flex;flex-direction:column;gap:3px}
+.ky-fa input{border:1px solid var(--cizgi);background:var(--kart2);color:var(--yazi);border-radius:10px;padding:10px;font:inherit;font-size:15px}
+.ky-uy{background:rgba(255,90,90,.12);color:#ff7b7b;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;margin-top:8px}
+.ky-ozet{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:13px}.ky-ozet b{font-size:16px}
+.ky-btn{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px}
+.ky-btn button{border:0;border-radius:12px;padding:13px;font-weight:800;min-height:46px}
+.ky-sil{background:var(--kart2)}.ky-kay{background:linear-gradient(135deg,#17b46a,#1479c9);color:#fff}.ky-kay:disabled{opacity:.45}
+.ky-ak{padding:10px 12px}.ky-akb{display:flex;align-items:center;gap:8px;padding-bottom:6px}.ky-akb b{font-size:15px}.ky-akb span{font-size:12px;color:var(--sonuk)}
+.ky-du{margin-left:auto;font-style:normal;font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px;background:var(--kart2);color:var(--sonuk)}
+.ky-du.tuttu{background:rgba(46,230,138,.15);color:#4bf29c}.ky-du.yatti{background:rgba(255,90,90,.15);color:#ff7b7b}
+.ky-ak.tuttu{border:1px solid rgba(46,230,138,.4)}.ky-ak.yatti{border:1px solid rgba(255,90,90,.35)}
+.ky-al{display:flex;align-items:center;gap:8px;border-top:1px solid var(--cizgi);padding:7px 0}
+.ky-al div{flex:1;display:flex;flex-direction:column;line-height:1.3}.ky-al small{font-size:11px;color:var(--sonuk)}.ky-al b{font-size:13px}.ky-al span{font-size:12px;color:#ffc107;font-weight:700}
+.ky-al strong{font-size:14px}.ky-al i{font-style:normal;font-weight:900;width:22px;text-align:center}
+.ky-ako{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;border-top:1px solid var(--cizgi);padding-top:8px;font-size:12px;color:var(--sonuk)}.ky-ako b{color:var(--yazi);font-size:14px}
+
 </style>
 </head>
 <body>
@@ -1148,12 +1198,134 @@ function ozetSayfa(){const U=ozMaclar(),M=(veri&&veri.maclar)||[];const say={g:0
   if(fOz!=='tum'&&F.length&&F.length<=3)h+=F.map(ozKart).join('');
   h+=`<div class="kart ozlej"><div class="baslik">RENKLER NE DEMEK?</div><div><span class="oz-tur sg">✓ Sağlam</span><span><b>Sistemin sağlam seçimi</b> · arşivde doğrulanmış kural, %80+</span></div><div><span class="oz-tur si">İzlenecek</span><span><b>Sağlam %75–79</b> ya da birleşik işaret (arşiv, %65+)</span></div><div><span class="oz-tur sd">Deneme</span><span><b>Kör testteki kural</b> · henüz kanıtlanmadı</span></div><div><span class="oz-tur sm">Model</span><span><b>Kural desteği yok</b> · sadece oranlardan gol modeli %70+</span></div><div class="not" style="display:block">Renk yüzdeye göre değil kanıtın türüne göre. Aynı sinyal birden çok yerden gelse de bir kez sayılır; etiketler sadece kaynağı gösterir. Büyük yüzde: bizim kuralın arşivde tuttuğu oran; "Oranların dediği": bahis oranlarından çıkan ihtimal.</div></div>`;
   return h}
-const NAVI={ozet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>',maclar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',radar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',kupon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',saglik:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9-9.5C1.6 7.6 4.3 4 8 4c2 0 3.2 1.2 4 2.4C12.8 5.2 14 4 16 4c3.7 0 6.4 3.6 5 7.5-2 5-9 9.5-9 9.5z"/><path d="M8.5 12.5l2.2 2.2 4.8-5"/></svg>'};
+const NAVI={kyap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M12 8v6M9 11h6"/></svg>',ozet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>',maclar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',radar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',kupon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',saglik:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9-9.5C1.6 7.6 4.3 4 8 4c2 0 3.2 1.2 4 2.4C12.8 5.2 14 4 16 4c3.7 0 6.4 3.6 5 7.5-2 5-9 9.5-9 9.5z"/><path d="M8.5 12.5l2.2 2.2 4.8-5"/></svg>'};
+const PZ={"1":["Maç Sonucu",{"1":"MS 1","2":"MS X","3":"MS 2"}],"3":["Çifte Şans",{"1":"ÇŞ 1-X","2":"ÇŞ 1-2","3":"ÇŞ X-2"}],"5":["İlk Yarı/Maç Sonucu",{"1":"1/1","2":"1/X","3":"1/2","4":"X/1","5":"X/X","6":"X/2","7":"2/1","8":"2/X","9":"2/2"}],"6":["Handikaplı Maç Sonucu ({h})",{"1":"HMS 1","2":"HMS X","3":"HMS 2"}],"7":["1. Yarı Sonucu",{"1":"1.Y 1","2":"1.Y X","3":"1.Y 2"}],"8":["1. Yarı Çifte Şans",{"1":"1.Y 1-X","2":"1.Y 1-2","3":"1.Y X-2"}],"9":["2. Yarı Sonucu",{"1":"2.Y 1","2":"2.Y X","3":"2.Y 2"}],"10":["2. Yarı Çifte Şans",{"1":"2.Y 1-X","2":"2.Y 1-2","3":"2.Y X-2"}],"11":["1,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"12":["2,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"13":["3,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"14":["1. Yarı 1,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"15":["1. Yarı 2,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"20":["Ev Sahibi 1,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"29":["Deplasman 1,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"38":["Karşılıklı Gol",{"1":"Var","2":"Yok"}],"41":["Gol Atacak Takım",{"1":"Yalnız 1","2":"Yalnız 2","3":"Her İkisi","4":"Hiçbiri"}],"43":["Toplam Gol Aralığı",{"1":"0-1 Gol","2":"2-3 Gol","3":"4-5 Gol","4":"6+ Gol"}],"44":["1. Yarı Gol Sayısı",{"1":"0 Gol","2":"1 Gol","3":"2+ Gol"}],"45":["2. Yarı Gol Sayısı",{"1":"0 Gol","2":"1 Gol","3":"2+"}],"48":["En Çok Gol Olacak Yarı",{"1":"1. Y","2":"Eşit","3":"2. Y"}],"49":["Tek/Çift",{"1":"Tek","2":"Çift"}],"155":["{h} Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"156":["{h} Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"157":["1. Yarı {h} Alt/Üst",{"1":"Alt","2":"Üst"}],"158":["1. Yarı {h} Alt/Üst",{"1":"Alt","2":"Üst"}],"161":["Ev Sahibi {h} Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"164":["Deplasman {h} Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"165":["Deplasman {h} Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"205":["Maç Skoru",{"1":"1-0","2":"2-0","3":"2-1","4":"3-0","5":"3-1","6":"3-2","7":"4-0","8":"4-1","9":"4-2","10":"5-0","11":"5-1","12":"6-0","13":"0-0","14":"1-1","15":"2-2","16":"3-3","17":"0-1","18":"0-2","19":"1-2","20":"0-3","21":"1-3","22":"2-3","23":"0-4","24":"1-4","25":"2-4","26":"0-5","27":"1-5","28":"0-6","29":"Diğer"}],"207":["0,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"208":["0,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"209":["1. Yarı 0,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"212":["Ev Sahibi 0,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"214":["Ev Sahibi Gol Yemez",{"1":"Evet","2":"Hayır"}],"215":["Deplasman Gol Yemez",{"1":"Evet","2":"Hayır"}],"216":["{h} Korner Alt/Üst",{"1":"Alt","2":"Üst"}],"217":["{h} Korner Alt/Üst",{"1":"Alt","2":"Üst"}],"218":["1. Yarı {h} Korner Alt/Üst",{"1":"Alt","2":"Üst"}],"219":["1. Yarı {h} Korner Alt/Üst",{"1":"Alt","2":"Üst"}],"220":["En Çok Korner",{"1":"Ev.","2":"X","3":"Dep."}],"221":["En Çok Korner",{"1":"Ev.","2":"X","3":"Dep."}],"222":["1. Yarı En Çok Korner",{"1":"Ev.","2":"X","3":"Dep."}],"223":["1. Yarı En Çok Korner",{"1":"Ev.","2":"X","3":"Dep."}],"224":["İlk Korner",{"1":"1","2":"Olmaz","3":"2"}],"225":["Kırmızı Kart",{"1":"Var","2":"Yok"}],"256":["Deplasman 0,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"257":["Deplasman 0,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"268":["Handikaplı Maç Sonucu ({h})",{"1":"HMS 1","2":"HMS X","3":"HMS 2"}],"272":["Maç Sonucu ve {h} Alt/Üst",{"1":"MS1 & Alt","2":"MSX & Alt","3":"MS2 & Alt","4":"MS1 & Üst","5":"MSX & Üst","6":"MS2 & Üst"}],"273":["Maç Sonucu ve {h} Alt/Üst",{"1":"MS1 & Alt","2":"MSX & Alt","3":"MS2 & Alt","4":"MS1 & Üst","5":"MSX & Üst","6":"MS2 & Üst"}],"277":["{h} Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"278":["Her İki Yarıda da 1,5 Gol Üst",{"1":"Evet","2":"Hayır"}],"279":["Her İki Yarıda da 1,5 Gol Alt",{"1":"Evet","2":"Hayır"}],"280":["2.Yarı 0,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"281":["2.Yarı 1,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"282":["2.Yarı 2,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"283":["2. Yarı {h} Alt/Üst",{"1":"Alt","2":"Üst"}],"284":["Ev Sahibi 0,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"285":["Ev Sahibi 1,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"286":["Ev Sahibi {h} Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"287":["Karşılıklı Gol",{"1":"Var","2":"Yok"}],"288":["1. Yarı Karşılıklı Gol",{"1":"Var","2":"Yok"}],"290":["2. Yarı Karşılıklı Gol",{"1":"Var","2":"Yok"}],"291":["İlk Golü Hangi Takım Atar?",{"1":"1","2":"Olmaz","3":"2"}],"293":["Son Golü Hangi Takım Atar?",{"1":"1","2":"Olmaz","3":"2"}],"295":["Ev Sahibi İki Yarıda da Gol",{"1":"Atar","2":"Atamaz"}],"296":["Deplasman İki Yarıda da Gol",{"1":"Atar","2":"Atamaz"}],"297":["Toplam Gol Sayısı",{"1":"0 Gol","2":"1 Gol","3":"2 Gol","4":"3 Gol","5":"4 Gol","6":"5 Gol","7":"6+ Gol"}],"299":["Korner Tek/Çift",{"1":"Tek","2":"Çift"}],"300":["1. Yarı Korner Tek/Çift",{"1":"Tek","2":"Çift"}],"301":["{h} Kart Puanı Alt/Üst",{"1":"Alt","2":"Üst"}],"302":["{h} Kart Puanı Alt/Üst",{"1":"Alt","2":"Üst"}],"303":["Kırmızı Kart",{"1":"Var","2":"Yok"}],"304":["Penaltı",{"1":"Var","2":"Yok"}],"320":["Ev Sahibi 2,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"321":["Ev Sahibi 3,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"322":["Deplasman 2,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"323":["Deplasman 3,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"324":["1. Yarı Tek/Çift",{"1":"Tek","2":"Çift"}],"326":["Ev Sahibi 2,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"327":["Ev Sahibi 3,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"328":["Deplasman 2,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"329":["Deplasman 3,5 Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"332":["1. Yarı Gol Sayısı",{"1":"0 Gol","2":"1 Gol","3":"2 Gol","4":"3 Gol","5":"4+ Gol"}],"338":["Toplam Korner Aralığı",{"1":"0-8","2":"9-11","3":"12+"}],"339":["Toplam Korner Aralığı",{"1":"0-8","2":"9-11","3":"12+"}],"340":["1. Yarı Korner Aralığı",{"1":"0-4","2":"5-6","3":"7+"}],"341":["1. Yarı Korner Aralığı",{"1":"0-4","2":"5-6","3":"7+"}],"342":["Maç Sonucu ve 1,5 Alt/Üst",{"1":"MS1 & Alt","2":"MSX & Alt","3":"MS2 & Alt","4":"MS1 & Üst","5":"MSX & Üst","6":"MS2 & Üst"}],"343":["Maç Sonucu ve 2,5 Alt/Üst",{"1":"MS1 & Alt","2":"MSX & Alt","3":"MS2 & Alt","4":"MS1 & Üst","5":"MSX & Üst","6":"MS2 & Üst"}],"410":["{h} Alt/Üst ve Karşılıklı Gol",{"1":"Alt & Var","2":"Üst & Var","3":"Alt & Yok","4":"Üst & Yok"}],"411":["Beraberlikte İade",{"1":"B.İade 1","2":"B.İade 2"}],"412":["Beraberlikte İade",{"1":"B.İade 1","2":"B.İade 2"}],"414":["Maç Sonucu ve Karşılıklı Gol",{"1":"MS1 & Var","3":"MSX & Var","5":"MS2 & Var","2":"MS1 & Yok","4":"MSX & Yok","6":"MS2 & Yok"}],"415":["Maç Sonucu ve Karşılıklı Gol",{"1":"MS1 & Var","3":"MSX & Var","5":"MS2 & Var","2":"MS1 & Yok","4":"MSX & Yok","6":"MS2 & Yok"}],"416":["1. Yarı Sonucu ve 1. Yarı Karşılıklı Gol",{"1":"1.Y 1 & Var","3":"1.Y X & Var","5":"1.Y 2 & Var","2":"1.Y 1 & Yok","4":"1.Y X & Yok","6":"1.Y 2 & Yok"}],"417":["1. Yarı Sonucu ve 1. Yarı Karşılıklı Gol",{"1":"1.Y 1 & Var","3":"1.Y X & Var","5":"1.Y 2 & Var","2":"1.Y 1 & Yok","4":"1.Y X & Yok","6":"1.Y 2 & Yok"}],"446":["2,5 Alt/Üst ve Karşılıklı Gol",{"1":"Alt & Var","2":"Üst & Var","3":"Alt & Yok","4":"Üst & Yok"}],"447":["1,5 Alt/Üst ve Karşılıklı Gol",{"1":"Alt & Var","2":"Üst & Var","3":"Alt & Yok","4":"Üst & Yok"}],"448":["1. Yarı Skoru",{"4":"1-0","5":"2-0","6":"2-1","1":"0-0","2":"1-1","3":"2-2","7":"0-1","8":"0-2","9":"1-2","10":"Diğer"}],"449":["1. Yarı Skoru",{"4":"1-0","5":"2-0","6":"2-1","1":"0-0","2":"1-1","3":"2-2","7":"0-1","8":"0-2","9":"1-2","10":"Diğer"}],"450":["1. Yarı Tek/Çift",{"1":"Tek","2":"Çift"}],"452":["1. Yarı Karşılıklı Gol",{"1":"Var","2":"Yok"}],"453":["1. Yarı Karşılıklı Gol",{"1":"Var","2":"Yok"}],"455":["Ev Sahibi 1.Y {h} Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"456":["Ev Sahibi 1.Y {h} Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"457":["Deplasman 1.Y {h} Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"458":["Deplasman 1.Y {h} Gol Alt/Üst",{"1":"Alt","2":"Üst"}],"459":["1.Y Sonucu ve 1.Y {h} Alt/Üst",{"1":"1.Y 1 & Alt","2":"1.Y X & Alt","3":"1.Y 2 & Alt","4":"1.Y 1 & Üst","5":"1.Y X & Üst","6":"1.Y 2 & Üst"}],"460":["1.Y Sonucu ve 1.Y {h} Alt/Üst",{"1":"1.Y 1 & Alt","2":"1.Y X & Alt","3":"1.Y 2 & Alt","4":"1.Y 1 & Üst","5":"1.Y X & Üst","6":"1.Y 2 & Üst"}],"461":["Turu Kim Geçer?",{"1":"1","2":"2"}],"462":["Turu Kim Geçer?",{"1":"1","2":"2"}],"523":["Korner Tek/Çift",{"1":"Tek","2":"Çift"}],"524":["Ev Sahibi {h} Korner Alt/Üst",{"1":"Alt","2":"Üst"}],"525":["Deplasman {h} Korner Alt/Üst",{"1":"Alt","2":"Üst"}],"526":["Ev Sahibi {h} Kart Puanı Alt/Üst",{"1":"Alt","2":"Üst"}],"527":["Deplasman {h} Kart Puanı Alt/Üst",{"1":"Alt","2":"Üst"}],"528":["Her İki Yarıda da {h} Alt",{"1":"Evet","2":"Hayır"}],"529":["Her İki Yarı da {h} Üst",{"1":"Evet","2":"Hayır"}],"530":["Ev Sahibi Kazanır veya {h} Alt Biter",{"1":"Evet","2":"Hayır"}],"531":["Ev Sahibi Kazanır veya {h} Üst Biter",{"1":"Evet","2":"Hayır"}],"532":["Deplasman Kazanır veya {h} Alt Biter",{"1":"Evet","2":"Hayır"}],"533":["Deplasman Kazanır veya {h} Üst Biter",{"1":"Evet","2":"Hayır"}],"534":["Berabere veya {h} Alt Biter",{"1":"Evet","2":"Hayır"}],"535":["Berabere veya {h} Üst Biter",{"1":"Evet","2":"Hayır"}],"567":["Gol Hangi Aralıkta Olur?",{"1":"1-10","2":"11-20","3":"21-30","4":"31-40","5":"41-50","6":"51-60","7":"61-70","8":"71-80","9":"81-90","10":"Olmaz"}],"584":["Ev Sahibi Herhangi Bir Yarıyı Kazanır",{"1":"Evet","2":"Hayır"}],"585":["Deplasman Herhangi Bir Yarıyı Kazanır",{"1":"Evet","2":"Hayır"}],"586":["Ev Sahibi Hangi Yarıda Daha Çok Gol Atar?",{"1":"1.","2":"Eşit","3":"2."}],"587":["Deplasman Hangi Yarıda Daha Çok Gol Atar?",{"1":"1.","2":"Eşit","3":"2."}],"588":["Hangi Takım Kaç Farkla Kazanır?",{"1":"Ev. 3+","2":"Ev. 2","3":"Ev. 1","4":"Dep. 1","5":"Dep. 2","6":"Dep. 3+","7":"0"}],"589":["Ev Sahibi Gol Yemeden Kazanır",{"1":"Evet","2":"Hayır"}],"590":["Deplasman Gol Yemeden Kazanır",{"1":"Evet","2":"Hayır"}],"591":["Ev Sahibi Her İki Yarıyı da Kazanır",{"1":"Evet","2":"Hayır"}],"592":["Deplasman Her İki Yarıyı da Kazanır",{"1":"Evet","2":"Hayır"}],"593":["Penaltı Olur Mu?",{"1":"Evet","2":"Hayır"}],"599":["2. Yarı Karşılıklı Gol",{"1":"Var","2":"Yok"}],"600":["2. Yarı Karşılıklı Gol",{"1":"Var","2":"Yok"}],"601":["Ev Sahibi {h} Korner Alt/Üst",{"1":"Alt","2":"Üst"}],"602":["Deplasman {h} Korner Alt/Üst",{"1":"Alt","2":"Üst"}],"603":["Hangi Takım Daha Çok Kart Puanı Alır?",{"1":"Ev.","2":"Eşit","3":"Dep."}],"604":["Hangi Takım Daha Çok Kart Puanı Alır?",{"1":"Ev.","2":"Eşit","3":"Dep."}],"605":["{h} Kart Puanı Alt/Üst",{"1":"Alt","2":"Üst"}],"662":["1. Yarı Ev Sahibi {h} Korner Alt/Üst",{"1":"Alt","2":"Üst"}],"663":["1. Yarı Deplasman {h} Korner Alt/Üst",{"1":"Alt","2":"Üst"}],"754":["1. Yarı Korner Aralığı",{"1":"0-2","2":"3-4","3":"5-6","4":"7+"}],"773":["{h}. Korneri Hangi Takım Kullanır?",{"1":"Ev.","3":"Olmaz","2":"Dep."}],"775":["Maç Skoru",{}],"776":["Maç Skoru",{}],"777":["Maç Skoru",{}],"779":["1. Yarı Skoru",{}],"780":["1. Yarı Skoru",{}],"798":["Korner Handikap ({h})",{"1":"1","2":"2"}],"799":["1. Yarı Korner Handikap ({h})",{"1":"1","2":"2"}],"800":["1. Yarı {h} Kart Puanı Alt/Üst",{"1":"Alt","2":"Üst"}],"801":["1. Yarı / 2. Yarı Karşılıklı Gol",{"3":"Evet/Evet","2":"Evet/Hayır","4":"Hayır/Evet","1":"Hayır/Hayır"}]};
+/* 30 Ara 2026 (Ersoy: 'kullanicilarin kupon olusturup kaydedebilecegi bir alan... nesine nin actigi her pazari canli oraniyla... arkadaslarimin kuponlarini bende gorebileyim'; kayit: ntfy panosu, B secildi)
+   Oranlar: veri/ko/liste.json + veri/ko/<kod>.json (PC kupon_oranlari.py, 10-15 dk'da bir). Kuponlar: ntfy.sh/KONU (12 saat) + veri/arkadas_kupon.json (kalici, sonuclu). */
+const KONU='oa-kupon-5cca52ff8381833d';
+const KY={liste:null,lz:0,mac:{},yuk:{},acik:null,sek:'Hepsi',ara:'',gor:oku('kGor','yap'),ark:null,canli:[],az:0,fis:false,kis:'',msj:''};
+let kSlip=oku('kSlip',[]);
+const KYKAT={Genel:[1,3,5,6,268,411,412,414,415,272,273,342,343,530,531,532,533,534,535,584,585,588,589,590,591,592],
+  Gol:[11,12,13,20,29,38,41,43,49,155,156,161,164,165,207,208,212,214,215,256,257,277,278,279,284,285,286,287,295,296,297,320,321,322,323,326,327,328,329,410,446,447],
+  'Yarı':[7,8,9,10,14,15,44,45,48,69,70,71,157,158,209,280,281,282,283,288,290,324,332,416,417,450,452,453,455,456,457,458,459,460,528,529,586,587,599,600,801],
+  Skor:[205,206,275,276,448,449,775,776,777,779,780,783,291,293,567],
+  'Korner·Kart':[216,217,218,219,220,221,222,223,224,225,299,300,301,302,303,304,338,339,340,341,523,524,525,526,527,593,601,602,603,604,605,662,663,754,773,798,799,800]};
+const kyKat=p=>{for(const k in KYKAT)if(KYKAT[k].includes(p))return k;return 'Diğer'};
+const kyCz=c=>{const f=parseFloat(c);if(isNaN(f))return String(c);return String(f===Math.trunc(f)?Math.trunc(f):f).replace('.',',')};
+function kyBaslik(p,c){const z=PZ[p];let t=z?z[0]:('Pazar '+p);if(p==6||p==268){const f=parseFloat(c);return t.replace('({h})',f>=0?`(${kyCz(f)}:0)`:`(0:${kyCz(-f)})`)}return t.replace('{h}',kyCz(c))}
+function kySecAd(p,s,ad){if(ad)return ad;const z=PZ[p];return (z&&z[1][s])||('Seçenek '+s)}
+const kyOran=o=>Number(o).toFixed(2);
+const kyTop=L=>L.reduce((a,x)=>a*x.o,1);
+const kyMbs=L=>L.reduce((a,x)=>Math.max(a,x.m||0),0);
+function kyKaydet(){sakla('kSlip',kSlip)}
+function kySaat(ms){const d=new Date(ms);return d.toTimeString().slice(0,5)}
+function kyGun(ms){const d=new Date(ms),b=new Date();const g=Math.round((new Date(d.toDateString())-new Date(b.toDateString()))/864e5);return g===0?'Bugün':g===1?'Yarın':d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'})}
+async function kyListeAl(zorla){if(!zorla&&KY.liste&&Date.now()-KY.lz<120000)return;try{const r=await fetch('veri/ko/liste.json?t='+Date.now(),{cache:'no-store'});if(r.ok){KY.liste=await r.json();KY.lz=Date.now()}}catch(e){}}
+async function kyMacAl(k,zorla){const e=KY.mac[k];if(!zorla&&e&&Date.now()-e._al<120000)return e;try{const r=await fetch('veri/ko/'+k+'.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();j._al=Date.now();KY.mac[k]=j;return j}}catch(e){}return e||null}
+async function kyArkAl(){try{const r=await fetch('veri/arkadas_kupon.json?t='+Date.now(),{cache:'no-store'});if(r.ok)KY.ark=await r.json()}catch(e){}
+  try{const r=await fetch('https://ntfy.sh/'+KONU+'/json?poll=1&since=12h',{cache:'no-store'});if(r.ok){const C=[];for(const s of (await r.text()).split('\n')){if(!s.trim())continue;try{const e=JSON.parse(s);if(e.event!=='message')continue;const j=JSON.parse(e.message);if(j.v!==1||!j.i||!Array.isArray(j.b))continue;C.push({id:e.id,z:e.time*1000,i:String(j.i).slice(0,30),b:j.b,to:j.b.reduce((a,x)=>a*Number(x.o||1),1),tu:j.tu?Number(j.tu):null,durum:'bekliyor',yeni:1})}catch(_){}}KY.canli=C}}catch(e){}KY.az=Date.now()}
+function kyArkListe(){const M=new Map();for(const k of (KY.canli||[]))M.set(k.id,k);for(const k of ((KY.ark&&KY.ark.kuponlar)||[]))M.set(k.id,k);return [...M.values()].sort((a,b)=>b.z-a.z)}
+function kyYenidenCiz(){if(anaS==='kyap'&&!location.hash){try{ciz()}catch(e){console.error(e)}}kyFisCiz()}
+function kySayfa(){
+  if(!KY.liste&&!KY._lyuk){KY._lyuk=1;kyListeAl().then(()=>{KY._lyuk=0;kyYenidenCiz()})}
+  if(KY.gor==='ark'&&(!KY.az||Date.now()-KY.az>60000)&&!KY._ayuk){KY._ayuk=1;kyArkAl().then(()=>{KY._ayuk=0;kyYenidenCiz()})}
+  const nA=kyArkListe().length;
+  let h=`<div class="ky-ust"><button data-kgor="yap" class="${KY.gor==='yap'?'on':''}">✍️ Kupon Yap</button><button data-kgor="ark" class="${KY.gor==='ark'?'on':''}">👥 Arkadaş Kuponları${nA?` <i>${nA}</i>`:''}</button></div>`;
+  if(KY.msj)h+=`<div class="ky-msj">${esc(KY.msj)}</div>`;
+  if(KY.gor==='ark')return h+kyArkSayfa();
+  if(!KY.liste)return h+'<div class="bos">Oranlar yükleniyor…</div>';
+  const su=Date.now();const L=(KY.liste.m||[]).filter(m=>m[1]>su);
+  h+=`<input id="kyara" class="ky-ara" placeholder="Takım ya da lig ara" value="${esc(KY.ara)}" autocomplete="off"><div class="kucuk" style="padding:2px 4px">Oranlar ${new Date(KY.liste.z).toTimeString().slice(0,5)} itibarıyla · PC 10-15 dakikada bir yeniler · ${L.length} maç</div><div id="kylist">${kyListeHtml(L)}</div>`;
+  return h}
+function kyListeHtml(L){
+  const q=KY.ara.trim().toLocaleLowerCase('tr');const F=q?L.filter(m=>(m[2]+' '+m[3]+' '+m[4]).toLocaleLowerCase('tr').includes(q)):L;
+  if(!F.length)return '<div class="bos">Maç bulunamadı.</div>';
+  let h='',gg='';const sec=new Set(kSlip.map(x=>x.k));
+  for(const m of F.slice(0,q?200:400)){const g=kyGun(m[1]);if(g!==gg){if(gg)h+='</div>';h+=`<div class="lig"><div class="lig-bas"><span>${esc(g)}</span><span>${F.filter(x=>kyGun(x[1])===g).length} maç</span></div>`;gg=g}
+    const ac=KY.acik===m[0];
+    h+=`<button class="ky-mac${ac?' ac':''}${sec.has(m[0])?' sec':''}" data-kmac="${m[0]}"><span class="ky-sa">${kySaat(m[1])}</span><span class="ky-tk"><b>${esc(m[2])}</b><b>${esc(m[3])}</b><small>${esc(m[4]||'')}</small></span><span class="ky-n">${ac?'▲':'+'+m[6]}</span></button>`;
+    if(ac)h+=`<div class="ky-pz">${kyPazarHtml(m)}</div>`}
+  return h+'</div>'}
+function kyPazarHtml(m){
+  const d=KY.mac[m[0]];if(!d){if(!KY.yuk[m[0]]){KY.yuk[m[0]]=1;kyMacAl(m[0]).then(()=>{KY.yuk[m[0]]=0;kyYenidenCiz()})}return '<div class="kucuk" style="padding:10px">Pazarlar yükleniyor…</div>'}
+  const G=new Map();for(const r of d.o){const key=r[0]+'|'+r[1];if(!G.has(key))G.set(key,{p:r[0],c:r[1],o:[]});G.get(key).o.push(r)}
+  const kat=['Hepsi','Genel','Gol','Yarı','Skor','Korner·Kart','Diğer'].filter(k=>k==='Hepsi'||[...G.values()].some(g=>kyKat(g.p)===k));
+  if(!kat.includes(KY.sek))KY.sek='Hepsi';
+  const sira=Object.keys(KYKAT).concat('Diğer');
+  const GL=[...G.values()].filter(g=>KY.sek==='Hepsi'||kyKat(g.p)===KY.sek).sort((a,b)=>sira.indexOf(kyKat(a.p))-sira.indexOf(kyKat(b.p))||(a.p===1?-1:b.p===1?1:0)||a.p-b.p||parseFloat(a.c)-parseFloat(b.c));
+  const ss=kSlip.find(x=>x.k===m[0]);
+  let h=`<div class="ky-kat">${kat.map(k=>`<button data-kkat="${k}" class="${k===KY.sek?'on':''}">${k}</button>`).join('')}</div>`;
+  for(const g of GL){const mm=(d.m&&d.m[g.p+'|'+g.c])||d.mbs||0;
+    h+=`<div class="ky-g"><div class="ky-gb">${esc(kyBaslik(g.p,g.c))}${mm?`<span class="ky-mbs">MBS ${mm}</span>`:''}</div><div class="ky-ops${g.o.length===2?' iki':g.o.length===3?' uc':''}">`+
+      g.o.map(r=>{const on=ss&&ss.p===r[0]&&ss.c===r[1]&&String(ss.s)===String(r[2])&&(ss.a||'')===(r[4]||'');return `<button class="ky-op${on?' on':''}" data-kop="${m[0]}|${r[0]}|${esc(r[1])}|${esc(r[2])}|${esc(r[4]||'')}"><span>${esc(kySecAd(r[0],r[2],r[4]))}</span><b>${kyOran(r[3])}</b></button>`}).join('')+'</div></div>'}
+  return h}
+function kyOpSec(v){const [k,p,c,s,a]=v.split('|');const kod=+k,pp=+p;const m=(KY.liste.m||[]).find(x=>x[0]===kod);const d=KY.mac[kod];if(!m||!d)return;
+  const r=d.o.find(x=>x[0]===pp&&x[1]===c&&String(x[2])===s&&(x[4]||'')===a);if(!r)return;
+  const i=kSlip.findIndex(x=>x.k===kod);const ayni=i>=0&&kSlip[i].p===pp&&kSlip[i].c===c&&String(kSlip[i].s)===s&&(kSlip[i].a||'')===a;
+  if(ayni){kSlip.splice(i,1)}else{if(kSlip.length>=20&&i<0){KY.msj='Bir kupona en fazla 20 maç eklenebilir.';return}
+    const x={k:kod,e:m[2],d:m[3],b:m[1],l:m[4],p:pp,c,s:/^\d+$/.test(s)?+s:s,a,o:r[3],m:(d.m&&d.m[pp+'|'+c])||d.mbs||0,t:kyBaslik(pp,c)+': '+kySecAd(pp,s,a)};
+    if(i>=0){kSlip[i]=x;KY.msj='Aynı maçtan tek seçim olur, seçimin değiştirildi.'}else{kSlip.push(x);KY.msj=''}}
+  kyKaydet()}
+function kyFisCiz(){let f=document.getElementById('kyfis');if(!f){f=document.createElement('div');f.id='kyfis';document.body.appendChild(f)}
+  if(!kSlip.length||location.hash||anaS!=='kyap'){f.innerHTML='';f.className='';document.body.classList.remove('kyfisli');return}
+  document.body.classList.add('kyfisli');
+  const t=kyTop(kSlip),mb=kyMbs(kSlip),eks=Math.max(0,mb-kSlip.length),su=Date.now();const bas=kSlip.filter(x=>x.b<=su);
+  if(!KY.fis){f.className='kapali';f.innerHTML=`<button data-kfis="ac"><span>🎫 Kupon · ${kSlip.length} maç</span><b>Oran ${kyOran(t)}</b><em>Aç ▲</em></button>`;return}
+  const tu=parseFloat(String(oku('kTutar','')).replace(',','.'))||0;
+  f.className='acik';
+  if(!f.querySelector('#kyisim')){f.innerHTML=`<div class="ky-fb"><b>Kupon</b><button data-kfis="kapa">Kapat ▼</button></div><div id="kyfl"></div><div class="ky-fa"><label>Adın<input id="kyisim" maxlength="30" placeholder="Kuponu kim kaydediyor?" autocomplete="off"></label><label>Tutar (TL, isteğe bağlı)<input id="kytutar" inputmode="decimal" placeholder="örn. 50"></label></div><div id="kyfa"></div>`;
+    f.querySelector('#kyisim').value=oku('kIsim','');f.querySelector('#kytutar').value=oku('kTutar','')}
+  f.querySelector('#kyfl').innerHTML=kSlip.map((x,i)=>`<div class="ky-fs${x.b<=su?' bas':''}"><div><small>${kySaat(x.b)} · ${esc(x.l||'')}</small><b>${esc(x.e)} – ${esc(x.d)}</b><span>${esc(x.t)}</span>${x.b<=su?'<em>Maç başladı, çıkar</em>':''}</div><strong>${kyOran(x.o)}</strong><button data-ksil="${i}" aria-label="Çıkar">✕</button></div>`).join('');
+  f.querySelector('#kyfa').innerHTML=`${eks?`<div class="ky-uy">MBS kuralı nedeniyle en az ${eks} maç daha eklemelisin (en düşük maç sayısı ${mb}).</div>`:''}<div class="ky-ozet"><span>Toplam oran <b>${kyOran(t)}</b></span>${tu?`<span>Maks. kazanç <b>${(t*tu).toLocaleString('tr-TR',{maximumFractionDigits:2})} TL</b></span>`:''}</div>${KY.kis?`<div class="ky-uy">${esc(KY.kis)}</div>`:''}<div class="ky-btn"><button data-kfis="temizle" class="ky-sil">Temizle</button><button data-kfis="kaydet" class="ky-kay"${eks||bas.length||KY._kay?' disabled':''}>${KY._kay?'Kaydediliyor…':'Kuponu Kaydet'}</button></div>`}
+async function kyKaydetGonder(){
+  const isim=(document.getElementById('kyisim')||{}).value||'';const tus=(document.getElementById('kytutar')||{}).value||'';
+  if(!isim.trim()){KY.kis='Önce adını yaz, arkadaşların kimin kuponu olduğunu görsün.';kyFisCiz();return}
+  sakla('kIsim',isim.trim());sakla('kTutar',tus);
+  KY._kay=1;KY.kis='';kyFisCiz();
+  let degisti=0,kapandi=0;
+  for(const x of kSlip){const d=await kyMacAl(x.k,true);const r=d&&d.o.find(y=>y[0]===x.p&&y[1]===x.c&&String(y[2])===String(x.s)&&(y[4]||'')===(x.a||''));if(!r){kapandi++;continue}if(Math.abs(r[3]-x.o)>1e-9){x.o=r[3];degisti++}}
+  kyKaydet();
+  if(kapandi){KY._kay=0;KY.kis=`${kapandi} seçimin pazarı kapanmış, onu çıkarıp tekrar dene.`;kyFisCiz();return}
+  if(degisti&&!KY._onay){KY._kay=0;KY._onay=1;KY.kis=`${degisti} seçimin oranı değişti, yeni oranlar yazıldı. Kaydetmek için tekrar bas.`;kyFisCiz();return}
+  KY._onay=0;
+  const tu=parseFloat(String(tus).replace(',','.'));
+  const kp={v:1,i:isim.trim().slice(0,30),tu:isFinite(tu)&&tu>0?Math.round(tu*100)/100:null,b:kSlip.map(x=>({k:x.k,e:x.e,d:x.d,b:x.b,p:x.p,c:x.c,s:x.s,a:x.a||'',o:x.o,t:x.t}))};
+  try{const r=await fetch('https://ntfy.sh/'+KONU,{method:'POST',body:JSON.stringify(kp)});if(!r.ok)throw new Error(r.status);
+    kSlip=[];kyKaydet();KY.fis=false;KY._kay=0;KY.gor='ark';sakla('kGor','ark');KY.msj='Kupon kaydedildi. Arkadaşların da görüyor.';KY.az=0;kyYenidenCiz();window.scrollTo(0,0)}
+  catch(e){KY._kay=0;KY.kis='Kupon gönderilemedi (internet ya da pano sorunu). Biraz sonra tekrar dene.';kyFisCiz()}}
+function kyArkSayfa(){
+  const A=kyArkListe();if(!A.length)return KY.az?'<div class="bos">Henüz kaydedilmiş kupon yok. İlk kuponu sen yap!</div>':'<div class="bos">Kuponlar yükleniyor…</div>';
+  const isimler=[...new Set(A.map(k=>k.i))];const fi=KY.fi&&isimler.includes(KY.fi)?KY.fi:'';
+  let h=`<div class="ky-kat">${['',...isimler].map(n=>`<button data-kfi="${esc(n)}" class="${n===fi?'on':''}">${n?esc(n):'Hepsi'}</button>`).join('')}</div>`;
+  const F=fi?A.filter(k=>k.i===fi):A;
+  const bt=F.filter(k=>k.durum==='tuttu'||k.durum==='yatti');if(bt.length)h+=`<div class="kucuk" style="padding:0 4px">${fi?esc(fi)+': ':''}Biten ${bt.length} kuponun ${bt.filter(k=>k.durum==='tuttu').length} tanesi tuttu</div>`;
+  const RS={tuttu:['✓','ok'],yatti:['✕','no'],iade:['↺',''],bilinmiyor:['?','']};
+  const DU={tuttu:'TUTTU',yatti:'YATTI',bekliyor:'BEKLİYOR',belirsiz:'SONUÇ EKSİK'};
+  for(const k of F.slice(0,150)){const d=new Date(k.z);
+    h+=`<div class="kart ky-ak ${k.durum||'bekliyor'}"><div class="ky-akb"><b>${esc(k.i)}</b><span>${d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})} ${d.toTimeString().slice(0,5)}</span><em class="ky-du ${k.durum||'bekliyor'}">${DU[k.durum]||'BEKLİYOR'}</em></div>`+
+      (k.b||[]).map(x=>{const r=RS[x.r]||null;return `<div class="ky-al"><div><small>${x.b?kyGun(x.b)+' '+kySaat(x.b):''}${x.sk?` · Skor ${x.sk[2]}-${x.sk[3]} (İY ${x.sk[0]}-${x.sk[1]})`:''}</small><b>${esc(x.e)} – ${esc(x.d)}</b><span>${esc(x.t)}</span></div><strong>${kyOran(x.o)}</strong><i class="${r?r[1]:''}">${r?r[0]:'•'}</i></div>`}).join('')+
+      `<div class="ky-ako"><span>${(k.b||[]).length} maç · Oran <b>${kyOran(k.gto||k.to)}</b></span>${k.tu?`<span>Tutar ${k.tu} TL · ${k.durum==='tuttu'?'Kazanç':'Maks.'} <b>${(k.tu*(k.gto||k.to)).toLocaleString('tr-TR',{maximumFractionDigits:2})} TL</b></span>`:''}</div></div>`}
+  return h+'<div class="kucuk" style="padding:4px">Sonuçlar maç bitince PC tarafından işlenir. Korner, kart, ilk gol gibi pazarların sonucu skordan bilinemediği için “?” kalır.</div>'}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-kgor],[data-kmac],[data-kkat],[data-kop],[data-kfis],[data-ksil],[data-kfi]');if(!t)return;
+  if(t.dataset.kgor){KY.gor=t.dataset.kgor;sakla('kGor',KY.gor);KY.msj='';if(KY.gor==='ark')KY.az=0;else kyListeAl(true).then(kyYenidenCiz);kyYenidenCiz();return}
+  if(t.dataset.kmac){const k=+t.dataset.kmac;KY.acik=KY.acik===k?null:k;KY.msj='';const el=document.getElementById('kylist');if(el&&KY.liste){el.innerHTML=kyListeHtml((KY.liste.m||[]).filter(m=>m[1]>Date.now()));const b=el.querySelector(`[data-kmac="${k}"]`);if(b&&KY.acik)b.scrollIntoView({block:'start',behavior:'smooth'})}else kyYenidenCiz();return}
+  if(t.dataset.kkat){KY.sek=t.dataset.kkat;kyListeYenile();return}
+  if(t.dataset.kop){kyOpSec(t.dataset.kop);kyListeYenile();kyFisCiz();return}
+  if(t.dataset.kfi!==undefined){KY.fi=t.dataset.kfi;kyYenidenCiz();return}
+  if(t.dataset.ksil){kSlip.splice(+t.dataset.ksil,1);kyKaydet();KY.kis='';kyListeYenile();kyFisCiz();return}
+  const f=t.dataset.kfis;
+  if(f==='ac'){KY.fis=true;kyFisCiz()}else if(f==='kapa'){KY.fis=false;kyFisCiz()}else if(f==='temizle'){kSlip=[];kyKaydet();KY.fis=false;KY.kis='';kyListeYenile();kyFisCiz()}else if(f==='kaydet')kyKaydetGonder()});
+function kyListeYenile(){const el=document.getElementById('kylist');if(el&&KY.liste){const y=window.scrollY;el.innerHTML=kyListeHtml((KY.liste.m||[]).filter(m=>m[1]>Date.now()));window.scrollTo(0,y)}const ms=document.querySelector('.ky-msj');if(ms){if(KY.msj)ms.textContent=KY.msj;else ms.remove()}else if(KY.msj&&anaS==='kyap'){const u=document.querySelector('.ky-ust');if(u)u.insertAdjacentHTML('afterend',`<div class="ky-msj">${esc(KY.msj)}</div>`)}}
+document.addEventListener('input',e=>{if(e.target.id==='kyara'){KY.ara=e.target.value;const el=document.getElementById('kylist');if(el&&KY.liste)el.innerHTML=kyListeHtml((KY.liste.m||[]).filter(m=>m[1]>Date.now()))}else if(e.target.id==='kyisim')sakla('kIsim',e.target.value);else if(e.target.id==='kytutar'){sakla('kTutar',e.target.value);const f=document.querySelector('#kyfa .ky-ozet');if(f){const tu=parseFloat(e.target.value.replace(',','.'))||0,t=kyTop(kSlip);f.innerHTML=`<span>Toplam oran <b>${kyOran(t)}</b></span>${tu?`<span>Maks. kazanç <b>${(t*tu).toLocaleString('tr-TR',{maximumFractionDigits:2})} TL</b></span>`:''}`}}});
+setInterval(()=>{if(anaS==='kyap'&&!document.hidden&&!location.hash){const odak=document.activeElement&&document.activeElement.tagName==='INPUT';if(KY.gor==='ark'){kyArkAl().then(()=>{if(!odak)kyYenidenCiz()})}else{kyListeAl(true).then(()=>{if(!odak){if(KY.acik)kyMacAl(KY.acik,true).then(kyListeYenile);else kyListeYenile()}})}}},180000);
+
 function navCiz(){let n=document.getElementById('altnav');if(!n){n=document.createElement('nav');n.id='altnav';document.body.appendChild(n)}const sg=location.hash==='#saglik',ak=sg?'saglik':anaS;
-  n.innerHTML=[['ozet','Özet'],['maclar','Maçlar'],['radar','Radar'],['kupon','Kupon'],['saglik','Sağlık']].map(([k,a])=>`<button data-nav="${k}" class="${k===ak?'on':''}" aria-label="${a}">${NAVI[k]}<span>${a}</span></button>`).join('')}
+  n.innerHTML=[['ozet','Özet'],['maclar','Maçlar'],['radar','Radar'],['kupon','Kupon'],['kyap','Kupon Yap'],['saglik','Sağlık']].map(([k,a])=>`<button data-nav="${k}" class="${k===ak?'on':''}" aria-label="${a}">${NAVI[k]}<span>${a}</span></button>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b){const k=b.dataset.nav;if(k==='saglik'){location.hash='saglik';window.scrollTo(0,0);return}anaS=k;sakla('anaS',anaS);if(location.hash)location.hash='';else{try{ciz()}catch(_){}}window.scrollTo(0,0);return}
   const f=e.target.closest('[data-foz]');if(f){fOz=fOz===f.dataset.foz&&f.dataset.foz!=='tum'?'tum':f.dataset.foz;sakla('fOz',fOz);try{ciz()}catch(_){}const L=document.getElementById('ozliste');if(L&&f.closest('.oz3'))L.scrollIntoView({behavior:'smooth',block:'start'})}});
 function ciz(){
+  if(anaS==='kyap'&&!location.hash&&document.activeElement&&document.activeElement.id==='kyara')return;
   const kod=(location.hash.match(/^#m-(\d+)$/)||[])[1];
   takipTemizle();
   const ust=$('#ust'),ana=$('#ana');
@@ -1168,11 +1340,12 @@ function ciz(){
   $('#gunler').innerHTML=G.map(g=>`<button class="gun${g===gun?' sec':''}" data-gun="${g}">${g===yerel(new Date())?'Bugün':gunYaz(g).split(' ').slice(0,2).join(' ')}</button>`).join('');
   const m=kod&&veri&&veri.maclar.find(x=>String(x.kod)===kod);
   const sg=location.hash==='#saglik';const lg=location.hash.startsWith('#lig-')?decodeURIComponent(location.hash.slice(5)):null;
-  ust.style.display=m||sg||lg?'none':'';{const B=$('#bas');B.className=anaS==='ozet'?'logo':'';const ak=zaman&&!hataVar&&Date.now()-zaman<15*60000;B.innerHTML=anaS==='ozet'?`STROUCH<span class="sistem${ak?'':' kapali'}"><i></i>${ak?'Sistem aktif':'Bağlantı bekleniyor'}</span>`:anaS==='radar'?'Radar':anaS==='kupon'?'Kupon':'Günün maçları';$('#filtre').style.display=anaS==='ozet'||anaS==='kupon'?'none':''}
-  let h='';try{h=sg?saglikSayfa():lg?ligSayfa(lg):m?detay(m):anaS==='ozet'?ozetSayfa():liste()}catch(e){console.error(e);h=`<div class="bos">Bu bölüm açılamadı. <button class="yenile" data-yenile="1">Yenile</button></div>`}
+  ust.style.display=m||sg||lg?'none':'';{const B=$('#bas');B.className=anaS==='ozet'?'logo':'';const ak=zaman&&!hataVar&&Date.now()-zaman<15*60000;B.innerHTML=anaS==='ozet'?`STROUCH<span class="sistem${ak?'':' kapali'}"><i></i>${ak?'Sistem aktif':'Bağlantı bekleniyor'}</span>`:anaS==='radar'?'Radar':anaS==='kupon'?'Kupon':anaS==='kyap'?'Kupon Yap':'Günün maçları';$('#filtre').style.display=anaS==='ozet'||anaS==='kupon'||anaS==='kyap'?'none':'';$('#gunler').style.display=anaS==='kyap'?'none':''}
+  let h='';try{h=sg?saglikSayfa():lg?ligSayfa(lg):m?detay(m):anaS==='ozet'?ozetSayfa():anaS==='kyap'?kySayfa():liste()}catch(e){console.error(e);h=`<div class="bos">Bu bölüm açılamadı. <button class="yenile" data-yenile="1">Yenile</button></div>`}
   if(hataVar&&!m&&!sg&&!lg)h=`<div class="uyari-serit">Bağlantı sorunu · son gelen veri gösteriliyor</div>`+h;
   ana.innerHTML=h;
   try{navCiz()}catch(e){console.error(e)}
+  try{kyFisCiz()}catch(e){console.error(e)}
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
