@@ -1371,7 +1371,7 @@ function kySayfa(){
   if(KY.liste&&(!KY.kz||Date.now()-KY.kz>180000)&&!KY._kyuk){KY._kyuk=1;kyKuralAl().then(()=>{KY._kyuk=0;kyListeYenile()}).catch(()=>{KY._kyuk=0})}
   if(KY.gor==='ark'&&(!KY.az||Date.now()-KY.az>60000)&&!KY._ayuk){KY._ayuk=1;kyArkAl().then(()=>{KY._ayuk=0;kyYenidenCiz()})}
   const nA=kyArkListe().length;
-  let h=`<div class="ky-ust"><button data-kgor="yap" class="${KY.gor==='yap'?'on':''}">✍️ Kupon Yap</button><button data-kgor="ark" class="${KY.gor==='ark'?'on':''}">👥 Arkadaş Kuponları${nA?` <i>${nA}</i>`:''}</button></div>`;
+  let h=`<div class="ky-ust"><button data-kgor="yap" class="${KY.gor==='yap'?'on':''}">✍️ Kupon Yap</button><button data-kgor="ark" class="${KY.gor==='ark'?'on':''}">🤝 Orandaş${nA?` <i>${nA}</i>`:''}</button></div>`;
   if(KY.msj)h+=`<div class="ky-msj">${esc(KY.msj)}</div>`;
   if(KY.gor==='ark')return h+kyArkSayfa();
   if(!KY.liste)return h+'<div class="bos">Oranlar yükleniyor…</div>';
@@ -1451,7 +1451,7 @@ async function kyKaydetGonder(){
   const tu=parseFloat(String(tus).replace(',','.'));
   const kp={v:1,kod:GIR.kod||undefined,i:(GIR.ad||isim).trim().slice(0,30),tu:isFinite(tu)&&tu>0?Math.round(tu*100)/100:null,b:kSlip.map(x=>({k:x.k,e:x.e,d:x.d,b:x.b,p:x.p,c:x.c,s:x.s,a:x.a||'',o:x.o,t:x.t}))};
   try{const r=await fetch(KAYIT,{method:'POST',body:JSON.stringify(kp)});if(!r.ok)throw new Error(r.status);const j=await r.json();if(!j.ok)throw new Error(j.hata||'red');
-    kSlip=[];kyKaydet();KY.fis=false;KY._kay=0;KY.gor='ark';sakla('kGor','ark');KY.msj='Kupon kaydedildi. Arkadaşların da görüyor.';KY.az=0;kyYenidenCiz();window.scrollTo(0,0)}
+    kSlip=[];kyKaydet();KY.fis=false;KY._kay=0;KY.gor='ark';sakla('kGor','ark');KY.msj='Kupon kaydedildi. Orandaş’ta herkes görüyor.';KY.az=0;kyYenidenCiz();window.scrollTo(0,0)}
   catch(e){KY._kay=0;KY.kis='Kupon gönderilemedi (internet ya da pano sorunu). Biraz sonra tekrar dene.';kyFisCiz()}}
 /* 30 Ara 03:19 (Ersoy 'Kupon kaydedenlerin skor tahtasi olsun... Kac kupon tutturmus kac oran tutturmus... Haftalik sifirlansin'):
    hafta Pazartesi 00:00 (Turkiye saati) baslar; kupon kaydedildigi haftaya sayilir. Siralama: tutan kupon, sonra tutan oranlarin toplami */
