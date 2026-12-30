@@ -417,7 +417,7 @@ body.kyfisli main{padding-bottom:150px}
 #oakyk{display:flex;flex-direction:column;gap:8px}body.kilitli{overflow:hidden}
 .ky-kd{padding:10px 12px;display:flex;flex-direction:column;gap:8px}.ky-kdb{display:flex;justify-content:space-between;align-items:center}.ky-kdb b{font-size:15px;color:#ffc857}
 .ky-sw{font-size:13px;font-weight:800;display:flex;gap:6px;align-items:center}.ky-sw input{width:20px;height:20px}
-.ky-kdf{display:grid;grid-template-columns:1fr auto;gap:8px}.ky-kdf input{border:1px solid var(--cizgi);background:var(--kart2);color:var(--yazi);border-radius:10px;padding:10px;font:inherit}.ky-kdf button{border:0;border-radius:10px;padding:10px 14px;font-weight:800}
+.ky-kdf{display:grid;grid-template-columns:1fr 90px auto;gap:8px}.ky-kdf input{border:1px solid var(--cizgi);background:var(--kart2);color:var(--yazi);border-radius:10px;padding:10px;font:inherit}.ky-kdf button{border:0;border-radius:10px;padding:10px 14px;font-weight:800}
 .ky-kr2{display:flex;align-items:center;gap:8px;border-top:1px solid var(--cizgi);padding-top:8px}.ky-kr2 div{flex:1;display:flex;flex-direction:column}.ky-kr2 small{font-size:11px;color:var(--sonuk)}.ky-kod{color:#4bf29c;letter-spacing:1px}
 .ky-kr2>button{border:1px solid var(--cizgi);background:var(--kart2);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:800}.ky-kr2.kapali{opacity:.55}
 </style>
@@ -1308,7 +1308,7 @@ async function kySil(id,t){if(!KY.yon)return;if(t.dataset.onay!=='1'){t.dataset.
    Kodlar Google servisinde kontrol edilir; telefonda bir kez girilir, hatirlanir; 10 dk'da bir ve her acilista yeniden kontrol edilir. */
 const GIR={kod:oku('oaKod',''),ad:oku('oaAd',''),ok:+oku('oaOk',0),zor:oku('oaZor','0')==='1'};
 function kilitGoster(msj){let o=document.getElementById('oakilit');if(!o){o=document.createElement('div');o.id='oakilit';document.body.appendChild(o)}
-  o.innerHTML=`<div class="oak-k"><div class="oak-l">⚽</div><h2>ORAN ANALİZ</h2><p>Uygulamayı kullanmak için sana verilen giriş kodunu yaz.</p><input id="oakkod" inputmode="numeric" maxlength="10" placeholder="Giriş kodu" autocomplete="off"><button id="oakgir">Giriş</button>${msj?`<div class="oak-m">${esc(msj)}</div>`:''}<button id="oakyon" class="oak-y">Yönetici girişi</button><div id="oakyk" style="display:none"><input id="oakpin" type="password" maxlength="40" placeholder="Yönetici şifresi"><button id="oakyg">Yönetici olarak gir</button></div></div>`;
+  o.innerHTML=`<div class="oak-k"><div class="oak-l">⚽</div><h2>ORAN ANALİZ</h2><p>Giriş kodun: telefon numaranın son 4 hanesi.</p><input id="oakkod" inputmode="numeric" maxlength="6" placeholder="Son 4 hane" autocomplete="off"><button id="oakgir">Giriş</button>${msj?`<div class="oak-m">${esc(msj)}</div>`:''}<button id="oakyon" class="oak-y">Yönetici girişi</button><div id="oakyk" style="display:none"><input id="oakpin" type="password" maxlength="40" placeholder="Yönetici şifresi"><button id="oakyg">Yönetici olarak gir</button></div></div>`;
   document.body.classList.add('kilitli')}
 function kilitKaldir(){const o=document.getElementById('oakilit');if(o)o.remove();document.body.classList.remove('kilitli')}
 async function girisKontrol(){
@@ -1325,7 +1325,7 @@ document.addEventListener('click',async e=>{
   if(e.target.id==='oakgir'){const k=(document.getElementById('oakkod').value||'').trim();if(!k)return;e.target.textContent='Kontrol ediliyor…';
     const j=await kyYonIstek({islem:'kod_kontrol',kod:k});
     if(j.ok){GIR.kod=k;GIR.ad=j.ad;GIR.ok=Date.now();sakla('oaKod',k);sakla('oaAd',j.ad);sakla('oaOk',GIR.ok);kilitKaldir();try{ciz()}catch(_){}}
-    else kilitGoster(j.hata==='kapali'?'Bu kod kapatılmış.':j.hata==='baglanti'?'Bağlantı sorunu, tekrar dene.':'Kod yanlış.')}
+    else kilitGoster(j.hata==='kapali'?'Bu kod kapatılmış.':j.hata==='baglanti'?'Bağlantı sorunu, tekrar dene.':j.hata==='bekle'?'Çok fazla hatalı deneme oldu, 10 dakika sonra tekrar dene.':'Kod yanlış.')}
   if(e.target.id==='oakyon'){const y=document.getElementById('oakyk');if(y)y.style.display=''}
   if(e.target.id==='oakyg'){const pin=(document.getElementById('oakpin').value||'').trim();const j=await kyYonIstek({islem:'giris',pin});if(j.ok){KY.yon=pin;sakla('kYon',pin);kilitKaldir();try{ciz()}catch(_){}}else kilitGoster('Yönetici şifresi yanlış.')}});
 if(GIR.zor&&!GIR.kod&&!KY.yon)kilitGoster('');
@@ -1339,10 +1339,12 @@ function kyKodHtml(){if(!KY.yon)return '';if(!KY.kodlar){if(!KY._kodyuk){KY._kod
   const f=ms=>ms?new Date(ms).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'hiç girmedi';
   return `<div class="kart ky-kd"><div class="ky-kdb"><b>🔑 Giriş kodları</b><label class="ky-sw"><input type="checkbox" data-kkzor ${KY.kzor?'checked':''}> Kod zorunlu</label></div>
   <div class="kucuk">${KY.kzor?'Kod zorunlu AÇIK: kodu olmayan ya da kodu kapalı olan uygulamaya giremez.':'Kod zorunlu KAPALI: herkes girebilir. Kodları dağıttıktan sonra aç.'}</div>
-  <div class="ky-kdf"><input id="kykodad" maxlength="30" placeholder="Arkadaşın adı"><button data-kkod="ekle" class="ky-kay">Kod oluştur</button></div>${KY.kmsj?`<div class="ky-msj">${esc(KY.kmsj)}</div>`:''}
+  <div class="ky-kdf"><input id="kykodad" maxlength="30" placeholder="Arkadaşın adı"><input id="kykodno" inputmode="numeric" maxlength="4" placeholder="Tel. son 4"><button data-kkod="ekle" class="ky-kay">Ekle</button></div>${KY.kmsj?`<div class="ky-msj">${esc(KY.kmsj)}</div>`:''}
   ${(KY.kodlar||[]).map(k=>`<div class="ky-kr2${k.aktif?'':' kapali'}"><div><b>${esc(k.ad)}</b><small>Kod: <b class="ky-kod">${k.kod}</b> · son giriş: ${f(k.son)}</small></div><button data-kkod="${k.aktif?'kapat':'ac'}" data-k="${k.kod}">${k.aktif?'Kapat':'Aç'}</button><button data-kkod="sil" data-k="${k.kod}" class="ky-silb">Sil</button></div>`).join('')||'<div class="kucuk">Henüz kod yok.</div>'}</div>`}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-kkod]');if(!t||!KY.yon)return;const a=t.dataset.kkod;let j;
-  if(a==='ekle'){const ad=((document.getElementById('kykodad')||{}).value||'').trim();if(!ad){KY.kmsj='Önce adı yaz.';return kyYenidenCiz()}j=await kyYonIstek({islem:'kod_ekle',ad,pin:KY.yon});if(j.ok)KY.kmsj=`${ad} için kod: ${j.kod} — bunu ona özelden gönder.`}
+  if(a==='ekle'){const ad=((document.getElementById('kykodad')||{}).value||'').trim();const no=((document.getElementById('kykodno')||{}).value||'').replace(/\D/g,'');
+    if(!ad){KY.kmsj='Önce adı yaz.';return kyYenidenCiz()}if(no.length!==4){KY.kmsj='Telefon numarasının son 4 hanesini yaz (4 rakam).';return kyYenidenCiz()}
+    j=await kyYonIstek({islem:'kod_ekle',ad,kod:no,pin:KY.yon});if(j.ok)KY.kmsj=`${ad} eklendi. Giriş kodu: ${j.kod} (telefonunun son 4 hanesi).`;else if(j.hata==='kod_var'){KY.kmsj=`${no} zaten ${j.ad||'başka biri'} için kayıtlı. İki kişinin son 4 hanesi aynıysa birine farklı 4 rakam ver.`;return kyYenidenCiz()}}
   else if(a==='sil'){if(t.dataset.onay!=='1'){t.dataset.onay='1';t.textContent='Emin misin?';return}j=await kyYonIstek({islem:'kod_sil',kod:t.dataset.k,pin:KY.yon});KY.kmsj=''}
   else{j=await kyYonIstek({islem:a==='ac'?'kod_ac':'kod_kapat',kod:t.dataset.k,pin:KY.yon});KY.kmsj=''}
   if(j&&j.ok){KY.kodlar=j.kodlar}else if(j)KY.kmsj='İşlem yapılamadı ('+(j.hata||'?')+').';kyYenidenCiz()});
