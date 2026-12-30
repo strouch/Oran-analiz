@@ -409,6 +409,16 @@ body.kyfisli main{padding-bottom:150px}
 .ky-yon.ac div{display:grid;grid-template-columns:1fr 2fr;gap:8px}.ky-yon.ac small{color:#ff7b7b;font-weight:700}
 .ky-silb{border:1px solid rgba(255,90,90,.4);background:rgba(255,90,90,.1);color:#ff7b7b;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:800;margin-left:6px}
 .ky-silb.onay{background:#d23c3c;color:#fff}
+.ky-tr{grid-template-columns:26px 1fr 42px 40px 52px 66px}.ky-tr.ky-k10{grid-template-columns:26px 1fr 62px 86px}.ky-tr[data-kprof]{cursor:pointer}
+.ky-art{color:#4bf29c;font-weight:800}.ky-eks{color:#ff7b7b;font-weight:800}
+.ky-isim{cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.35);text-underline-offset:3px}
+.ky-sos{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-top:8px;font-size:12px;color:var(--sonuk)}.ky-sos b{color:var(--yazi)}.ky-sos small{font-size:11px}
+.ky-tkp{margin-left:auto;border:1px solid #1479c9;background:transparent;color:#5fb0ff;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:800;min-height:32px}.ky-tkp.on{background:#1479c9;color:#fff}
+.ky-gz{font-size:12px;font-weight:900;color:#ffc857;letter-spacing:.5px;padding:6px 4px 0}
+.ky-pr{padding:12px}.ky-prb{display:flex;align-items:center;gap:10px}.ky-prb b{font-size:18px;display:block}.ky-prb small{font-size:12px;color:var(--sonuk)}
+.ky-av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ff9a1f,#1479c9);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;flex:none}
+.ky-prg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.ky-prg>div{background:var(--kart2);border-radius:10px;padding:8px 4px;text-align:center}.ky-prg b{display:block;font-size:14px}.ky-prg small{font-size:10.5px;color:var(--sonuk)}
+.ky-kd2{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--cizgi);cursor:pointer}.ky-kd2 .ky-av{width:34px;height:34px;font-size:15px}.ky-kd2 .ky-ti{display:flex;flex-direction:column;line-height:1.3}.ky-kd2 .ky-ti small{font-size:11px;color:var(--sonuk)}
 #oakilit{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 30% 20%,#14284a,#070d19 70%);display:flex;align-items:center;justify-content:center;padding:24px}
 .oak-k{width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;gap:10px;color:#fff}.oak-l{font-size:56px}.oak-k h2{margin:0;font-size:26px;font-weight:900;color:#ff9a1f;letter-spacing:1px}.oak-k p{margin:0 0 6px;color:#a9b6cc;font-size:14px}
 .oak-k input{border:1px solid #2a3a55;background:#0f1a2e;color:#fff;border-radius:12px;padding:14px;font-size:20px;text-align:center;letter-spacing:4px}
@@ -1288,7 +1298,7 @@ function kyKurOp(kod,r){const x=KY.kural[kod];if(!x)return null;for(const z of x
 async function kyListeAl(zorla){if(!zorla&&KY.liste&&Date.now()-KY.lz<60000)return;try{const r=await fetch('veri/ko/liste.json?t='+Date.now(),{cache:'no-store'});if(r.ok){KY.liste=await r.json();KY.lz=Date.now()}}catch(e){}}
 async function kyMacAl(k,zorla){const e=KY.mac[k];if(!zorla&&e&&Date.now()-e._al<60000)return e;try{const r=await fetch('veri/ko/'+k+'.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();j._al=Date.now();KY.mac[k]=j;return j}}catch(e){}return e||null}
 async function kyArkAl(){try{const r=await fetch('veri/arkadas_kupon.json?t='+Date.now(),{cache:'no-store'});if(r.ok)KY.ark=await r.json()}catch(e){}
-  try{const r=await fetch(KAYIT+'?since='+(Date.now()-2*864e5),{cache:'no-store'});if(r.ok){const J=await r.json();KY.silinen=J.silinen||[];KY.yonVar=!!J.yonetici;const C=[];for(const e of (J.kuponlar||[])){try{const j=JSON.parse(e.m);if(j.v!==1||!j.i||!Array.isArray(j.b))continue;C.push({id:e.id,z:e.z,i:String(j.i).slice(0,30),b:j.b,to:j.b.reduce((a,x)=>a*Number(x.o||1),1),tu:j.tu?Number(j.tu):null,durum:'bekliyor',yeni:1})}catch(_){}}KY.canli=C}}catch(e){}KY.az=Date.now()}
+  try{const r=await fetch(KAYIT+'?since='+(Date.now()-2*864e5),{cache:'no-store'});if(r.ok){const J=await r.json();KY.silinen=J.silinen||[];KY.yonVar=!!J.yonetici;if(J.sosyal)KY.sos={takip:J.sosyal.takip||{},aldi:J.sosyal.aldi||{}};const C=[];for(const e of (J.kuponlar||[])){try{const j=JSON.parse(e.m);if(j.v!==1||!j.i||!Array.isArray(j.b))continue;C.push({id:e.id,z:e.z,i:String(j.i).slice(0,30),b:j.b,to:j.b.reduce((a,x)=>a*Number(x.o||1),1),tu:j.tu?Number(j.tu):null,durum:'bekliyor',yeni:1})}catch(_){}}KY.canli=C}}catch(e){}KY.az=Date.now()}
 function kyArkListe(){const M=new Map();for(const k of (KY.canli||[]))M.set(k.id,k);for(const k of ((KY.ark&&KY.ark.kuponlar)||[]))M.set(k.id,k);const S=new Set([...(KY.silinen||[]),...(KY.silYerel||[])]);return [...M.values()].filter(k=>!S.has(k.id)).sort((a,b)=>b.z-a.z)}
 /* 30 Ara 03:30 (Ersoy 'Kupon kaydeden kisi kuponu silemez ama ben silebilmeliyim'): yonetici sifresi (Google servisinde sadece ozeti durur) ile silme */
 KY.yon=oku('kYon','');KY.silYerel=[];
@@ -1446,31 +1456,93 @@ async function kyKaydetGonder(){
 /* 30 Ara 03:19 (Ersoy 'Kupon kaydedenlerin skor tahtasi olsun... Kac kupon tutturmus kac oran tutturmus... Haftalik sifirlansin'):
    hafta Pazartesi 00:00 (Turkiye saati) baslar; kupon kaydedildigi haftaya sayilir. Siralama: tutan kupon, sonra tutan oranlarin toplami */
 function kyHaftaBas(ms){const t=new Date(ms+3*36e5);const g=(t.getUTCDay()+6)%7;return Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()-g)-3*36e5}
+/* 30 Ara 17:10 (Ersoy 'Nesine kupondas sistemini arastir onun aynisini yap'): Kupondas - akis, takip, kupondaslar, profil, Kazanan 10, gunun gozde kuponu, kac kisi aldi, kupona aktar */
+KY.sos={takip:{},aldi:{}};KY.as=oku('kAs','akis');KY.prof='';
+function kyBen(){return GIR.ad||(KY.yon?'Ersoy':'')}
+function kyTL(v){return (v<0?'−':'')+Math.abs(v).toLocaleString('tr-TR',{maximumFractionDigits:0})+' TL'}
+function kyIst(A,ad){const x={i:ad,n:0,t:0,y:0,b:0,o:0,en:0,yat:0,kaz:0};for(const k of A){if(ad&&k.i!==ad)continue;x.n++;
+    if(k.durum==='tuttu'){const o=k.gto||k.to;x.t++;x.o+=o;x.en=Math.max(x.en,o);if(k.tu){x.yat+=k.tu;x.kaz+=k.tu*o}}
+    else if(k.durum==='yatti'){x.y++;if(k.tu)x.yat+=k.tu}else x.b++}
+  x.bit=x.t+x.y;x.yz=x.bit?Math.round(100*x.t/x.bit):null;x.net=x.kaz-x.yat;return x}
+function kyTakipcileri(ad){return Object.keys(KY.sos.takip||{}).filter(k=>(KY.sos.takip[k]||[]).includes(ad))}
+function kyTakipEttiklerim(){return (KY.sos.takip||{})[kyBen()]||[]}
+function kyAldi(id){return (KY.sos.aldi||{})[id]||[]}
+function kyKalan(ms){const d=ms-Date.now();if(d<=0)return '';const s=Math.floor(d/36e5),dk=Math.floor(d%36e5/6e4);return s?`${s} sa ${dk} dk`:`${dk} dk`}
+function kyTakipBtn(ad){const ben=kyBen();if(!ben||ad===ben)return '';const on=kyTakipEttiklerim().includes(ad);return `<button class="ky-tkp${on?' on':''}" data-ktakip="${esc(ad)}">${on?'✓ Takiptesin':'＋ Takip et'}</button>`}
 function kyTablo(A){
-  const b0=kyHaftaBas(Date.now()),hb=KY.hafta==='gecen'?b0-7*864e5:b0,hs=hb+7*864e5;
-  const P={};for(const k of A){if(k.z<hb||k.z>=hs)continue;const x=P[k.i]=P[k.i]||{i:k.i,n:0,t:0,y:0,b:0,o:0,en:0};x.n++;
-    if(k.durum==='tuttu'){const o=k.gto||k.to;x.t++;x.o+=o;x.en=Math.max(x.en,o)}else if(k.durum==='yatti')x.y++;else x.b++}
-  const L=Object.values(P).sort((a,b)=>b.t-a.t||b.o-a.o||a.y-b.y||a.i.localeCompare(b.i,'tr'));
+  const b0=kyHaftaBas(Date.now()),hb=KY.hafta==='gecen'?b0-7*864e5:b0,hs=hb+7*864e5;const H=A.filter(k=>k.z>=hb&&k.z<hs);
+  const L=[...new Set(H.map(k=>k.i))].map(ad=>kyIst(H,ad)).sort((a,b)=>b.t-a.t||b.o-a.o||a.y-b.y||a.i.localeCompare(b.i,'tr'));
   const f=d=>new Date(d).toLocaleDateString('tr-TR',{day:'numeric',month:'short',timeZone:'Europe/Istanbul'});
   let h=`<div class="kart ky-tb"><div class="ky-tbb"><b>🏆 Skor Tahtası</b><span>${f(hb)} – ${f(hs-864e5)}</span></div><div class="ky-kat" style="padding:2px 0 6px"><button data-khafta="bu" class="${KY.hafta!=='gecen'?'on':''}">Bu hafta</button><button data-khafta="gecen" class="${KY.hafta==='gecen'?'on':''}">Geçen hafta</button></div>`;
   if(!L.length)return h+`<div class="kucuk" style="padding:4px 2px 2px">${KY.hafta==='gecen'?'Geçen hafta kupon kaydedilmemiş.':'Bu hafta henüz kupon yok. İlk kuponu kaydeden tahtaya çıkar!'}</div></div>`;
-  h+=`<div class="ky-tr ky-th"><span>#</span><span>İsim</span><span>Tutan</span><span>Tutan oran</span><span>En yüksek</span></div>`;
-  L.forEach((x,i)=>{h+=`<div class="ky-tr${i===0&&x.t?' bir':''}"><span>${i===0&&x.t?'🥇':i===1&&x.t?'🥈':i===2&&x.t?'🥉':i+1}</span><span class="ky-ti"><b>${esc(x.i)}</b><small>${x.n} kupon${x.b?` · ${x.b} bekliyor`:''}${x.y?` · ${x.y} yattı`:''}</small></span><span><b>${x.t}</b>/${x.n}</span><span><b>${x.o?x.o.toFixed(2):'–'}</b></span><span>${x.en?x.en.toFixed(2):'–'}</span></div>`});
-  return h+`<div class="kucuk" style="padding:6px 2px 0">Sıralama: önce tutan kupon sayısı, eşitse tutan kuponların oran toplamı. Tahta her Pazartesi 00:00'da sıfırlanır.</div></div>`}
+  h+=`<div class="ky-tr ky-th"><span>#</span><span>İsim</span><span>Tutan</span><span>%</span><span>Oran</span><span>Net</span></div>`;
+  L.forEach((x,i)=>{const m=x.t?['🥇','🥈','🥉'][i]||i+1:i+1;h+=`<div class="ky-tr${i===0&&x.t?' bir':''}" data-kprof="${esc(x.i)}"><span>${m}</span><span class="ky-ti"><b>${esc(x.i)}</b><small>${x.n} kupon${x.b?` · ${x.b} bekliyor`:''}${x.y?` · ${x.y} yattı`:''}</small></span><span><b>${x.t}</b>/${x.n}</span><span>${x.yz==null?'–':'%'+x.yz}</span><span><b>${x.o?x.o.toFixed(2):'–'}</b></span><span class="${x.net>0?'ky-art':x.net<0?'ky-eks':''}">${x.yat?kyTL(x.net):'–'}</span></div>`});
+  return h+`<div class="kucuk" style="padding:6px 2px 0">Sıralama: önce tutan kupon sayısı, eşitse tutan kuponların oran toplamı. % = biten kuponların tutma yüzdesi. Net = kazanılan − yatırılan (tutar yazılan kuponlardan). Tahta her Pazartesi 00:00'da sıfırlanır. İsme dokun → profil.</div></div>`}
+function kyKart(k){const d=new Date(k.z);const RS={tuttu:['✓','ok'],yatti:['✕','no'],iade:['↺',''],bilinmiyor:['?','']};const DU={tuttu:'TUTTU',yatti:'YATTI',bekliyor:'BEKLİYOR',belirsiz:'SONUÇ EKSİK'};
+  const B=k.b||[],ilk=Math.min(...B.map(x=>x.b||0).filter(Boolean)),acik=B.some(x=>(x.b||0)>Date.now()),al=kyAldi(k.id),ben=kyBen(),o=k.gto||k.to;
+  return `<div class="kart ky-ak ${k.durum||'bekliyor'}"><div class="ky-akb"><b class="ky-isim" data-kprof="${esc(k.i)}">${esc(k.i)}</b><span>${d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})} ${d.toTimeString().slice(0,5)}</span><em class="ky-du ${k.durum||'bekliyor'}">${DU[k.durum]||'BEKLİYOR'}</em>${KY.yon?`<button class="ky-silb" data-ksilk="${esc(k.id)}">🗑 Sil</button>`:''}</div>`+
+    B.map(x=>{const r=RS[x.r]||null;return `<div class="ky-al"><div><small>${x.b?kyGun(x.b)+' '+kySaat(x.b):''}${x.sk?` · Skor ${x.sk[2]}-${x.sk[3]} (İY ${x.sk[0]}-${x.sk[1]})`:''}</small><b>${esc(x.e)} – ${esc(x.d)}</b><span>${esc(x.t)}</span></div><strong>${kyOran(x.o)}</strong><i class="${r?r[1]:''}">${r?r[0]:'•'}</i></div>`}).join('')+
+    `<div class="ky-ako"><span>${B.length} maç · Oran <b>${kyOran(o)}</b></span>${k.tu?`<span>Tutar ${k.tu} TL · ${k.durum==='tuttu'?'Kazanç':'Maks.'} <b>${(k.tu*o).toLocaleString('tr-TR',{maximumFractionDigits:2})} TL</b></span>`:''}</div>`+
+    `<div class="ky-sos"><span>👥 ${al.length?`<b>${al.length}</b> kişi aldı`:'Henüz alan yok'}${al.length&&al.length<=4?` <small>(${al.map(esc).join(', ')})</small>`:''}</span>${(k.durum||'bekliyor')==='bekliyor'&&ilk>Date.now()?`<span>⏳ İlk maça ${kyKalan(ilk)}</span>`:''}${kyTakipBtn(k.i)}</div>`+
+    (acik?`<button class="ky-aktar" data-karkaktar="${esc(k.id)}">🎫 Bu kuponu ${al.includes(ben)?'tekrar ':''}kupona aktar${B.some(x=>(x.b||0)<=Date.now())?' (başlamamış maçlar)':''}</button>`:'')+`</div>`}
+function kyGozde(A){const g0=new Date();const bas=Date.UTC(g0.getUTCFullYear(),g0.getUTCMonth(),g0.getUTCDate())-3*36e5+(g0.getUTCHours()>=21?864e5:0);
+  const L=A.filter(k=>k.z>=bas-864e5&&(k.durum||'bekliyor')==='bekliyor'&&(k.b||[]).some(x=>(x.b||0)>Date.now())&&kyAldi(k.id).length);
+  L.sort((a,b)=>kyAldi(b.id).length-kyAldi(a.id).length||b.z-a.z);return L[0]||null}
+function kyK10(A){const b0=kyHaftaBas(Date.now()),hb=KY.hafta==='gecen'?b0-7*864e5:b0,hs=hb+7*864e5;
+  const T=A.filter(k=>k.z>=hb&&k.z<hs&&k.durum==='tuttu');const KZ=T.filter(k=>k.tu).sort((a,b)=>b.tu*(b.gto||b.to)-a.tu*(a.gto||a.to)).slice(0,10),OR=[...T].sort((a,b)=>(b.gto||b.to)-(a.gto||a.to)).slice(0,10);
+  const f=d=>new Date(d).toLocaleDateString('tr-TR',{day:'numeric',month:'short',timeZone:'Europe/Istanbul'});
+  const tab=(L,baslik,deg)=>`<div class="kart ky-tb"><div class="ky-tbb"><b>${baslik}</b><span>${f(hb)} – ${f(hs-864e5)}</span></div>`+(L.length?L.map((k,i)=>`<div class="ky-tr ky-k10" data-kprof="${esc(k.i)}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span class="ky-ti"><b>${esc(k.i)}</b><small>${(k.b||[]).length} maç · ${new Date(k.z).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})}</small></span><span>${k.tu?k.tu+' TL':'–'}</span><span><b>${deg(k)}</b></span></div>`).join(''):'<div class="kucuk" style="padding:6px 2px">Bu dönemde tutan kupon yok.</div>')+`</div>`;
+  return `<div class="ky-kat" style="padding:2px 0 6px"><button data-khafta="bu" class="${KY.hafta!=='gecen'?'on':''}">Bu hafta</button><button data-khafta="gecen" class="${KY.hafta==='gecen'?'on':''}">Geçen hafta</button></div>`+
+    tab(KZ,'💰 Kazanca göre en çok kazananlar',k=>kyTL(k.tu*(k.gto||k.to)))+tab(OR,'🚀 Orana göre en çok kazananlar',k=>kyOran(k.gto||k.to))+
+    `<div class="kucuk" style="padding:4px">Sadece tutan kuponlar. Kazanç listesine tutar yazılan kuponlar girer. Her Pazartesi 00:00'da yeni hafta başlar.</div>`}
+function kyProfil(A,ad){const x=kyIst(A,ad),tc=kyTakipcileri(ad),te=(KY.sos.takip||{})[ad]||[],L=A.filter(k=>k.i===ad);
+  let h=`<div class="ky-kat"><button data-kas="${esc(KY.asOnce||'kupondas')}">← Geri</button></div><div class="kart ky-pr"><div class="ky-prb"><div class="ky-av">${esc(ad.slice(0,1).toLocaleUpperCase('tr'))}</div><div><b>${esc(ad)}</b><small>${tc.length} takipçi · ${te.length} takip</small></div>${kyTakipBtn(ad)}</div>`+
+    `<div class="ky-prg"><div><b>${x.n}</b><small>Kupon</small></div><div><b>${x.t}</b><small>Tutan</small></div><div><b>${x.yz==null?'–':'%'+x.yz}</b><small>Tutma</small></div><div><b>${x.en?x.en.toFixed(2):'–'}</b><small>En yüksek oran</small></div></div>`+
+    `<div class="ky-prg"><div><b>${x.yat?kyTL(x.yat):'–'}</b><small>Yatırılan</small></div><div><b>${x.kaz?kyTL(x.kaz):'–'}</b><small>Kazanılan</small></div><div><b class="${x.net>0?'ky-art':x.net<0?'ky-eks':''}">${x.yat?kyTL(x.net):'–'}</b><small>Net</small></div><div><b>${x.b}</b><small>Bekleyen</small></div></div>`+
+    (tc.length?`<div class="kucuk" style="padding-top:6px">Takipçiler: ${tc.map(esc).join(', ')}</div>`:'')+`<div class="kucuk">Son 60 gün. Yatırılan/kazanılan sadece tutar yazılan kuponlardan.</div></div>`;
+  return h+L.slice(0,60).map(kyKart).join('')}
+function kyKupondaslar(A){const ad=[...new Set([...A.map(k=>k.i),...Object.keys(KY.sos.takip||{})])];
+  const L=ad.map(a=>Object.assign(kyIst(A,a),{tc:kyTakipcileri(a).length})).sort((a,b)=>b.tc-a.tc||b.t-a.t||a.i.localeCompare(b.i,'tr'));
+  return `<div class="kart ky-tb"><div class="ky-tbb"><b>👥 Kupondaşlar</b><span>son 60 gün</span></div>`+L.map(x=>`<div class="ky-kd2" data-kprof="${esc(x.i)}"><div class="ky-av">${esc(x.i.slice(0,1).toLocaleUpperCase('tr'))}</div><div class="ky-ti"><b>${esc(x.i)}</b><small>${x.tc} takipçi · ${x.n} kupon · ${x.t} tuttu${x.yz!=null?' · %'+x.yz:''}${x.yat?' · net '+kyTL(x.net):''}</small></div>${kyTakipBtn(x.i)}</div>`).join('')+`</div>`+
+    (kyBen()?'':`<div class="kucuk" style="padding:4px">Takip etmek için uygulamaya kendi giriş kodunla girmiş olman gerekir.</div>`)}
 function kyArkSayfa(){
-  const A=kyArkListe();if(!A.length)return kyTablo([])+ KY.az?'<div class="bos">Henüz kaydedilmiş kupon yok. İlk kuponu sen yap!</div>':'<div class="bos">Kuponlar yükleniyor…</div>';
-  const isimler=[...new Set(A.map(k=>k.i))];const fi=KY.fi&&isimler.includes(KY.fi)?KY.fi:'';
-  let h=kyTablo(A)+`<div class="ky-kat">${['',...isimler].map(n=>`<button data-kfi="${esc(n)}" class="${n===fi?'on':''}">${n?esc(n):'Hepsi'}</button>`).join('')}</div>`;
-  const F=fi?A.filter(k=>k.i===fi):A;
-  const bt=F.filter(k=>k.durum==='tuttu'||k.durum==='yatti');if(bt.length)h+=`<div class="kucuk" style="padding:0 4px">${fi?esc(fi)+': ':''}Biten ${bt.length} kuponun ${bt.filter(k=>k.durum==='tuttu').length} tanesi tuttu</div>`;
-  const RS={tuttu:['✓','ok'],yatti:['✕','no'],iade:['↺',''],bilinmiyor:['?','']};
-  const DU={tuttu:'TUTTU',yatti:'YATTI',bekliyor:'BEKLİYOR',belirsiz:'SONUÇ EKSİK'};
-  for(const k of F.slice(0,150)){const d=new Date(k.z);
-    h+=`<div class="kart ky-ak ${k.durum||'bekliyor'}"><div class="ky-akb"><b>${esc(k.i)}</b><span>${d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})} ${d.toTimeString().slice(0,5)}</span><em class="ky-du ${k.durum||'bekliyor'}">${DU[k.durum]||'BEKLİYOR'}</em>${KY.yon?`<button class="ky-silb" data-ksilk="${esc(k.id)}">🗑 Sil</button>`:''}</div>`+
-      (k.b||[]).map(x=>{const r=RS[x.r]||null;return `<div class="ky-al"><div><small>${x.b?kyGun(x.b)+' '+kySaat(x.b):''}${x.sk?` · Skor ${x.sk[2]}-${x.sk[3]} (İY ${x.sk[0]}-${x.sk[1]})`:''}</small><b>${esc(x.e)} – ${esc(x.d)}</b><span>${esc(x.t)}</span></div><strong>${kyOran(x.o)}</strong><i class="${r?r[1]:''}">${r?r[0]:'•'}</i></div>`}).join('')+
-      `<div class="ky-ako"><span>${(k.b||[]).length} maç · Oran <b>${kyOran(k.gto||k.to)}</b></span>${k.tu?`<span>Tutar ${k.tu} TL · ${k.durum==='tuttu'?'Kazanç':'Maks.'} <b>${(k.tu*(k.gto||k.to)).toLocaleString('tr-TR',{maximumFractionDigits:2})} TL</b></span>`:''}</div></div>`}
+  const A=kyArkListe();const S=[['akis','Akış'],['takip','Takip ettiklerim'],['kupondas','Kupondaşlar'],['k10','Kazanan 10']];
+  let h=`<div class="ky-kat">${S.map(([k,a])=>`<button data-kas="${k}" class="${(KY.as===k||(KY.as==='profil'&&KY.asOnce===k))?'on':''}">${a}</button>`).join('')}</div>`;
+  if(!A.length&&KY.as!=='kupondas')return h+kyTablo([])+(KY.az?'<div class="bos">Henüz kaydedilmiş kupon yok. İlk kuponu sen yap!</div>':'<div class="bos">Kuponlar yükleniyor…</div>')+kyYonHtml()+kyKodHtml();
+  if(KY.as==='profil'&&KY.prof)h+=kyProfil(A,KY.prof);
+  else if(KY.as==='kupondas')h+=kyKupondaslar(A);
+  else if(KY.as==='k10')h+=kyK10(A);
+  else if(KY.as==='takip'){const T=kyTakipEttiklerim();
+    if(!kyBen())h+='<div class="bos">Takip için uygulamaya kendi giriş kodunla girmiş olman gerekir.</div>';
+    else if(!T.length)h+='<div class="bos">Henüz kimseyi takip etmiyorsun. <u data-kas="kupondas">Kupondaşlar</u> bölümünden takip edebilirsin.</div>';
+    else{const F=A.filter(k=>T.includes(k.i));h+=F.length?F.slice(0,150).map(kyKart).join(''):'<div class="bos">Takip ettiklerinin henüz kuponu yok.</div>'}}
+  else{const g=kyGozde(A);if(g)h+=`<div class="ky-gz">⭐ GÜNÜN GÖZDE KUPONU</div>`+kyKart(g);
+    h+=kyTablo(A);const isimler=[...new Set(A.map(k=>k.i))];const fi=KY.fi&&isimler.includes(KY.fi)?KY.fi:'';
+    h+=`<div class="ky-kat">${['',...isimler].map(n=>`<button data-kfi="${esc(n)}" class="${n===fi?'on':''}">${n?esc(n):'Hepsi'}</button>`).join('')}</div>`;
+    const F=fi?A.filter(k=>k.i===fi):A;const bt=F.filter(k=>k.durum==='tuttu'||k.durum==='yatti');
+    if(bt.length)h+=`<div class="kucuk" style="padding:0 4px">${fi?esc(fi)+': ':''}Biten ${bt.length} kuponun ${bt.filter(k=>k.durum==='tuttu').length} tanesi tuttu</div>`;
+    h+=F.slice(0,150).map(kyKart).join('')}
   h+=kyYonHtml()+kyKodHtml();
   return h+'<div class="kucuk" style="padding:4px">Sonuçlar maç bitince PC tarafından işlenir. Korner, kart, ilk gol gibi pazarların sonucu skordan bilinemediği için “?” kalır.</div>'}
+async function kyBacakEkle(x0){const kod=+x0.k;await kyListeAl();const m=((KY.liste&&KY.liste.m)||[]).find(z=>z[0]===kod);
+  if(!m||m[1]<=Date.now())return {ok:false,neden:'maç başlamış'};const d=await kyMacAl(kod,true);if(!d)return {ok:false,neden:'oranlar alınamadı'};
+  const r=d.o.find(z=>String(z[0])===String(x0.p)&&String(z[2])===String(x0.s)&&Math.abs(parseFloat(z[1]||0)-parseFloat(x0.c||0))<1e-9);
+  if(!r||!(r[3]>1))return {ok:false,neden:'pazar şu an kapalı'};
+  const x={k:kod,e:m[2],d:m[3],b:m[1],l:m[4],p:r[0],c:r[1],s:r[2],a:r[4]||'',o:r[3],m:(d.m&&d.m[r[0]+'|'+r[1]])||d.mbs||0,t:kyBaslik(r[0],r[1])+': '+kySecAd(r[0],r[2],r[4])};
+  const i=kSlip.findIndex(z=>z.k===kod);if(i>=0)kSlip[i]=x;else{if(kSlip.length>=20)return {ok:false,neden:'kupon 20 maçla dolu'};kSlip.push(x)}return {ok:true,deg:r[3]!==x0.o?r[3]:0}}
+async function kySosIstek(o){const ben=kyBen();if(!ben)return {ok:false,hata:'kod'};return kyYonIstek(Object.assign(o,{kod:GIR.kod||'',pin:GIR.kod?'':KY.yon}))}
+document.addEventListener('click',async e=>{
+  const s=e.target.closest('[data-kas]');if(s){const v=s.dataset.kas;KY.as=v;sakla('kAs',v);KY.prof='';kyYenidenCiz();window.scrollTo(0,0);return}
+  const tk=e.target.closest('[data-ktakip]');if(tk){e.stopPropagation();const ad=tk.dataset.ktakip,ben=kyBen();const on=kyTakipEttiklerim().includes(ad);tk.disabled=true;
+    const j=await kySosIstek({islem:'takip',hedef:ad,durum:!on});tk.disabled=false;
+    if(j.ok){KY.sos.takip=j.takip||KY.sos.takip;kyToast(on?`${esc(ad)} takipten çıkarıldı`:`✓ ${esc(ad)} takip ediliyor`);kyYenidenCiz()}else kyToast(j.hata==='kod'?'Takip için kendi giriş kodunla girmelisin':'Takip kaydedilemedi, tekrar dene');return}
+  const pr=e.target.closest('[data-kprof]');if(pr&&!e.target.closest('button')){if(KY.as!=='profil')KY.asOnce=KY.as;KY.as='profil';KY.prof=pr.dataset.kprof;kyYenidenCiz();window.scrollTo(0,0);return}
+  const ak=e.target.closest('[data-karkaktar]');if(ak){const k=kyArkListe().find(z=>z.id===ak.dataset.karkaktar);if(!k)return;ak.disabled=true;ak.textContent='Aktarılıyor…';let n=0;const H=[],D=[];
+    for(const x of (k.b||[])){const r=await kyBacakEkle(x);if(r.ok){n++;if(r.deg)D.push(`${esc(x.e)}: ${kyOran(x.o)} → ${kyOran(r.deg)}`)}else H.push(esc(x.e)+' – '+esc(x.d)+': '+r.neden)}
+    kyKaydet();ak.disabled=false;ak.textContent='🎫 Bu kuponu kupona aktar';
+    if(n){const ben=kyBen();if(ben&&!kyAldi(k.id).includes(ben)){kySosIstek({islem:'aldi',id:k.id}).then(j=>{if(j.ok){KY.sos.aldi[k.id]=j.adlar||[...kyAldi(k.id),ben]}})}
+      KY.fis=true;KY.gor='yap';sakla('kGor','yap');kyYenidenCiz();setTimeout(kyFisCiz,300)}
+    kyToast(`${n} maç kupona aktarıldı${D.length?'<br>Oranı değişen: '+D.join(', '):''}${H.length?'<br>Aktarılamayan: '+H.join('<br>'):''}`);return}},true);
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-kgor],[data-kmac],[data-kkat],[data-kop],[data-kfis],[data-ksil],[data-kfi],[data-khafta],[data-kyon],[data-ksilk]');if(!t)return;
   if(t.dataset.kyon){kyYonTik(t);return}
