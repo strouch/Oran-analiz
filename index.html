@@ -674,7 +674,7 @@ async function al(yol){
   try{const r=await getir(yol+'?t='+Date.now());if(r.ok)return await r.json()}catch(e){}
   const r=await getir('https://api.github.com/repos/'+DEPO+'/contents/'+yol+'?ref=main&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'}});if(!r.ok)throw new Error(r.status);return await r.json();
 }
-function canliVar(){const n=Date.now();return !!(veri&&(veri.maclar||[]).some(m=>m.bas&&n-m.bas<3.5*3600000&&m.bas-n<5*60000))}
+function canliVar(){const n=Date.now();let k=false;try{k=kyCanliGerek()}catch(_){}return k||!!(veri&&(veri.maclar||[]).some(m=>m.bas&&n-m.bas<3.5*3600000&&m.bas-n<5*60000))}
 async function canliAl(){
   const u='veri/canli.json';
   try{const r=await getir('https://api.github.com/repos/'+DEPO+'/contents/'+u+'?ref=canli&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'}});if(r.ok){canli=await r.json();return}}catch(e){}
@@ -1701,7 +1701,7 @@ function kyKupondaslar(A){const ad=[...new Set([...A.map(k=>k.i),...Object.keys(
   return `<div class="kart ky-tb"><div class="ky-tbb"><b>👥 Kupondaşlar</b><span>son 60 gün</span></div>`+L.map(x=>`<div class="ky-kd2" data-kprof="${esc(x.i)}"><div class="ky-av">${esc(x.i.slice(0,1).toLocaleUpperCase('tr'))}</div><div class="ky-ti"><b>${esc(x.i)}</b><small>${x.tc} takipçi · ${x.n} kupon · ${x.t} tuttu${x.yz!=null?' · %'+x.yz:''}${x.yat?' · net '+kyTL(x.net):''}</small></div>${kyTakipBtn(x.i)}</div>`).join('')+`</div>`+
     (kyBen()?'':`<div class="kucuk" style="padding:4px">Takip etmek için uygulamaya kendi giriş kodunla girmiş olman gerekir.</div>`)}
 function kyArkSayfa(){
-  const A=kyArkListe();const S=[['akis','Akış'],['takip','Takip ettiklerim'],['kupondas','Kupondaşlar'],['k10','Kazanan 10']];
+  const A=kyArkListe();setTimeout(kyCanliTazele,0);const S=[['akis','Akış'],['takip','Takip ettiklerim'],['kupondas','Kupondaşlar'],['k10','Kazanan 10']];
   let h=`<div class="ky-kat">${S.map(([k,a])=>`<button data-kas="${k}" class="${(KY.as===k||(KY.as==='profil'&&KY.asOnce===k))?'on':''}">${a}</button>`).join('')}</div>`;h+=kyBdHtml();
   if(!A.length&&KY.as!=='kupondas')return h+kyTablo([])+(KY.az?'<div class="bos">Henüz kaydedilmiş kupon yok. İlk kuponu sen yap!</div>':'<div class="bos">Kuponlar yükleniyor…</div>')+kyYonHtml()+kyKodHtml();
   if(KY.as==='profil'&&KY.prof)h+=kyProfil(A,KY.prof);
@@ -1781,7 +1781,14 @@ window.addEventListener('message',e=>{if(!e.data||!e.data.arsivBoy)return;for(co
 
 /* 30 Ara 19:58 (Ersoy 'Kaydedilen kuponlardan baslayan maclarin yaninda dakika ve skor olsun'): canli dakika + skor, bitene skor */
 function kyMacBul(x){const g=x.b?new Date(+x.b+3*36e5).toISOString().slice(0,10):gun;const v=(g===gun&&veri)?veri:GV[g];if(!v)return null;const k=String(x.k);/* 30 Ara 23:28: GV kopyasi bayat kaliyordu (canli guncelleme veri'ye geliyor) */return (v.maclar||[]).find(m=>String(m.kod)===k)||(v.diger||[]).find(m=>String(m.kod)===k)||null}
-function kyMacDurum(x){if(!x.b||x.b>Date.now())return '';const m=kyMacBul(x);if(!m||!m.mds)return x.b<Date.now()?' · <span class="ky-cn bk">başladı</span>':'';
+/* 31 Ara 00:18 (Ersoy 'Lan gene yok dakika ve skor... Adam akilli yap'): gece yarisindan sonra gun degisince eski gunun maclari bulunamiyordu. Artik dogrudan canli veriden (veri/canli.json) okunur; canli veri, kuponda oynanan mac varken gun fark etmeksizin cekilir. */
+function kyCanliGerek(){const n=Date.now(),L=[];try{for(const k of kyArkListe())for(const x of (k.b||[]))L.push(x.b)}catch(_){}for(const x of (typeof kSlip!=='undefined'?kSlip:[]))L.push(x.b);return L.some(b=>b&&n>=b-5*60e3&&n-b<3.5*36e5)}
+let kyCanliZ=0;function kyCanliTazele(){if(Date.now()-kyCanliZ<45000||!kyCanliGerek())return;kyCanliZ=Date.now();canliAl().then(()=>{try{canliIsle()}catch(_){}if(anaS==='kyap'&&!location.hash)kyYenidenCiz()}).catch(()=>{})}
+function kyMacDurum(x){if(!x.b||x.b>Date.now())return '';
+  const c=canli&&canli.maclar&&canli.maclar[String(x.k)],bayat=canli&&canli.ms&&Date.now()-canli.ms>20*60000;
+  if(c&&!(bayat&&c.d!=='post')){if(c.d==='live'){const dk=String(c.dk||'');return ` · <span class="ky-cn"><i></i>${esc(dk?(/^\d+$/.test(dk)?dk+"'":dk):'canlı')} · <b>${esc(c.s||'0-0')}</b></span>`}
+    if(c.d==='post'&&c.s)return ` · <span class="ky-cn bt">MS <b>${esc(c.s)}</b>${c.iy?' (İY '+esc(c.iy)+')':''}</span>`}
+  const m=kyMacBul(x);if(!m||!m.mds)return x.b<Date.now()?' · <span class="ky-cn bk">başladı</span>':'';
   if(canliMi(m)){const dk=dkY(m.mds);return ` · <span class="ky-cn"><i></i>${esc(dk?(/^\d+$/.test(String(dk))?dk+"'":dk):'canlı')} · <b>${esc(m.mds.s||'0-0')}</b></span>`}
   if(m.mds.d==='post'&&m.mds.s)return ` · <span class="ky-cn bt">MS <b>${esc(m.mds.s)}</b>${m.mds.iy?' (İY '+esc(m.mds.iy)+')':''}</span>`;
   return ''}
