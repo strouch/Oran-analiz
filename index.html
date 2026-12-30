@@ -1780,7 +1780,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-benzer]');
 window.addEventListener('message',e=>{if(!e.data||!e.data.arsivBoy)return;for(const f of document.querySelectorAll('iframe.arsiv-if'))if(f.contentWindow===e.source)f.style.height=Math.max(200,e.data.arsivBoy+8)+'px'});
 
 /* 30 Ara 19:58 (Ersoy 'Kaydedilen kuponlardan baslayan maclarin yaninda dakika ve skor olsun'): canli dakika + skor, bitene skor */
-function kyMacBul(x){const g=x.b?new Date(+x.b+3*36e5).toISOString().slice(0,10):gun;const v=GV[g]||(g===gun?veri:null);if(!v)return null;const k=String(x.k);return (v.maclar||[]).find(m=>String(m.kod)===k)||(v.diger||[]).find(m=>String(m.kod)===k)||null}
+function kyMacBul(x){const g=x.b?new Date(+x.b+3*36e5).toISOString().slice(0,10):gun;const v=(g===gun&&veri)?veri:GV[g];if(!v)return null;const k=String(x.k);/* 30 Ara 23:28: GV kopyasi bayat kaliyordu (canli guncelleme veri'ye geliyor) */return (v.maclar||[]).find(m=>String(m.kod)===k)||(v.diger||[]).find(m=>String(m.kod)===k)||null}
 function kyMacDurum(x){if(!x.b||x.b>Date.now())return '';const m=kyMacBul(x);if(!m||!m.mds)return x.b<Date.now()?' · <span class="ky-cn bk">başladı</span>':'';
   if(canliMi(m)){const dk=dkY(m.mds);return ` · <span class="ky-cn"><i></i>${esc(dk?(/^\d+$/.test(String(dk))?dk+"'":dk):'canlı')} · <b>${esc(m.mds.s||'0-0')}</b></span>`}
   if(m.mds.d==='post'&&m.mds.s)return ` · <span class="ky-cn bt">MS <b>${esc(m.mds.s)}</b>${m.mds.iy?' (İY '+esc(m.mds.iy)+')':''}</span>`;
