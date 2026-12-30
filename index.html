@@ -1602,7 +1602,7 @@ function kyOpSec(v){const [k,p,c,s,a]=v.split('|');const kod=+k,pp=+p;const m=(K
     if(i>=0){kSlip[i]=x;KY.msj='Aynı maçtan tek seçim olur, seçimin değiştirildi.'}else{kSlip.push(x);KY.msj=''}}
   kyKaydet()}
 function kyFisCiz(){let f=document.getElementById('kyfis');if(!f){f=document.createElement('div');f.id='kyfis';document.body.appendChild(f)}
-  if(!kSlip.length||location.hash||anaS!=='kyap'){f.innerHTML='';f.className='';document.body.classList.remove('kyfisli');return}
+  if(!kSlip.length||location.hash||anaS!=='kyap'||KY.gor==='ark'){f.innerHTML='';f.className='';document.body.classList.remove('kyfisli');return}
   document.body.classList.add('kyfisli');
   const t=kyTop(kSlip),mb=kyMbs(kSlip),eks=Math.max(0,mb-kSlip.length),su=Date.now();const bas=kSlip.filter(x=>x.b<=su);
   if(!KY.fis){f.className='kapali';f.innerHTML=`<button data-kfis="ac"><span>🎫 Kupon · ${kSlip.length} maç</span><b>Oran ${kyOran(t)}</b><em>Aç ▲</em></button>`;return}
