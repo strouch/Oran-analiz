@@ -561,6 +561,9 @@ html.acik #altnav button{color:#6b7a74!important}html.acik #altnav button.on{col
 html.acik .pdb.on,html.acik .pdsec{color:#fff!important}
 html.acik .ky-gb{color:#e46f00!important}
 html.acik .ust{background:rgba(244,248,246,.92)!important}
+html.acik .ky-tkp.on{color:#fff!important;background:#1479c9!important}
+[data-kyac]{cursor:pointer}.ky-al[data-kyac]:active,.ky-fs [data-kyac]:active{opacity:.6}
+.ky-al[data-kyac] b{text-decoration:underline dotted rgba(0,0,0,.3);text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -1559,7 +1562,7 @@ function kyFisCiz(){let f=document.getElementById('kyfis');if(!f){f=document.cre
   f.className='acik';
   if(!f.querySelector('#kyisim')){f.innerHTML=`<div class="ky-fb"><b>Kupon</b><button data-kfis="kapa">Kapat ▼</button></div><div id="kyfl"></div><div class="ky-fa"><label>Adın<input id="kyisim" maxlength="30" placeholder="Kuponu kim kaydediyor?" autocomplete="off"></label><label>Tutar (TL, isteğe bağlı)<input id="kytutar" inputmode="decimal" placeholder="örn. 50"></label></div><div id="kyfa"></div>`;
     f.querySelector('#kyisim').value=GIR.ad||oku('kIsim','');if(GIR.ad){f.querySelector('#kyisim').readOnly=true}f.querySelector('#kytutar').value=oku('kTutar','')}
-  f.querySelector('#kyfl').innerHTML=kSlip.map((x,i)=>`<div class="ky-fs${x.b<=su?' bas':''}"><div><small>${kySaat(x.b)} · ${esc(x.l||'')}</small><b>${esc(x.e)} – ${esc(x.d)}</b><span>${esc(x.t)}</span>${x.b<=su?'<em>Maç başladı, çıkar</em>':''}</div><strong>${kyOran(x.o)}</strong><button data-ksil="${i}" aria-label="Çıkar">✕</button></div>`).join('');
+  f.querySelector('#kyfl').innerHTML=kSlip.map((x,i)=>`<div class="ky-fs${x.b<=su?' bas':''}"><div data-kyac="${esc(x.k)}" data-kyb="${x.b||0}"><small>${kySaat(x.b)} · ${esc(x.l||'')}</small><b>${esc(x.e)} – ${esc(x.d)}</b><span>${esc(x.t)}</span>${x.b<=su?'<em>Maç başladı, çıkar</em>':''}</div><strong>${kyOran(x.o)}</strong><button data-ksil="${i}" aria-label="Çıkar">✕</button></div>`).join('');
   f.querySelector('#kyfa').innerHTML=`${eks?`<div class="ky-uy">MBS kuralı nedeniyle en az ${eks} maç daha eklemelisin (en düşük maç sayısı ${mb}).</div>`:''}<div class="ky-ozet"><span>Toplam oran <b>${kyOran(t)}</b></span>${tu?`<span>Maks. kazanç <b>${(t*tu).toLocaleString('tr-TR',{maximumFractionDigits:2})} TL</b></span>`:''}</div>${KY.kis?`<div class="ky-uy">${esc(KY.kis)}</div>`:''}<div class="ky-btn"><button data-kfis="temizle" class="ky-sil">Temizle</button><button data-kfis="kaydet" class="ky-kay"${eks||bas.length||KY._kay?' disabled':''}>${KY._kay?'Kaydediliyor…':'Kuponu Kaydet'}</button></div>`}
 async function kyKaydetGonder(){
   const isim=(document.getElementById('kyisim')||{}).value||'';const tus=(document.getElementById('kytutar')||{}).value||'';
@@ -1605,7 +1608,7 @@ function kyTablo(A){
 function kyKart(k){const d=new Date(k.z);const RS={tuttu:['✓','ok'],yatti:['✕','no'],iade:['↺',''],bilinmiyor:['?','']};const DU={tuttu:'TUTTU',yatti:'YATTI',bekliyor:'BEKLİYOR',belirsiz:'SONUÇ EKSİK'};
   const B=k.b||[],ilk=Math.min(...B.map(x=>x.b||0).filter(Boolean)),acik=B.some(x=>(x.b||0)>Date.now()),al=kyAldi(k.id),ben=kyBen(),o=k.gto||k.to;
   return `<div class="kart ky-ak ${k.durum||'bekliyor'}"><div class="ky-akb"><b class="ky-isim" data-kprof="${esc(k.i)}">${esc(k.i)}</b><span>${d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})} ${d.toTimeString().slice(0,5)}</span><em class="ky-du ${k.durum||'bekliyor'}">${DU[k.durum]||'BEKLİYOR'}</em>${KY.yon?`<button class="ky-silb" data-ksilk="${esc(k.id)}">🗑 Sil</button>`:''}</div>`+
-    B.map(x=>{const r=RS[x.r]||null;return `<div class="ky-al"><div><small>${x.b?kyGun(x.b)+' '+kySaat(x.b):''}${x.sk?` · Skor ${x.sk[2]}-${x.sk[3]} (İY ${x.sk[0]}-${x.sk[1]})`:''}</small><b>${esc(x.e)} – ${esc(x.d)}</b><span>${esc(x.t)}</span></div><strong>${kyOran(x.o)}</strong><i class="${r?r[1]:''}">${r?r[0]:'•'}</i></div>`}).join('')+
+    B.map(x=>{const r=RS[x.r]||null;return `<div class="ky-al" data-kyac="${esc(x.k)}" data-kyb="${x.b||0}"><div><small>${x.b?kyGun(x.b)+' '+kySaat(x.b):''}${x.sk?` · Skor ${x.sk[2]}-${x.sk[3]} (İY ${x.sk[0]}-${x.sk[1]})`:''}</small><b>${esc(x.e)} – ${esc(x.d)}</b><span>${esc(x.t)}</span></div><strong>${kyOran(x.o)}</strong><i class="${r?r[1]:''}">${r?r[0]:'•'}</i></div>`}).join('')+
     `<div class="ky-ako"><span>${B.length} maç · Oran <b>${kyOran(o)}</b></span>${k.tu?`<span>Tutar ${k.tu} TL · ${k.durum==='tuttu'?'Kazanç':'Maks.'} <b>${(k.tu*o).toLocaleString('tr-TR',{maximumFractionDigits:2})} TL</b></span>`:''}</div>`+
     `<div class="ky-sos"><span>👥 ${al.length?`<b>${al.length}</b> kişi aldı`:'Henüz alan yok'}${al.length&&al.length<=4?` <small>(${al.map(esc).join(', ')})</small>`:''}</span>${(k.durum||'bekliyor')==='bekliyor'&&ilk>Date.now()?`<span>⏳ İlk maça ${kyKalan(ilk)}</span>`:''}${kyTakipBtn(k.i)}</div>`+
     (acik?`<button class="ky-aktar" data-karkaktar="${esc(k.id)}">🎫 Bu kuponu ${al.includes(ben)?'tekrar ':''}kupona aktar${B.some(x=>(x.b||0)<=Date.now())?' (başlamamış maçlar)':''}</button>`:'')+`</div>`}
@@ -1680,6 +1683,15 @@ setTimeout(()=>{try{if(bdDestek()&&oku('kBd','0')==='1'&&Notification.permission
 function bdOrandasAc(){anaS='kyap';sakla('anaS','kyap');KY.gor='ark';sakla('kGor','ark');KY.as='akis';sakla('kAs','akis');KY.az=0}
 if(/[?&]orandas=1/.test(location.search)){bdOrandasAc();try{history.replaceState(null,'',location.pathname)}catch(_){}}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.orandas){bdOrandasAc();try{ciz()}catch(_){}window.scrollTo(0,0)}});
+
+/* 30 Ara 18:58 (Ersoy 'Kupona koyulan maclarin da tiklaninca analiz sayfasi acilsin'): kupon bacagina dokununca mac analizi */
+async function kyAnalizAc(kod,b){kod=String(kod);const g=+b?new Date(+b+3*36e5).toISOString().slice(0,10):gun;
+  if(!GV[g]){try{GV[g]=await al('veri/'+g+'.json')}catch(e){}}
+  const v=GV[g];const mm=v&&(v.maclar||[]).find(x=>String(x.kod)===kod&&!x.radarOnly);
+  if(!mm){kyToast('Bu maçın analiz sayfası yok (sistemin takip etmediği bir lig).');return}
+  if(g!==gun){gun=g;veri=v;kupon=null;gkupon=null}
+  sekme=mm.cn&&canliMi(mm)?'Canlı':'Analiz';location.hash='m-'+kod;window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-kyac]');if(!t||e.target.closest('button'))return;e.stopPropagation();kyAnalizAc(t.dataset.kyac,t.dataset.kyb)},true);
 async function kyBacakEkle(x0){const kod=+x0.k;await kyListeAl();const m=((KY.liste&&KY.liste.m)||[]).find(z=>z[0]===kod);
   if(!m||m[1]<=Date.now())return {ok:false,neden:'maç başlamış'};const d=await kyMacAl(kod,true);if(!d)return {ok:false,neden:'oranlar alınamadı'};
   const r=d.o.find(z=>String(z[0])===String(x0.p)&&String(z[2])===String(x0.s)&&Math.abs(parseFloat(z[1]||0)-parseFloat(x0.c||0))<1e-9);
