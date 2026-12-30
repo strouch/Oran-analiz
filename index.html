@@ -401,6 +401,14 @@ body.kyfisli main{padding-bottom:150px}
 .ky-tr>span:first-child{text-align:center;font-weight:800}.ky-tr .ky-ti{text-align:left;display:flex;flex-direction:column;line-height:1.25}.ky-ti small{font-size:10.5px;color:var(--sonuk)}
 .ky-th{font-size:10.5px;color:var(--sonuk);font-weight:800;border-top:0;padding-top:2px}.ky-th span:nth-child(2){text-align:left}
 .ky-tr.bir{background:rgba(255,200,87,.08);border-radius:10px}.ky-tr b{font-weight:900}
+.ky-yon{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--sonuk);padding:6px 2px}
+.ky-yon button{border:1px solid var(--cizgi);background:var(--kart);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700}
+.ky-yon .ky-yl{background:transparent;border:0;color:var(--sonuk);text-decoration:underline;padding:4px 0}
+.ky-yon.ac{flex-direction:column;align-items:stretch;background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:10px}
+.ky-yon.ac input{border:1px solid var(--cizgi);background:var(--kart2);color:var(--yazi);border-radius:10px;padding:10px;font:inherit}
+.ky-yon.ac div{display:grid;grid-template-columns:1fr 2fr;gap:8px}.ky-yon.ac small{color:#ff7b7b;font-weight:700}
+.ky-silb{border:1px solid rgba(255,90,90,.4);background:rgba(255,90,90,.1);color:#ff7b7b;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:800;margin-left:6px}
+.ky-silb.onay{background:#d23c3c;color:#fff}
 </style>
 </head>
 <body>
@@ -1263,8 +1271,27 @@ function kyKurOp(kod,r){const x=KY.kural[kod];if(!x)return null;for(const z of x
 async function kyListeAl(zorla){if(!zorla&&KY.liste&&Date.now()-KY.lz<60000)return;try{const r=await fetch('veri/ko/liste.json?t='+Date.now(),{cache:'no-store'});if(r.ok){KY.liste=await r.json();KY.lz=Date.now()}}catch(e){}}
 async function kyMacAl(k,zorla){const e=KY.mac[k];if(!zorla&&e&&Date.now()-e._al<60000)return e;try{const r=await fetch('veri/ko/'+k+'.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();j._al=Date.now();KY.mac[k]=j;return j}}catch(e){}return e||null}
 async function kyArkAl(){try{const r=await fetch('veri/arkadas_kupon.json?t='+Date.now(),{cache:'no-store'});if(r.ok)KY.ark=await r.json()}catch(e){}
-  try{const r=await fetch(KAYIT+'?since='+(Date.now()-2*864e5),{cache:'no-store'});if(r.ok){const J=await r.json();const C=[];for(const e of (J.kuponlar||[])){try{const j=JSON.parse(e.m);if(j.v!==1||!j.i||!Array.isArray(j.b))continue;C.push({id:e.id,z:e.z,i:String(j.i).slice(0,30),b:j.b,to:j.b.reduce((a,x)=>a*Number(x.o||1),1),tu:j.tu?Number(j.tu):null,durum:'bekliyor',yeni:1})}catch(_){}}KY.canli=C}}catch(e){}KY.az=Date.now()}
-function kyArkListe(){const M=new Map();for(const k of (KY.canli||[]))M.set(k.id,k);for(const k of ((KY.ark&&KY.ark.kuponlar)||[]))M.set(k.id,k);return [...M.values()].sort((a,b)=>b.z-a.z)}
+  try{const r=await fetch(KAYIT+'?since='+(Date.now()-2*864e5),{cache:'no-store'});if(r.ok){const J=await r.json();KY.silinen=J.silinen||[];KY.yonVar=!!J.yonetici;const C=[];for(const e of (J.kuponlar||[])){try{const j=JSON.parse(e.m);if(j.v!==1||!j.i||!Array.isArray(j.b))continue;C.push({id:e.id,z:e.z,i:String(j.i).slice(0,30),b:j.b,to:j.b.reduce((a,x)=>a*Number(x.o||1),1),tu:j.tu?Number(j.tu):null,durum:'bekliyor',yeni:1})}catch(_){}}KY.canli=C}}catch(e){}KY.az=Date.now()}
+function kyArkListe(){const M=new Map();for(const k of (KY.canli||[]))M.set(k.id,k);for(const k of ((KY.ark&&KY.ark.kuponlar)||[]))M.set(k.id,k);const S=new Set([...(KY.silinen||[]),...(KY.silYerel||[])]);return [...M.values()].filter(k=>!S.has(k.id)).sort((a,b)=>b.z-a.z)}
+/* 30 Ara 03:30 (Ersoy 'Kupon kaydeden kisi kuponu silemez ama ben silebilmeliyim'): yonetici sifresi (Google servisinde sadece ozeti durur) ile silme */
+KY.yon=oku('kYon','');KY.silYerel=[];
+async function kyYonIstek(o){try{const r=await fetch(KAYIT,{method:'POST',body:JSON.stringify(o)});return await r.json()}catch(e){return {ok:false,hata:'baglanti'}}}
+function kyYonHtml(){
+  if(KY.yon)return `<div class="ky-yon"><span>🔐 Yönetici modu açık · kuponlarda 🗑 Sil düğmesi var</span><button data-kyon="cik">Çıkış</button></div>`;
+  if(!KY.yonAc)return `<div class="ky-yon"><button data-kyon="ac" class="ky-yl">🔐 Yönetici girişi</button></div>`;
+  return `<div class="ky-yon ac"><b>${KY.yonVar?'Yönetici şifresi':'Yönetici şifresi belirle (ilk ve tek sefer)'}</b><input id="kyyonpin" type="password" maxlength="40" placeholder="${KY.yonVar?'Şifre':'En az 4 karakter'}" autocomplete="off"><div><button data-kyon="vazgec">Vazgeç</button><button data-kyon="${KY.yonVar?'giris':'kur'}" class="ky-kay">${KY.yonVar?'Giriş':'Şifreyi kaydet'}</button></div>${KY.yonMsj?`<small>${esc(KY.yonMsj)}</small>`:''}</div>`}
+async function kyYonTik(t){const a=t.dataset.kyon;
+  if(a==='ac'){KY.yonAc=1;KY.yonMsj='';return kyYenidenCiz()}
+  if(a==='vazgec'){KY.yonAc=0;return kyYenidenCiz()}
+  if(a==='cik'){KY.yon='';sakla('kYon','');return kyYenidenCiz()}
+  if(a==='giris'||a==='kur'){const pin=((document.getElementById('kyyonpin')||{}).value||'').trim();if(pin.length<4){KY.yonMsj='Şifre en az 4 karakter olmalı.';return kyYenidenCiz()}
+    const j=await kyYonIstek({islem:a==='kur'?'pin_kur':'giris',pin});
+    if(j.ok){if(a==='kur'){const g=await kyYonIstek({islem:'giris',pin});if(!g.ok){KY.yonMsj='Şifre kaydedildi ama giriş yapılamadı, tekrar dene.';return kyYenidenCiz()}}KY.yon=pin;sakla('kYon',pin);KY.yonAc=0;KY.yonVar=true}
+    else KY.yonMsj=j.hata==='zaten_var'?'Yönetici şifresi zaten belirlenmiş.':j.hata==='baglanti'?'Bağlantı sorunu, tekrar dene.':'Şifre yanlış.';
+    return kyYenidenCiz()}}
+async function kySil(id,t){if(!KY.yon)return;if(t.dataset.onay!=='1'){t.dataset.onay='1';t.textContent='Emin misin? Sil';t.classList.add('onay');return}
+  t.textContent='Siliniyor…';const j=await kyYonIstek({islem:'sil',id,pin:KY.yon});
+  if(j.ok){KY.silYerel.push(id);kyYenidenCiz()}else{t.textContent=j.hata==='sifre'?'Şifre geçersiz':'Silinemedi';if(j.hata==='sifre'){KY.yon='';sakla('kYon','')}}}
 function kyYenidenCiz(){if(anaS==='kyap'&&!location.hash){try{ciz()}catch(e){console.error(e)}}kyFisCiz()}
 function kySayfa(){
   if(!KY.liste&&!KY._lyuk){KY._lyuk=1;kyListeAl().then(()=>{KY._lyuk=0;kyYenidenCiz()})}
@@ -1376,12 +1403,15 @@ function kyArkSayfa(){
   const RS={tuttu:['✓','ok'],yatti:['✕','no'],iade:['↺',''],bilinmiyor:['?','']};
   const DU={tuttu:'TUTTU',yatti:'YATTI',bekliyor:'BEKLİYOR',belirsiz:'SONUÇ EKSİK'};
   for(const k of F.slice(0,150)){const d=new Date(k.z);
-    h+=`<div class="kart ky-ak ${k.durum||'bekliyor'}"><div class="ky-akb"><b>${esc(k.i)}</b><span>${d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})} ${d.toTimeString().slice(0,5)}</span><em class="ky-du ${k.durum||'bekliyor'}">${DU[k.durum]||'BEKLİYOR'}</em></div>`+
+    h+=`<div class="kart ky-ak ${k.durum||'bekliyor'}"><div class="ky-akb"><b>${esc(k.i)}</b><span>${d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})} ${d.toTimeString().slice(0,5)}</span><em class="ky-du ${k.durum||'bekliyor'}">${DU[k.durum]||'BEKLİYOR'}</em>${KY.yon?`<button class="ky-silb" data-ksilk="${esc(k.id)}">🗑 Sil</button>`:''}</div>`+
       (k.b||[]).map(x=>{const r=RS[x.r]||null;return `<div class="ky-al"><div><small>${x.b?kyGun(x.b)+' '+kySaat(x.b):''}${x.sk?` · Skor ${x.sk[2]}-${x.sk[3]} (İY ${x.sk[0]}-${x.sk[1]})`:''}</small><b>${esc(x.e)} – ${esc(x.d)}</b><span>${esc(x.t)}</span></div><strong>${kyOran(x.o)}</strong><i class="${r?r[1]:''}">${r?r[0]:'•'}</i></div>`}).join('')+
       `<div class="ky-ako"><span>${(k.b||[]).length} maç · Oran <b>${kyOran(k.gto||k.to)}</b></span>${k.tu?`<span>Tutar ${k.tu} TL · ${k.durum==='tuttu'?'Kazanç':'Maks.'} <b>${(k.tu*(k.gto||k.to)).toLocaleString('tr-TR',{maximumFractionDigits:2})} TL</b></span>`:''}</div></div>`}
+  h+=kyYonHtml();
   return h+'<div class="kucuk" style="padding:4px">Sonuçlar maç bitince PC tarafından işlenir. Korner, kart, ilk gol gibi pazarların sonucu skordan bilinemediği için “?” kalır.</div>'}
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-kgor],[data-kmac],[data-kkat],[data-kop],[data-kfis],[data-ksil],[data-kfi],[data-khafta]');if(!t)return;
+  const t=e.target.closest('[data-kgor],[data-kmac],[data-kkat],[data-kop],[data-kfis],[data-ksil],[data-kfi],[data-khafta],[data-kyon],[data-ksilk]');if(!t)return;
+  if(t.dataset.kyon){kyYonTik(t);return}
+  if(t.dataset.ksilk){kySil(t.dataset.ksilk,t);return}
   if(t.dataset.khafta){KY.hafta=t.dataset.khafta;kyYenidenCiz();return}
   if(t.dataset.kgor){KY.gor=t.dataset.kgor;sakla('kGor',KY.gor);KY.msj='';if(KY.gor==='ark')KY.az=0;else kyListeAl(true).then(kyYenidenCiz);kyYenidenCiz();return}
   if(t.dataset.kmac){const k=+t.dataset.kmac;KY.acik=KY.acik===k?null:k;KY.msj='';const el=document.getElementById('kylist');if(el&&KY.liste){el.innerHTML=kyListeHtml((KY.liste.m||[]).filter(m=>m[1]>Date.now()));const b=el.querySelector(`[data-kmac="${k}"]`);if(b&&KY.acik)b.scrollIntoView({block:'start',behavior:'smooth'})}else kyYenidenCiz();return}
