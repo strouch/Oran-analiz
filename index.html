@@ -409,6 +409,9 @@ body.kyfisli main{padding-bottom:150px}
 .ky-yon.ac div{display:grid;grid-template-columns:1fr 2fr;gap:8px}.ky-yon.ac small{color:#ff7b7b;font-weight:700}
 .ky-silb{border:1px solid rgba(255,90,90,.4);background:rgba(255,90,90,.1);color:#ff7b7b;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:800;margin-left:6px}
 .ky-silb.onay{background:#d23c3c;color:#fff}
+.ky-bd{display:flex;align-items:center;gap:8px;background:rgba(20,121,201,.12);border:1px solid rgba(20,121,201,.45);border-radius:12px;padding:8px 10px;margin:4px 0 8px;font-size:12.5px;font-weight:700}.ky-bd span{flex:1}
+.ky-bd button{border:0;border-radius:99px;padding:7px 12px;font-weight:800;font-size:12px;min-height:34px;background:var(--kart2);color:var(--yazi)}.ky-bd button.ky-kay{background:#1479c9;color:#fff}
+.ky-bd.on{background:rgba(46,230,138,.08);border-color:rgba(46,230,138,.35)}.ky-bd.kapali{background:var(--kart);border-color:var(--cizgi);color:var(--sonuk);font-weight:600}
 .ky-tr{grid-template-columns:26px 1fr 42px 40px 52px 66px}.ky-tr.ky-k10{grid-template-columns:26px 1fr 62px 86px}.ky-tr[data-kprof]{cursor:pointer}
 .ky-art{color:#4bf29c;font-weight:800}.ky-eks{color:#ff7b7b;font-weight:800}
 .ky-isim{cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.35);text-underline-offset:3px}
@@ -1507,7 +1510,7 @@ function kyKupondaslar(A){const ad=[...new Set([...A.map(k=>k.i),...Object.keys(
     (kyBen()?'':`<div class="kucuk" style="padding:4px">Takip etmek için uygulamaya kendi giriş kodunla girmiş olman gerekir.</div>`)}
 function kyArkSayfa(){
   const A=kyArkListe();const S=[['akis','Akış'],['takip','Takip ettiklerim'],['kupondas','Kupondaşlar'],['k10','Kazanan 10']];
-  let h=`<div class="ky-kat">${S.map(([k,a])=>`<button data-kas="${k}" class="${(KY.as===k||(KY.as==='profil'&&KY.asOnce===k))?'on':''}">${a}</button>`).join('')}</div>`;
+  let h=`<div class="ky-kat">${S.map(([k,a])=>`<button data-kas="${k}" class="${(KY.as===k||(KY.as==='profil'&&KY.asOnce===k))?'on':''}">${a}</button>`).join('')}</div>`;h+=kyBdHtml();
   if(!A.length&&KY.as!=='kupondas')return h+kyTablo([])+(KY.az?'<div class="bos">Henüz kaydedilmiş kupon yok. İlk kuponu sen yap!</div>':'<div class="bos">Kuponlar yükleniyor…</div>')+kyYonHtml()+kyKodHtml();
   if(KY.as==='profil'&&KY.prof)h+=kyProfil(A,KY.prof);
   else if(KY.as==='kupondas')h+=kyKupondaslar(A);
@@ -1524,6 +1527,38 @@ function kyArkSayfa(){
     h+=F.slice(0,150).map(kyKart).join('')}
   h+=kyYonHtml()+kyKodHtml();
   return h+'<div class="kucuk" style="padding:4px">Sonuçlar maç bitince PC tarafından işlenir. Korner, kart, ilk gol gibi pazarların sonucu skordan bilinemediği için “?” kalır.</div>'}
+/* 30 Ara 17:40 (Ersoy 'takip ettiklerim kupon paylasinca bana bildirim gelsin' -> '1 i yap'): telefon bildirimi (web push). Bildirimi PC yollar. */
+const BD_ACIK='BCqGz1_dlM9_u5lpw7rghQl5P3s6Z_NHQocpOi4oblNNjxK1VJ44goBYbvWY9fXj6P8r7fwh1VRBI8oTuF7IsAU';
+function bdDestek(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+function bdB64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function kyBdHtml(){
+  if(!bdDestek())return '<div class="ky-bd kapali">🔕 Bu tarayıcıda bildirim yok. iPhone kullanıyorsan siteyi “Ana Ekrana Ekle” ile ekleyip oradan aç.</div>';
+  if(!kyBen())return '<div class="ky-bd kapali">🔔 Bildirim almak için uygulamaya kendi giriş kodunla girmelisin.</div>';
+  if(Notification.permission==='denied')return '<div class="ky-bd kapali">🔕 Bu site için bildirim izni kapalı. Tarayıcı ayarlarından (site ayarları → Bildirimler) izin verip tekrar dene.</div>';
+  if(oku('kBd','0')==='1'&&Notification.permission==='granted')return '<div class="ky-bd on"><span>🔔 Bildirimler açık · takip ettiklerin kupon paylaşınca haber gelir</span><button data-kbd="kapat">Kapat</button></div>';
+  return '<div class="ky-bd"><span>🔔 Takip ettiklerin kupon paylaşınca telefonuna bildirim gelsin</span><button data-kbd="ac" class="ky-kay">Bildirimleri aç</button></div>'}
+async function bdAbone(sessiz){
+  const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(sub&&sub.options&&sub.options.applicationServerKey){const k=new Uint8Array(sub.options.applicationServerKey),b=bdB64(BD_ACIK);if(k.length!==b.length||k.some((x,i)=>x!==b[i])){await sub.unsubscribe();sub=null}}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bdB64(BD_ACIK)});
+  const j=await kySosIstek({islem:'abone',sub:sub.toJSON(),ac:true});
+  if(j.ok){sakla('kBd','1');sakla('kBdZ',String(Date.now()));sakla('kBdAd',kyBen())}
+  return j}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-kbd]');if(!b)return;e.stopPropagation();b.disabled=true;
+  try{if(b.dataset.kbd==='ac'){const p=await Notification.requestPermission();
+      if(p!=='granted'){kyToast('Bildirim izni verilmedi');kyYenidenCiz();return}
+      const j=await bdAbone();kyToast(j.ok?'🔔 Bildirimler açıldı. Takip ettiklerin kupon paylaşınca haber gelecek.':j.hata==='kod'?'Bildirim için kendi giriş kodunla girmelisin':'Bildirim açılamadı, tekrar dene')}
+    else{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();
+      if(sub){await kySosIstek({islem:'abone',sub:sub.toJSON(),ac:false});await sub.unsubscribe()}sakla('kBd','0');kyToast('🔕 Bildirimler kapatıldı')}}
+  catch(x){kyToast('Bildirim ayarlanamadı: '+esc(String(x&&x.message||x)).slice(0,80))}
+  b.disabled=false;kyYenidenCiz()},true);
+/* acik abonelik: gunde bir (ya da isim degisince) sunucuyu tazele */
+setTimeout(()=>{try{if(bdDestek()&&oku('kBd','0')==='1'&&Notification.permission==='granted'&&kyBen()&&(Date.now()-(+oku('kBdZ','0'))>864e5||oku('kBdAd','')!==kyBen()))bdAbone(true).catch(()=>{})}catch(_){}},6000);
+/* bildirime dokununca Orandas acilsin */
+function bdOrandasAc(){anaS='kyap';sakla('anaS','kyap');KY.gor='ark';sakla('kGor','ark');KY.as='akis';sakla('kAs','akis');KY.az=0}
+if(/[?&]orandas=1/.test(location.search)){bdOrandasAc();try{history.replaceState(null,'',location.pathname)}catch(_){}}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.orandas){bdOrandasAc();try{ciz()}catch(_){}window.scrollTo(0,0)}});
 async function kyBacakEkle(x0){const kod=+x0.k;await kyListeAl();const m=((KY.liste&&KY.liste.m)||[]).find(z=>z[0]===kod);
   if(!m||m[1]<=Date.now())return {ok:false,neden:'maç başlamış'};const d=await kyMacAl(kod,true);if(!d)return {ok:false,neden:'oranlar alınamadı'};
   const r=d.o.find(z=>String(z[0])===String(x0.p)&&String(z[2])===String(x0.s)&&Math.abs(parseFloat(z[1]||0)-parseFloat(x0.c||0))<1e-9);
