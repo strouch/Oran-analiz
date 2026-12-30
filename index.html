@@ -396,6 +396,11 @@ body.kyfisli main{padding-bottom:150px}
 .ky-op.on .ky-ob small,.ky-op.on .ky-ob em{color:#1a1300!important}
 .ky-gn{display:block;font-size:10px;color:var(--sonuk);font-weight:700}.ky-ns{flex:none;font-size:13px;font-weight:900;color:#ffc857;background:rgba(255,200,87,.12);border-radius:99px;padding:4px 9px}
 #kysira{flex-basis:100%}
+.ky-tb{padding:10px 12px}.ky-tbb{display:flex;align-items:baseline;justify-content:space-between}.ky-tbb b{font-size:16px;color:#ffc857}.ky-tbb span{font-size:12px;color:var(--sonuk);font-weight:700}
+.ky-tr{display:grid;grid-template-columns:28px 1fr 52px 64px 58px;gap:4px;align-items:center;padding:7px 0;border-top:1px solid var(--cizgi);font-size:13px;text-align:right}
+.ky-tr>span:first-child{text-align:center;font-weight:800}.ky-tr .ky-ti{text-align:left;display:flex;flex-direction:column;line-height:1.25}.ky-ti small{font-size:10.5px;color:var(--sonuk)}
+.ky-th{font-size:10.5px;color:var(--sonuk);font-weight:800;border-top:0;padding-top:2px}.ky-th span:nth-child(2){text-align:left}
+.ky-tr.bir{background:rgba(255,200,87,.08);border-radius:10px}.ky-tr b{font-weight:900}
 </style>
 </head>
 <body>
@@ -1348,10 +1353,24 @@ async function kyKaydetGonder(){
   try{const r=await fetch(KAYIT,{method:'POST',body:JSON.stringify(kp)});if(!r.ok)throw new Error(r.status);const j=await r.json();if(!j.ok)throw new Error(j.hata||'red');
     kSlip=[];kyKaydet();KY.fis=false;KY._kay=0;KY.gor='ark';sakla('kGor','ark');KY.msj='Kupon kaydedildi. Arkadaşların da görüyor.';KY.az=0;kyYenidenCiz();window.scrollTo(0,0)}
   catch(e){KY._kay=0;KY.kis='Kupon gönderilemedi (internet ya da pano sorunu). Biraz sonra tekrar dene.';kyFisCiz()}}
+/* 30 Ara 03:19 (Ersoy 'Kupon kaydedenlerin skor tahtasi olsun... Kac kupon tutturmus kac oran tutturmus... Haftalik sifirlansin'):
+   hafta Pazartesi 00:00 (Turkiye saati) baslar; kupon kaydedildigi haftaya sayilir. Siralama: tutan kupon, sonra tutan oranlarin toplami */
+function kyHaftaBas(ms){const t=new Date(ms+3*36e5);const g=(t.getUTCDay()+6)%7;return Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()-g)-3*36e5}
+function kyTablo(A){
+  const b0=kyHaftaBas(Date.now()),hb=KY.hafta==='gecen'?b0-7*864e5:b0,hs=hb+7*864e5;
+  const P={};for(const k of A){if(k.z<hb||k.z>=hs)continue;const x=P[k.i]=P[k.i]||{i:k.i,n:0,t:0,y:0,b:0,o:0,en:0};x.n++;
+    if(k.durum==='tuttu'){const o=k.gto||k.to;x.t++;x.o+=o;x.en=Math.max(x.en,o)}else if(k.durum==='yatti')x.y++;else x.b++}
+  const L=Object.values(P).sort((a,b)=>b.t-a.t||b.o-a.o||a.y-b.y||a.i.localeCompare(b.i,'tr'));
+  const f=d=>new Date(d).toLocaleDateString('tr-TR',{day:'numeric',month:'short',timeZone:'Europe/Istanbul'});
+  let h=`<div class="kart ky-tb"><div class="ky-tbb"><b>🏆 Skor Tahtası</b><span>${f(hb)} – ${f(hs-864e5)}</span></div><div class="ky-kat" style="padding:2px 0 6px"><button data-khafta="bu" class="${KY.hafta!=='gecen'?'on':''}">Bu hafta</button><button data-khafta="gecen" class="${KY.hafta==='gecen'?'on':''}">Geçen hafta</button></div>`;
+  if(!L.length)return h+`<div class="kucuk" style="padding:4px 2px 2px">${KY.hafta==='gecen'?'Geçen hafta kupon kaydedilmemiş.':'Bu hafta henüz kupon yok. İlk kuponu kaydeden tahtaya çıkar!'}</div></div>`;
+  h+=`<div class="ky-tr ky-th"><span>#</span><span>İsim</span><span>Tutan</span><span>Tutan oran</span><span>En yüksek</span></div>`;
+  L.forEach((x,i)=>{h+=`<div class="ky-tr${i===0&&x.t?' bir':''}"><span>${i===0&&x.t?'🥇':i===1&&x.t?'🥈':i===2&&x.t?'🥉':i+1}</span><span class="ky-ti"><b>${esc(x.i)}</b><small>${x.n} kupon${x.b?` · ${x.b} bekliyor`:''}${x.y?` · ${x.y} yattı`:''}</small></span><span><b>${x.t}</b>/${x.n}</span><span><b>${x.o?x.o.toFixed(2):'–'}</b></span><span>${x.en?x.en.toFixed(2):'–'}</span></div>`});
+  return h+`<div class="kucuk" style="padding:6px 2px 0">Sıralama: önce tutan kupon sayısı, eşitse tutan kuponların oran toplamı. Tahta her Pazartesi 00:00'da sıfırlanır.</div></div>`}
 function kyArkSayfa(){
-  const A=kyArkListe();if(!A.length)return KY.az?'<div class="bos">Henüz kaydedilmiş kupon yok. İlk kuponu sen yap!</div>':'<div class="bos">Kuponlar yükleniyor…</div>';
+  const A=kyArkListe();if(!A.length)return kyTablo([])+ KY.az?'<div class="bos">Henüz kaydedilmiş kupon yok. İlk kuponu sen yap!</div>':'<div class="bos">Kuponlar yükleniyor…</div>';
   const isimler=[...new Set(A.map(k=>k.i))];const fi=KY.fi&&isimler.includes(KY.fi)?KY.fi:'';
-  let h=`<div class="ky-kat">${['',...isimler].map(n=>`<button data-kfi="${esc(n)}" class="${n===fi?'on':''}">${n?esc(n):'Hepsi'}</button>`).join('')}</div>`;
+  let h=kyTablo(A)+`<div class="ky-kat">${['',...isimler].map(n=>`<button data-kfi="${esc(n)}" class="${n===fi?'on':''}">${n?esc(n):'Hepsi'}</button>`).join('')}</div>`;
   const F=fi?A.filter(k=>k.i===fi):A;
   const bt=F.filter(k=>k.durum==='tuttu'||k.durum==='yatti');if(bt.length)h+=`<div class="kucuk" style="padding:0 4px">${fi?esc(fi)+': ':''}Biten ${bt.length} kuponun ${bt.filter(k=>k.durum==='tuttu').length} tanesi tuttu</div>`;
   const RS={tuttu:['✓','ok'],yatti:['✕','no'],iade:['↺',''],bilinmiyor:['?','']};
@@ -1362,7 +1381,8 @@ function kyArkSayfa(){
       `<div class="ky-ako"><span>${(k.b||[]).length} maç · Oran <b>${kyOran(k.gto||k.to)}</b></span>${k.tu?`<span>Tutar ${k.tu} TL · ${k.durum==='tuttu'?'Kazanç':'Maks.'} <b>${(k.tu*(k.gto||k.to)).toLocaleString('tr-TR',{maximumFractionDigits:2})} TL</b></span>`:''}</div></div>`}
   return h+'<div class="kucuk" style="padding:4px">Sonuçlar maç bitince PC tarafından işlenir. Korner, kart, ilk gol gibi pazarların sonucu skordan bilinemediği için “?” kalır.</div>'}
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-kgor],[data-kmac],[data-kkat],[data-kop],[data-kfis],[data-ksil],[data-kfi]');if(!t)return;
+  const t=e.target.closest('[data-kgor],[data-kmac],[data-kkat],[data-kop],[data-kfis],[data-ksil],[data-kfi],[data-khafta]');if(!t)return;
+  if(t.dataset.khafta){KY.hafta=t.dataset.khafta;kyYenidenCiz();return}
   if(t.dataset.kgor){KY.gor=t.dataset.kgor;sakla('kGor',KY.gor);KY.msj='';if(KY.gor==='ark')KY.az=0;else kyListeAl(true).then(kyYenidenCiz);kyYenidenCiz();return}
   if(t.dataset.kmac){const k=+t.dataset.kmac;KY.acik=KY.acik===k?null:k;KY.msj='';const el=document.getElementById('kylist');if(el&&KY.liste){el.innerHTML=kyListeHtml((KY.liste.m||[]).filter(m=>m[1]>Date.now()));const b=el.querySelector(`[data-kmac="${k}"]`);if(b&&KY.acik)b.scrollIntoView({block:'start',behavior:'smooth'})}else kyYenidenCiz();return}
   if(t.dataset.kkat){KY.sek=t.dataset.kkat;kyListeYenile();return}
