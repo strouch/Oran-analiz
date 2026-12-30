@@ -420,6 +420,11 @@ body.kyfisli main{padding-bottom:150px}
 .ky-kdf{display:grid;grid-template-columns:1fr 90px auto;gap:8px}.ky-kdf input{border:1px solid var(--cizgi);background:var(--kart2);color:var(--yazi);border-radius:10px;padding:10px;font:inherit}.ky-kdf button{border:0;border-radius:10px;padding:10px 14px;font-weight:800}
 .ky-kr2{display:flex;align-items:center;gap:8px;border-top:1px solid var(--cizgi);padding-top:8px}.ky-kr2 div{flex:1;display:flex;flex-direction:column}.ky-kr2 small{font-size:11px;color:var(--sonuk)}.ky-kod{color:#4bf29c;letter-spacing:1px}
 .ky-kr2>button{border:1px solid var(--cizgi);background:var(--kart2);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:800}.ky-kr2.kapali{opacity:.55}
+#kytoast{position:fixed;left:12px;right:12px;bottom:calc(140px + env(safe-area-inset-bottom));z-index:60;background:#1b2a44;color:#fff;border:1px solid #2ee68a66;border-radius:14px;padding:12px 14px;font-size:13px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;max-width:616px;margin:0 auto}
+#kytoast.on{opacity:1;transform:none;pointer-events:auto}#kytoast u{color:#4bf29c;cursor:pointer}
+.ky-ekle{margin-left:8px;border:1px solid #2ee68a88;background:rgba(46,230,138,.12);color:#4bf29c;border-radius:99px;width:30px;height:30px;font-weight:900;font-size:16px;line-height:1;flex:none}
+.ky-ekle.ok{background:#2ee68a;color:#08101f}
+.ky-aktar{display:block;width:100%;margin-top:10px;border:0;border-radius:12px;padding:12px;font-weight:800;font-size:14px;background:linear-gradient(135deg,#17b46a,#1479c9);color:#fff}
 </style>
 </head>
 <body>
@@ -769,7 +774,7 @@ function yakinlar(m){return[]}/* 14 Ara 22:26: esik %75 oldu, ayri 'Yakin %80-85
 function secimKart(m,SK){const T=secimler(m);const S=T.filter(x=>x.s==='s'),P=T.filter(x=>x.s==='p');
   /* 22 Ara (Ersoy 'Hepsi'): Nesine'de 1,00 / kapali secim (oynanamaz) kilitle isaretlenir; yuzde degismez */
   const KAP=new Set(((m.ek&&m.ek.kapali)||[]).map(z=>String(z).toLocaleLowerCase('tr')));const kp=x=>KAP.has(String(x.ad).toLocaleLowerCase('tr'))?' <span title="Nesine\'de kapalı (oran 1,00) – oynanamaz">🔒</span>':'';const kpV=T.some(x=>kp(x));
-  const sat=x=>`<div><div class="satir"><span>${esc(x.ad)}${x.tag?' <span title="Artı destekli">🤝</span>':''}${x.kd?' <span title="Kadro destekli: açıklanan ilk 11 ile kadro modeli de %75+ diyor">🧩</span>':''}${kp(x)}${SK?isaret(tutar(x.ad,SK)):canliDurum(x.ad,m)}</span><b style="color:${yR(x.y)}">%${x.y}</b></div><div class="bar"><i style="width:${x.y}%;background:${yR(x.y)}"></i></div></div>`;
+  const sat=x=>`<div><div class="satir"><span>${esc(x.ad)}${x.tag?' <span title="Artı destekli">🤝</span>':''}${x.kd?' <span title="Kadro destekli: açıklanan ilk 11 ile kadro modeli de %75+ diyor">🧩</span>':''}${kp(x)}${SK?isaret(tutar(x.ad,SK)):canliDurum(x.ad,m)}</span><b style="color:${yR(x.y)}">%${x.y}</b>${!SK&&m.bas>Date.now()?`<button class="ky-ekle" data-kyek="${esc(m.kod)}" data-ad="${esc(x.ad)}" aria-label="Kupona ekle">＋</button>`:''}</div><div class="bar"><i style="width:${x.y}%;background:${yR(x.y)}"></i></div></div>`;
   let h=m.bk?`<div class="kart" style="border-color:#815a0955"><div class="not" style="color:#815a09">⏸ Bu maç Nesine bülteninden kalktı (ertelendi ya da iptal). Seçimler gösterilmiyor; analiz aşağıda bilgi olarak duruyor.</div></div>`:'';
   h+=S.length?`<div class="kart"><div class="baslik">💪 SAĞLAM${S.length>=3?' · 🔥 ÇOKLU ONAY':''}</div>${S.map(sat).join('')}${S.concat(P).some(x=>x.kd)?'<div class="not" style="margin-top:6px">🧩 Kadro destekli: açıklanan ilk 11 ile kadro modeli de %75+ diyor. Yüzde değiştirilmedi; kör testte (22 Ara – 21 Oca).</div>':''}${S.some(x=>x.tag)?'<div class="not" style="margin-top:6px">🤝 Artı destekli: küçük artı ile aynı yönde. Geçen ay bu seçimler gösterilenden ~7 puan sık tuttu; yüzde değiştirilmedi, kör testte.</div>':''}</div>`:`<div class="kart"><div class="not">Bu maçta sağlam seçim yok.</div></div>`;
   /* 13 Ara 23:20 (Ersoy '1'): potansiyeller ve birlesik model ayri deneme kartinda */
@@ -882,6 +887,7 @@ function gkKart(){const G=gkupon;if(!G||!(G.kuponlar||[]).length)return '';const
       if(dgM){const fz=v=>Number(v).toFixed(1).replace('.',',');const sc=(dgM.secim||[]).map(z=>esc(z[0])+' %'+z[1]).join(' · ');
         return `<details class="gk-s gk-dt"><summary>${ic}<span class="gk-ok">›</span></summary><div class="not gk-ek">${dgM.lh!=null?'Beklenen gol (oranlardan): <b>'+fz(dgM.lh)+' – '+fz(dgM.la)+'</b><br>':''}${sc?'Sistemin bu maçtaki seçimleri: '+sc+'<br>':''}Takip edilmeyen bir ligden; form, puan durumu ve ilk 11 bilgisi yok.</div></details>`}
       return `<div class="gk-s">${ic}</div>`}).join('')+'</div>';
+  if(k.maclar.length&&k.maclar.some(x=>(x.bas||0)>Date.now()))ic+=`<button class="ky-aktar" data-gkaktar="${i}">🎫 Bu kuponu Kupon Yap'a aktar</button>`;
   const durum=d.r===true?'<span class="ok">✅ KAZANDI</span>':d.r===false?'<span class="no">❌ KAYBETTİ</span>':d.t?`<span class="not">${d.t}/${d.n} tuttu</span>`:'';
   const bas=k.sistem?`Sistem <b style="color:var(--yazi)">${esc(k.sistem)}</b> · ${k.kombin} kombin · parayı en az geri alma ihtimali %${String(k.ihtimal).replace('.',',')}${d.g!=null&&d.t?' · geri dönüş '+fs(d.g)+' / '+k.kombin:''}`:k.maclar.length?`${k.maclar.length} maç · oran <b style="color:var(--yazi)">${fs(k.toplam_oran)}</b> · tutma ihtimali %${String(k.ihtimal).replace('.',',')}`:'';
   return `<div class="kart gk"><div class="baslik">🎟️ GÜNÜN KUPONLARI${G.durum==='taslak'?' <span class="rozet gri" style="font-size:10px;padding:2px 7px">her kupon ilk maçına 20 dk kala kesinleşir</span>':''}</div>
@@ -1483,6 +1489,29 @@ document.addEventListener('change',e=>{if(e.target.id==='kysira'){KY.sira=e.targ
 document.addEventListener('input',e=>{if(e.target.id==='kyisim')sakla('kIsim',e.target.value);else if(e.target.id==='kytutar'){sakla('kTutar',e.target.value);const f=document.querySelector('#kyfa .ky-ozet');if(f){const tu=parseFloat(e.target.value.replace(',','.'))||0,t=kyTop(kSlip);f.innerHTML=`<span>Toplam oran <b>${kyOran(t)}</b></span>${tu?`<span>Maks. kazanç <b>${(t*tu).toLocaleString('tr-TR',{maximumFractionDigits:2})} TL</b></span>`:''}`}}});
 setInterval(()=>{if(anaS==='kyap'&&!document.hidden&&!location.hash){const odak=document.activeElement&&document.activeElement.tagName==='INPUT';if(KY.gor==='ark'){kyArkAl().then(()=>{if(!odak)kyYenidenCiz()})}else{kyListeAl(true).then(()=>{if(!odak){if(KY.acik)kyMacAl(KY.acik,true).then(kyListeYenile);else kyListeYenile()}})}}},60000);
 
+
+/* 30 Ara 16:31 (Ersoy 'mac secimlerini ya da sistemin yaptigi kuponlari direk kupon kismina atabilelim'): secim satirindaki ＋ ve kupondaki 'Kupon Yap'a aktar' */
+function kyToast(t){let e=document.getElementById('kytoast');if(!e){e=document.createElement('div');e.id='kytoast';document.body.appendChild(e)}e.innerHTML=t;e.className='on';clearTimeout(e._t);e._t=setTimeout(()=>e.className='',3500)}
+async function kySecimEkle(kod,ad){kod=+kod;await kyListeAl(true);const m=((KY.liste&&KY.liste.m)||[]).find(x=>x[0]===kod);
+  if(!m)return {ok:false,neden:'maç listede yok (başlamış olabilir)'};if(m[1]<=Date.now())return {ok:false,neden:'maç başlamış'};
+  const q=KYPAZ[ad];if(!q)return {ok:false,neden:'Nesine\'de tek pazarı yok'};
+  const d=await kyMacAl(kod,true);if(!d)return {ok:false,neden:'oranlar alınamadı'};
+  const r=d.o.find(x=>x[0]===q[0]&&(!KYCZ.has(q[0])||Math.abs(parseFloat(x[1]||0)-q[1])<1e-9)&&String(x[2])===String(q[2]));
+  if(!r)return {ok:false,neden:'pazar şu an kapalı'};
+  const x={k:kod,e:m[2],d:m[3],b:m[1],l:m[4],p:r[0],c:r[1],s:r[2],a:r[4]||'',o:r[3],m:(d.m&&d.m[r[0]+'|'+r[1]])||d.mbs||0,t:kyBaslik(r[0],r[1])+': '+kySecAd(r[0],r[2],r[4])};
+  const i=kSlip.findIndex(z=>z.k===kod);if(i>=0)kSlip[i]=x;else{if(kSlip.length>=20)return {ok:false,neden:'kupon 20 maçla dolu'};kSlip.push(x)}
+  kyKaydet();return {ok:true,deg:i>=0}}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-kyek]');
+  if(b){e.preventDefault();e.stopPropagation();b.disabled=true;const r=await kySecimEkle(b.dataset.kyek,b.dataset.ad);b.disabled=false;
+    if(r.ok){b.textContent='✓';b.classList.add('ok');kyToast(`🎫 Kupona eklendi${r.deg?' (aynı maçtaki önceki seçimin yerine)':''} · kuponda ${kSlip.length} maç · <u data-kygit="1">Kupona git</u>`)}else kyToast('Eklenemedi: '+r.neden);return}
+  const a=e.target.closest('[data-gkaktar]');
+  if(a){const k=(gkupon&&gkupon.kuponlar||[])[+a.dataset.gkaktar];if(!k)return;a.disabled=true;a.textContent='Aktarılıyor…';let n=0;const H=[];
+    for(const x of k.maclar){const r=await kySecimEkle(x.kod,x.secim);if(r.ok)n++;else H.push(esc(x.mac)+': '+r.neden)}
+    a.disabled=false;a.textContent='🎫 Bu kuponu Kupon Yap\'a aktar';
+    if(n){KY.fis=true;KY.gor='yap';sakla('kGor','yap');const nb=document.querySelector('[data-nav="kyap"]');if(nb)nb.click();setTimeout(kyFisCiz,300)}
+    kyToast(`${n} maç kupona aktarıldı${H.length?'<br>Aktarılamayan: '+H.join('<br>'):''}`);return}
+  if(e.target.closest('[data-kygit]')){KY.fis=true;KY.gor='yap';sakla('kGor','yap');const nb=document.querySelector('[data-nav="kyap"]');if(nb)nb.click();setTimeout(kyFisCiz,300)}},true);
 function navCiz(){let n=document.getElementById('altnav');if(!n){n=document.createElement('nav');n.id='altnav';document.body.appendChild(n)}const sg=location.hash==='#saglik',ak=sg?'saglik':anaS;
   n.innerHTML=[['ozet','Özet'],['maclar','Maçlar'],['radar','Radar'],['kupon','Kupon'],['kyap','Kupon Yap'],['saglik','Sağlık']].map(([k,a])=>`<button data-nav="${k}" class="${k===ak?'on':''}" aria-label="${a}">${NAVI[k]}<span>${a}</span></button>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b){const k=b.dataset.nav;if(k==='saglik'){location.hash='saglik';window.scrollTo(0,0);return}anaS=k;sakla('anaS',anaS);if(location.hash)location.hash='';else{try{ciz()}catch(_){}}window.scrollTo(0,0);return}
