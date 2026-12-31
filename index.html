@@ -1700,6 +1700,15 @@ function kyKupondaslar(A){const ad=[...new Set([...A.map(k=>k.i),...Object.keys(
   const L=ad.map(a=>Object.assign(kyIst(A,a),{tc:kyTakipcileri(a).length})).sort((a,b)=>b.tc-a.tc||b.t-a.t||a.i.localeCompare(b.i,'tr'));
   return `<div class="kart ky-tb"><div class="ky-tbb"><b>👥 Kupondaşlar</b><span>son 60 gün</span></div>`+L.map(x=>`<div class="ky-kd2" data-kprof="${esc(x.i)}"><div class="ky-av">${esc(x.i.slice(0,1).toLocaleUpperCase('tr'))}</div><div class="ky-ti"><b>${esc(x.i)}</b><small>${x.tc} takipçi · ${x.n} kupon · ${x.t} tuttu${x.yz!=null?' · %'+x.yz:''}${x.kaz?' · kazanç '+kyTL(x.kaz):''}</small></div>${kyTakipBtn(x.i)}</div>`).join('')+`</div>`+
     (kyBen()?'':`<div class="kucuk" style="padding:4px">Takip etmek için uygulamaya kendi giriş kodunla girmiş olman gerekir.</div>`)}
+/* 31 Ara 10:19 (Ersoy 'Gunu gecen ve oynanmamis maci kalmayan kuponlar ertesi gun gozukmesin... Tarih tarih saklansin'): akista bugun + suren kuponlar; bitmis eski kuponlar tarih seciminde */
+function kyTG(ms){return new Date(+ms+3*36e5).toISOString().slice(0,10)}
+function kyBitti(k){const n=Date.now();return (k.b||[]).every(x=>['tuttu','yatti','iade','bilinmiyor'].includes(x.r)||(x.b&&n-x.b>3*36e5))}
+function kyGunFiltre(L){const bg=kyTG(Date.now());const eski=L.filter(k=>kyTG(k.z)<bg&&kyBitti(k));const es=new Set(eski);
+  const gunler=[...new Set(eski.map(k=>kyTG(k.z)))].sort().reverse();if(KY.tg&&!gunler.includes(KY.tg))KY.tg='';
+  const F=KY.tg?L.filter(k=>kyTG(k.z)===KY.tg):L.filter(k=>!es.has(k));
+  const ad=g=>new Date(g+'T12:00:00Z').toLocaleDateString('tr-TR',{day:'numeric',month:'long',timeZone:'UTC'});
+  const sat=gunler.length?`<div class="ky-kat">${['',...gunler].map(g=>`<button data-ktg="${g}" class="${(KY.tg||'')===g?'on':''}">${g?'📅 '+ad(g):'Bugün'}</button>`).join('')}</div>`:'';
+  return {F,sat}}
 function kyArkSayfa(){
   const A=kyArkListe();setTimeout(kyCanliTazele,0);const S=[['akis','Akış'],['takip','Takip ettiklerim'],['kupondas','Kupondaşlar'],['k10','Kazanan 10']];
   let h=`<div class="ky-kat">${S.map(([k,a])=>`<button data-kas="${k}" class="${(KY.as===k||(KY.as==='profil'&&KY.asOnce===k))?'on':''}">${a}</button>`).join('')}</div>`;h+=kyBdHtml();
@@ -1710,15 +1719,15 @@ function kyArkSayfa(){
   else if(KY.as==='takip'){const T=kyTakipEttiklerim();
     if(!kyBen())h+='<div class="bos">Takip için uygulamaya kendi giriş kodunla girmiş olman gerekir.</div>';
     else if(!T.length)h+='<div class="bos">Henüz kimseyi takip etmiyorsun. <u data-kas="kupondas">Kupondaşlar</u> bölümünden takip edebilirsin.</div>';
-    else{const F=A.filter(k=>T.includes(k.i));h+=F.length?F.slice(0,150).map(kyKart).join(''):'<div class="bos">Takip ettiklerinin henüz kuponu yok.</div>'}}
-  else{const g=kyGozde(A);if(g)h+=`<div class="ky-gz">⭐ GÜNÜN GÖZDE KUPONU</div>`+kyKart(g);
+    else{const G=kyGunFiltre(A.filter(k=>T.includes(k.i)));h+=G.sat;const F=G.F;h+=F.length?F.slice(0,150).map(kyKart).join(''):'<div class="bos">Takip ettiklerinin bugün kuponu yok.</div>'}}
+  else{const GF=kyGunFiltre(A);const g=KY.tg?null:kyGozde(GF.F);if(g)h+=`<div class="ky-gz">⭐ GÜNÜN GÖZDE KUPONU</div>`+kyKart(g);
     h+=kyTablo(A);const isimler=[...new Set(A.map(k=>k.i))];const fi=KY.fi&&isimler.includes(KY.fi)?KY.fi:'';
     h+=`<div class="ky-kat">${['',...isimler].map(n=>`<button data-kfi="${esc(n)}" class="${n===fi?'on':''}">${n?esc(n):'Hepsi'}</button>`).join('')}</div>`;
-    const F=fi?A.filter(k=>k.i===fi):A;const bt=F.filter(k=>k.durum==='tuttu'||k.durum==='yatti');
+    h+=GF.sat;const F=fi?GF.F.filter(k=>k.i===fi):GF.F;const bt=F.filter(k=>k.durum==='tuttu'||k.durum==='yatti');
     if(bt.length)h+=`<div class="kucuk" style="padding:0 4px">${fi?esc(fi)+': ':''}Biten ${bt.length} kuponun ${bt.filter(k=>k.durum==='tuttu').length} tanesi tuttu</div>`;
-    h+=F.slice(0,150).map(kyKart).join('')}
+    h+=F.length?F.slice(0,150).map(kyKart).join(''):'<div class="bos">Bugün henüz kupon yok.</div>'}
   h+=kyYonHtml()+kyKodHtml();
-  return h+'<div class="kucuk" style="padding:4px">Sonuçlar maç bitince PC tarafından işlenir. Korner, kart, ilk gol gibi pazarların sonucu skordan bilinemediği için “?” kalır.</div>'}
+  return h}
 /* 30 Ara 17:40 (Ersoy 'takip ettiklerim kupon paylasinca bana bildirim gelsin' -> '1 i yap'): telefon bildirimi (web push). Bildirimi PC yollar. */
 const BD_ACIK='BCqGz1_dlM9_u5lpw7rghQl5P3s6Z_NHQocpOi4oblNNjxK1VJ44goBYbvWY9fXj6P8r7fwh1VRBI8oTuF7IsAU';
 function bdDestek(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
@@ -1812,7 +1821,7 @@ document.addEventListener('click',async e=>{
       KY.fis=true;KY.gor='yap';sakla('kGor','yap');kyYenidenCiz();setTimeout(kyFisCiz,300)}
     kyToast(`${n} maç kupona aktarıldı${D.length?'<br>Oranı değişen: '+D.join(', '):''}${H.length?'<br>Aktarılamayan: '+H.join('<br>'):''}`);return}},true);
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-kgor],[data-kmac],[data-kkat],[data-kop],[data-kfis],[data-ksil],[data-kfi],[data-khafta],[data-kyon],[data-ksilk]');if(!t)return;
+  const t=e.target.closest('[data-kgor],[data-kmac],[data-kkat],[data-kop],[data-kfis],[data-ksil],[data-kfi],[data-ktg],[data-khafta],[data-kyon],[data-ksilk]');if(!t)return;
   if(t.dataset.kyon){kyYonTik(t);return}
   if(t.dataset.ksilk){kySil(t.dataset.ksilk,t);return}
   if(t.dataset.khafta){KY.hafta=t.dataset.khafta;kyYenidenCiz();return}
@@ -1821,6 +1830,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.kkat){KY.sek=t.dataset.kkat;kyListeYenile();return}
   if(t.dataset.kop){kyOpSec(t.dataset.kop);kyListeYenile();kyFisCiz();return}
   if(t.dataset.kfi!==undefined){KY.fi=t.dataset.kfi;kyYenidenCiz();return}
+  if(t.dataset.ktg!==undefined){KY.tg=t.dataset.ktg;kyYenidenCiz();return}
   if(t.dataset.ksil){kSlip.splice(+t.dataset.ksil,1);kyKaydet();KY.kis='';kyListeYenile();kyFisCiz();return}
   const f=t.dataset.kfis;
   if(f==='ac'){KY.fis=true;kyFisCiz()}else if(f==='kapa'){KY.fis=false;kyFisCiz()}else if(f==='temizle'){kSlip=[];kyKaydet();KY.fis=false;KY.kis='';kyListeYenile();kyFisCiz()}else if(f==='kaydet')kyKaydetGonder()});
