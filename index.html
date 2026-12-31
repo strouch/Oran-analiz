@@ -1793,8 +1793,8 @@ function kyMacKartAc(kod,b){kod=String(kod);try{kyCanliTazele()}catch(_){}const 
   const bul=()=>{try{for(const k of kyArkListe())for(const x of (k.b||[]))if(String(x.k)===kod)return x}catch(_){}return (kSlip||[]).find(x=>String(x.k)===kod)||{}};
   const x=bul(),ev=x.e||'',dep=x.d||'',d=c||md,canliM=d.d==='live';
   const dk=c?String(c.dk||''):(md?String(dkY(md)||''):'');const sk=(d.s||'0-0').split('-');
-  let h=`<div class="kmk-ust"><div class="kmk-t">${esc(ev)}</div><div class="kmk-s"><span class="kmk-dk${canliM?' cn':''}">${canliM?esc(/^\d+$/.test(dk)?dk+"'":dk||'canlı'):'MS'}</span><b>${esc(sk[0]||'0')} - ${esc(sk[1]||'0')}</b>${d.iy?`<small>İY ${esc(d.iy)}</small>`:''}</div><div class="kmk-t">${esc(dep)}</div></div>`;
-  if(x.t){const dr=kyCanliDurum(x,d.s||'0-0',d.iy,canliM?dk:'MS',!canliM);h+=`<div class="kmk-bahis">${esc(x.t)} · ${x.o?Number(x.o).toFixed(2):''}${dr}</div>`}
+  let h=`<div class="kmk-ust"><div class="kmk-t">${esc(ev)}</div><div class="kmk-s"><span class="kmk-dk${canliM?' cn':''}">${canliM?(parseInt(dk)>90&&!/^90\+/.test(dk)?'Uzatma ':'')+esc(/^\d+$/.test(dk)?dk+"'":dk||'canlı'):'MS'}</span><b>${esc(sk[0]||'0')} - ${esc(sk[1]||'0')}</b>${d.iy?`<small>İY ${esc(d.iy)}</small>`:''}</div><div class="kmk-t">${esc(dep)}</div></div>`;
+  if(x.t){const U=c&&canliM?kyUzatma(dk,c):null;const dr=U?(U.s90?kyCanliDurum(x,U.s90,d.iy,'MS',true)+` <small>(90' ${esc(U.s90)})</small>`:''):kyCanliDurum(x,d.s||'0-0',d.iy,canliM?dk:'MS',!canliM);h+=`<div class="kmk-bahis">${esc(x.t)} · ${x.o?Number(x.o).toFixed(2):''}${dr}</div>`}
   h+=c&&c.olay&&c.olay.length?olayKart({ev,dep},c.olay):`<div class="kart"><div class="not">Bu maçın olayları henüz gelmedi; canlı program bir dakika içinde ekler.</div></div>`;
   const I=c&&c.ist?c.ist:null,MI=c&&c.mist;let st=[];
   if(I)st=Object.entries(I).filter(([k,v])=>Array.isArray(v)&&v.length===2);
@@ -1877,12 +1877,17 @@ function kyCanliDurum(x,skor,iy,dk,bitti){try{
   for(let a1=0;a1<=3&&kesin;a1++)for(let b1=0;b1<=3&&kesin;b1++)for(let a2=0;a2<=3&&kesin;a2++)for(let b2=0;b2<=3&&kesin;b2++){
     if(!ilk&&(a1||b1))continue;const r=kbSonuc(p,x.c,x.s,ih+a1,ia+b1,h+a1+a2,a+b1+b2);if(r!==1)kesin=false}
   return kesin?' · <span class="ky-tt">✓ tuttu</span>':' · <span class="ky-tt ky-ty">tutuyor</span>'}catch(e){return ''}}
+/* 31 Ara 18:15 (Ersoy '103 dakika ne'): kupa macinda uzatmalar. Bahisler 90 dakikaya gore: 90' skoru mac olaylarindaki gollerden */
+function kyUzatma(dk,c){const n=parseInt(dk);if(!(n>90)||/^90\+/.test(dk))return null;let e=0,d=0,ok=!!(c.olay&&c.olay.length);
+  for(const o of (c.olay||[]))if(o[1]==='goal'&&parseInt(o[0])<=90){if(o[3]==='home')e++;else if(o[3]==='away')d++}
+  const s90=ok?e+'-'+d:null;return {s90,html:` · <span class="ky-cn"><i></i>Uzatma ${esc(dk)} · <b>${esc(c.s||'')}</b>${s90?` (90' ${s90})`:''}</span>`}}
 function kyMacDurum(x){if(!x.b||x.b>Date.now())return '';
   const c=canli&&canli.maclar&&canli.maclar[String(x.k)],bayat=canli&&canli.ms&&Date.now()-canli.ms>20*60000;
-  if(c&&!(bayat&&c.d!=='post')){if(c.d==='live'){const dk=String(c.dk||'');return ` · <span class="ky-cn"><i></i>${esc(dk?(/^\d+$/.test(dk)?dk+"'":dk):'canlı')} · <b>${esc(c.s||'0-0')}</b></span>`+kyCanliDurum(x,c.s||'0-0',c.iy,dk,false)}
+  if(c&&!(bayat&&c.d!=='post')){if(c.d==='live'){const dk=String(c.dk||'');const U=kyUzatma(dk,c);if(U)return U.html+(U.s90?kyCanliDurum(x,U.s90,c.iy,'MS',true):'');return ` · <span class="ky-cn"><i></i>${esc(dk?(/^\d+$/.test(dk)?dk+"'":dk):'canlı')} · <b>${esc(c.s||'0-0')}</b></span>`+kyCanliDurum(x,c.s||'0-0',c.iy,dk,false)}
     if(c.d==='post'&&c.s)return ` · <span class="ky-cn bt">MS <b>${esc(c.s)}</b>${c.iy?' (İY '+esc(c.iy)+')':''}</span>`+kyCanliDurum(x,c.s,c.iy,'MS',true)}
   let m=kyMacBul(x);if((!m||!m.mds)&&MDS&&MDS[String(x.k)])m={bas:x.b,mds:MDS[String(x.k)]};/* 31 Ara: listede olmayan maclar Mackolik tum-mac durumundan */
   if(!m||!m.mds)return x.b<Date.now()?' · <span class="ky-cn bk">başladı</span>':'';
+  if(canliMi(m)&&(+m.mds.p===3||+m.mds.p===4)){const dk=dkY(m.mds);return ` · <span class="ky-cn"><i></i>Uzatma ${esc(dk)} · <b>${esc(m.mds.s||'')}</b></span>`}
   if(canliMi(m)){const dk=dkY(m.mds);return ` · <span class="ky-cn"><i></i>${esc(dk?(/^\d+$/.test(String(dk))?dk+"'":dk):'canlı')} · <b>${esc(m.mds.s||'0-0')}</b></span>`+kyCanliDurum(x,m.mds.s||'0-0',m.mds.iy,String(dk||''),false)}
   if(m.mds.d==='post'&&m.mds.s)return ` · <span class="ky-cn bt">MS <b>${esc(m.mds.s)}</b>${m.mds.iy?' (İY '+esc(m.mds.iy)+')':''}</span>`+kyCanliDurum(x,m.mds.s,m.mds.iy,'MS',true);
   return ''}
