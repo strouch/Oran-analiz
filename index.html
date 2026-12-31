@@ -629,6 +629,14 @@ html.acik .arma{width:52px!important;height:52px!important;font-size:16px!import
 
 html.acik .ky-al span.ky-tt{color:#16a34a!important;font-weight:800}html.acik .ky-al span.ky-tt.ky-ty{color:#0d9488!important}html.acik .ky-al span.ky-tt.ky-yt{color:#dc2626!important}.ky-al span.ky-tt.ky-yt{color:#ef4444}.ky-al span.ky-tt{color:#22c55e;font-weight:800}
 html.acik .ky-al span.ky-cn{color:#dc2626!important;font-size:12px}html.acik .ky-al .ky-cn b{text-decoration:none!important;color:#0f172a!important;display:inline}html.acik .ky-al span.ky-cn.bt{color:#475569!important}html.acik .ky-al span.ky-cn.bk{color:#64748b!important}
+#kmk{display:none;position:fixed;inset:0;z-index:9999}#kmk .kmk-perde{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+#kmk .kmk-kutu{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--zemin,#f4f6f8);border-radius:22px 22px 0 0;padding:16px 12px 28px}
+#kmk .kmk-x{position:absolute;right:12px;top:10px;border:0;background:rgba(0,0,0,.08);border-radius:50%;width:34px;height:34px;font-size:16px}
+#kmk .kmk-ust{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:linear-gradient(135deg,#0f3d2e,#0b1f3a);color:#fff;border-radius:16px;padding:18px 10px;margin:22px 0 10px}
+#kmk .kmk-t{text-align:center;font-weight:800;font-size:15px}#kmk .kmk-s{text-align:center}#kmk .kmk-s b{display:block;font-size:34px;line-height:1.1}#kmk .kmk-s small{opacity:.8}
+#kmk .kmk-dk{display:inline-block;background:#475569;border-radius:12px;padding:2px 10px;font-weight:800;font-size:13px}#kmk .kmk-dk.cn{background:#dc2626}
+#kmk .kmk-bahis{font-weight:700;color:#a37a00;margin:0 4px 10px}#kmk .kmk-ist{display:grid;grid-template-columns:50px 1fr 50px;text-align:center;margin-top:8px;font-size:14px}
+#kmk .kmk-btn{width:100%;margin-top:12px;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(90deg,#16a34a,#1d72c8)}
 </style>
 </head>
 <body>
@@ -875,7 +883,7 @@ const isaret=v=>v===true?' <span class="ok">✓</span>':v===false?' <span class=
 function tutanSay(m){const S=skorlar(m);if(!S)return null;let n=0,t=0;let L=[];try{L=secimler(m)}catch(e){}for(const x of L){const v=tutar(x.ad,S);if(v===null)continue;n++;if(v)t++}return n?[t,n]:null}
 // 7 Aralik (Ersoy 'Mackolik gibi'): mac olaylari akisi; ev olaylari solda, deplasman sagda
 function olayKart(m,L){const O=(L||[]).slice().sort((x,y)=>(parseInt(x[0])||0)-(parseInt(y[0])||0));if(!O.length)return '';
-  const ik=(t,s)=>t==='goal'?'⚽'+(s==='og'?' (KK)':s==='pen'||s==='penalty'?' (P)':''):t==='card'?(s==='rc'?'🟥':s==='y2c'||s==='yrc'?'🟨🟥':'🟨'):t==='substitution'||t==='sub'||t==='substitute'?'🔄':'•';
+  const ik=(t,s)=>t==='goal'?'⚽'+(s==='og'||s==='own-goal'?' (KK)':s==='pen'||s==='penalty'||s==='penalty-goal'?' (P)':''):/miss/.test(String(t)+String(s))?'❌ Penaltı kaçtı':t==='card'?(s==='rc'?'🟥':s==='y2c'||s==='yrc'?'🟨🟥':'🟨'):t==='substitution'||t==='sub'||t==='substitute'?'🔄':'•';
   let ev=0,dep=0;const sat=O.map(o=>{let sk='';if(o[1]==='goal'){if(o[3]==='home')ev++;else if(o[3]==='away')dep++;sk=` <b>${ev}-${dep}</b>`}
     const yazi=`${ik(o[1],o[2])}${o[4]?' '+esc(o[4]):''}${sk}`;
     return `<div class="fx" style="grid-template-columns:1fr 40px 1fr"><span class="e">${o[3]==='home'?yazi:''}</span><b class="not">${esc(String(o[0]||'').replace(/\s+/g,''))}'</b><span>${o[3]==='away'?yazi:''}</span></div>`}).join('');
@@ -1779,7 +1787,26 @@ async function kyAnalizAc(kod,b){kod=String(kod);const g=+b?new Date(+b+3*36e5).
   if(!mm){kyToast('Bu maçın analiz sayfası yok (sistemin takip etmediği bir lig).');return}
   if(g!==gun){gun=g;veri=v;kupon=null;gkupon=null}
   sekme=mm.cn&&canliMi(mm)?'Canlı':'Analiz';location.hash='m-'+kod;window.scrollTo(0,0)}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-kyac]');if(!t||e.target.closest('button'))return;e.stopPropagation();kyAnalizAc(t.dataset.kyac,t.dataset.kyb)},true);
+/* 31 Ara 17:30 (Ersoy 'kuponda canli oynanan maclari Mackolikteki gibi gorebilir miyiz' -> '2'): kupon bacagina dokununca canli mac karti */
+function kyMacKartAc(kod,b){kod=String(kod);try{kyCanliTazele()}catch(_){}const c=canli&&canli.maclar&&canli.maclar[kod],md=MDS&&MDS[kod];
+  if((!c&&!md)||(+b&&+b>Date.now())){kyAnalizAc(kod,b);return}
+  const bul=()=>{try{for(const k of kyArkListe())for(const x of (k.b||[]))if(String(x.k)===kod)return x}catch(_){}return (kSlip||[]).find(x=>String(x.k)===kod)||{}};
+  const x=bul(),ev=x.e||'',dep=x.d||'',d=c||md,canliM=d.d==='live';
+  const dk=c?String(c.dk||''):(md?String(dkY(md)||''):'');const sk=(d.s||'0-0').split('-');
+  let h=`<div class="kmk-ust"><div class="kmk-t">${esc(ev)}</div><div class="kmk-s"><span class="kmk-dk${canliM?' cn':''}">${canliM?esc(/^\d+$/.test(dk)?dk+"'":dk||'canlı'):'MS'}</span><b>${esc(sk[0]||'0')} - ${esc(sk[1]||'0')}</b>${d.iy?`<small>İY ${esc(d.iy)}</small>`:''}</div><div class="kmk-t">${esc(dep)}</div></div>`;
+  if(x.t){const dr=kyCanliDurum(x,d.s||'0-0',d.iy,canliM?dk:'MS',!canliM);h+=`<div class="kmk-bahis">${esc(x.t)} · ${x.o?Number(x.o).toFixed(2):''}${dr}</div>`}
+  h+=c&&c.olay&&c.olay.length?olayKart({ev,dep},c.olay):`<div class="kart"><div class="not">Bu maçın olayları henüz gelmedi; canlı program bir dakika içinde ekler.</div></div>`;
+  const I=c&&c.ist?c.ist:null,MI=c&&c.mist;let st=[];
+  if(I)st=Object.entries(I).filter(([k,v])=>Array.isArray(v)&&v.length===2);
+  else if(MI){const ad={possesionPercentage:'Topla oynama %',shotsOnTarget:'İsabetli şut',shotsOffTarget:'İsabetsiz şut',totalPasses:'Pas'};st=Object.keys(ad).filter(k=>MI.ev&&MI.ev[k]!=null&&MI.dep&&MI.dep[k]!=null).map(k=>[ad[k],[MI.ev[k],MI.dep[k]]])}
+  if(st.length)h+=`<div class="kart"><div class="baslik">İSTATİSTİK</div>${st.map(([k,[a,b2]])=>{const A=parseFloat(a)||0,B=parseFloat(b2)||0,T=(A+B)||1;return `<div class="kmk-ist"><b>${esc(String(a))}</b><span>${esc(k)}</span><b>${esc(String(b2))}</b></div><div class="cubuk" style="height:6px"><span style="width:${100*A/T}%;background:#19713e"></span><span style="width:${100*B/T}%;background:#c2410c"></span></div>`}).join('')}</div>`;
+  h+=`<button class="kmk-btn" data-kmkanaliz="${esc(kod)}" data-kmkb="${+b||0}">Maç analizine git</button>`;
+  let o=document.getElementById('kmk');if(o&&o.style.display==='block'&&o.dataset.kod===kod&&document.getElementById('kmkic')){document.getElementById('kmkic').innerHTML=h;return}
+  if(!o){o=document.createElement('div');o.id='kmk';document.body.appendChild(o)}
+  o.innerHTML=`<div class="kmk-perde" data-kmkkapat="1"></div><div class="kmk-kutu"><button class="kmk-x" data-kmkkapat="1">✕</button><div id="kmkic">${h}</div></div>`;o.style.display='block';o.dataset.kod=kod;o.dataset.b=+b||0}
+setInterval(()=>{const o=document.getElementById('kmk');if(o&&o.style.display==='block')kyMacKartAc(o.dataset.kod,o.dataset.b)},30000);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-kmkkapat],[data-kmkanaliz]');if(!t)return;e.stopPropagation();const o=document.getElementById('kmk');if(o)o.style.display='none';if(t.dataset.kmkanaliz)kyAnalizAc(t.dataset.kmkanaliz,t.dataset.kmkb)},true);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-kyac]');if(!t||e.target.closest('button'))return;e.stopPropagation();kyMacKartAc(t.dataset.kyac,t.dataset.kyb)},true);
 
 /* 30 Ara 19:08 (Ersoy 'oran arsivini sisteme gomelim... 2 yi yap ama o macin o anlik son orani olsun'): mac analizinde benzer maclar (son Nesine oranlariyla) + Oran Arsivi sayfasi */
 const BZ={};
