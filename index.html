@@ -731,6 +731,7 @@ async function _yukle(sessiz){
   kupon=null;try{kupon=await al('veri/kupon_'+gun+'.json')}catch(e){}
   gkupon=null;try{gkupon=await al('veri/gkupon_'+gun+'.json')}catch(e){}
   if(!saglik||Date.now()-(saglik._t||0)>3600000){try{saglik=await al('veri/saglik.json');saglik._t=Date.now()}catch(e){}}
+  if(!ACZ||Date.now()-(ACZ._t||0)>1800000){try{ACZ=await al('veri/acilis_cizgi.json');ACZ._t=Date.now()}catch(e){}}
   if(gun===yerel(new Date())&&!canli)await canliAl();
   canliIsle();kkKontrol();ciz();
 }
@@ -1166,6 +1167,11 @@ function saha(mk,ev,dep){
   const e=sirala(I.ev||[],D[0]),d=sirala(I.dep||[],D[1]);
   return `<div class="saha">${e.map(x=>sira(x,'#19713e')).join('')}<div class="cizgi-orta"></div>${d.slice().reverse().map(x=>sira(x,'#753d0b')).join('')}</div><div class="not" style="text-align:center">${esc(ev)} ${esc(D[0]||'')} · ${esc(dep)} ${esc(D[1]||'')}</div>`;
 }
+/* 31 Ara (Ersoy 'bu verilere sahip maclarin yanina bilgi notu dus' -> 'Uygulamada kalsin... Guncellensin'): Nesine 2,5 vermeden 3,5/4,5 ile actiysa not (PC acilis_cizgi.py) */
+let ACZ=null;
+function ekSi(n){if(n===100)return 'ü';const b=['','i','si','ü','ü','i','sı','si','i','u'],o=['','u','si','u','ı','si','ı','i','i','ı'];return n%10?b[n%10]:o[Math.floor(n/10)%10]}
+function acilisKart(m){const t=ACZ&&ACZ.m&&ACZ.m[String(m.kod)];if(!t)return '';const I=(ACZ.ist||{})[t];if(!I||!I.p||!I.n)return '';
+  return `<div class="kart"><div class="baslik">📊 NESİNE BU MAÇI ${t==='45'?'4,5':'3,5'} İLE AÇTI</div><div class="metin">Böyle açılan maçların 100'de ${I.p}’${ekSi(I.p)} ${t==='45'?'4+ gollü':'3 ve altı gollü'} bitti.</div></div>`}
 function detay(m){
   const B=bolumle(m.satirlar);const p=m.p||[null,null,null];const O=ortakler(B),Kr=kurallar(B);
   let h=`<div style="display:flex;align-items:center;gap:10px"><button class="geri" id="geri" aria-label="Geri"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#36cd79" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button><span class="kucuk">${esc(m.lig)} · ${esc(m.saat)}</span><button class="yildiz" data-takip="${esc(m.kod)}" aria-label="Takibe al">${takip.has(String(m.kod))?'⭐':'☆'}</button></div>`;
@@ -1212,6 +1218,7 @@ function detay(m){
     try{h+=benzerKart(m)}catch(e){}
     h+=m.radarOnly?'':secimKart(m,SK);{const _x=radarBul(m);const _b=_x?biL(_x,m):[];if(_b.length)h+=biKart(_b,SK);}/* radar macinda 'saglam secim yok' yazmaz, radar secimi asagida */
     {const x=radarBul(m);/* 22 Ara (Ersoy 'hepsini duzelt'): detay karti da ana radar kartinin esikleriyle - zayif macta (3,5Ü %20 gibi) cikmaz */if(x){const kr=radarKural(x,m),gl=x.p>=(RADAR_POT?40:50)||(x.p25!=null&&x.p25>=70),al=x.p25!=null&&100-x.p25>=60;if(kr||gl||al)h+=`<div class="kart"><div class="baslik">${kr?'⭐ GOL RADARI':gl?'🎯 GOL RADARI':'🧊 GOLSÜZ RADAR (2,5 Alt)'}</div><div class="ikili"><div class="kutu"><span>3,5 Üst</span><b>%${x.p}</b></div><div class="kutu"><span>${al&&!kr&&!gl?'2,5 Alt':'2,5 Üst'}</span><b>${x.p25!=null?'%'+(al&&!kr&&!gl?100-x.p25:x.p25):'–'}</b></div></div>${(()=>{const s=radarSec(x,m);if(!s)return '';let d='';if(SK)d=isaret(s.ok(SK.e+SK.d));else if(canliMi(m)&&m.mds&&m.mds.s){const q=String(m.mds.s).split('-').map(Number);if(q.length===2&&!q.some(isNaN)){const t=q[0]+q[1],ok=s.ok(t);d=s.ad.includes('Alt')?(ok?' <span class="du e">şu an tutuyor</span>':' <span class="du h">tutmadı</span>'):(ok?' <span class="du e">✓ tuttu</span>':'')}}return `<div class="satir" style="margin-top:8px"><span><b>Radar seçimi:</b> ${esc(s.ad)}${d}</span><b>%${s.y}</b></div>`})()}</div>`}}
+    try{h+=acilisKart(m)}catch(e){}
     if(!m.secim){const GU=gucluSay(B);if(O.length)h+=`<div class="kart"><div class="baslik">ORTAK NOKTALAR</div>${O.map(o=>`<div class="satir"><span>${esc(o.ad)}${isaret(tutar(o.ad,SK))}</span><b>%${gy(m,o.ad,o.y)}</b></div>`).join('')}</div>`;
       if(Kr.length)h+=`<div class="kart"><div class="baslik">UYAN KURALLAR</div>${Kr.map(k=>`<div class="satir"><span>${esc(k.ad)}${isaret(tutar(k.ad,SK))}</span>${k.y!=null?`<b>%${gy(m,k.ad,k.y)}</b>`:''}</div>`).join('')}</div>`;}
   }else if(ad==='Form'){
