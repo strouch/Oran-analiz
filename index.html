@@ -1170,7 +1170,8 @@ function saha(mk,ev,dep){
 let ACZ=null;
 function ekSi(n){if(n===100)return 'ü';const b=['','i','si','ü','ü','i','sı','si','i','u'],o=['','u','si','u','ı','si','ı','i','i','ı'];return n%10?b[n%10]:o[Math.floor(n/10)%10]}
 function acilisKart(m){const z=ACZ&&ACZ.m&&ACZ.m[String(m.kod)];if(!z)return '';const t=typeof z==='string'?z:z.t;const I=(ACZ.ist||{})[t];if(!I||!I.p||!I.n)return '';
-  const bz=(z&&z.a!=null&&z.u)?(()=>{const al=z.a>=50,p=al?z.a:100-z.a;return `<div class="metin" style="margin-top:6px">Maç önü 3,5 Üst oranı ${String(z.u.toFixed(2)).replace('.',',')} olan benzer maçlarda <b>3,5 ${al?'Alt':'Üst'}</b> 100'de ${p}’${ekSi(p)} geldi.</div>`})():'';
+  if(t==='az1'||t==='az2'){const al=I.p>=50,p=al?I.p:100-I.p;return `<div class="kart"><div class="baslik">📊 NESİNE BU MAÇI ${t==='az1'?'SADECE MAÇ SONUCU':'SADECE MAÇ SONUCU VE ÇİFTE ŞANS'} İLE AÇTI</div><div class="metin">Böyle açılan maçlarda <b>2,5 ${al?'Alt':'Üst'}</b> 100'de ${p}’${ekSi(p)} geldi.${t==='az1'&&I.ev!=null?` Ev sahibi 100'de ${I.ev}’${ekSi(I.ev)} kazandı.`:''}</div></div>`}
+  const bz=(z&&z.a!=null&&z.u)?(()=>{const al=z.a>=50,p=al?z.a:100-z.a;return `<div class="metin" style="margin-top:6px">Maç önü 3,5 Üst oranı ${String(z.u.toFixed(2)).replace('.',',')} olan benzer maçlarda <b>3,5 ${al?'Alt':'Üst'}</b> 100'de ${p}’${ekSi(p)} geldi <span class="not">(${z.n} maç)</span>.</div>`})():'';
   return `<div class="kart"><div class="baslik">📊 NESİNE BU MAÇI ${t==='45'?'4,5':'3,5'} İLE AÇTI</div><div class="metin">Böyle açılan maçların 100'de ${I.p}’${ekSi(I.p)} ${t==='45'?'4+ gollü':'3 ve altı gollü'} bitti.</div>${bz}</div>`}
 function detay(m){
   const B=bolumle(m.satirlar);const p=m.p||[null,null,null];const O=ortakler(B),Kr=kurallar(B);
