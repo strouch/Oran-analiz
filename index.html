@@ -627,7 +627,7 @@ html.acik .arma{width:52px!important;height:52px!important;font-size:16px!import
 .ky-cn.bt{color:#475569}.ky-cn.bk{color:#64748b;font-weight:700}
 @keyframes kyNabiz{0%,100%{opacity:1}50%{opacity:.25}}
 
-html.acik .ky-al span.ky-tt{color:#16a34a!important;font-weight:800}html.acik .ky-al span.ky-tt.ky-ty{color:#0d9488!important}.ky-al span.ky-tt{color:#22c55e;font-weight:800}
+html.acik .ky-al span.ky-tt{color:#16a34a!important;font-weight:800}html.acik .ky-al span.ky-tt.ky-ty{color:#0d9488!important}html.acik .ky-al span.ky-tt.ky-yt{color:#dc2626!important}.ky-al span.ky-tt.ky-yt{color:#ef4444}.ky-al span.ky-tt{color:#22c55e;font-weight:800}
 html.acik .ky-al span.ky-cn{color:#dc2626!important;font-size:12px}html.acik .ky-al .ky-cn b{text-decoration:none!important;color:#0f172a!important;display:inline}html.acik .ky-al span.ky-cn.bt{color:#475569!important}html.acik .ky-al span.ky-cn.bk{color:#64748b!important}
 </style>
 </head>
@@ -1840,8 +1840,12 @@ function kyCanliDurum(x,skor,iy,dk,bitti){try{
   else I=iyP&&iyP.length===2&&!iyP.some(isNaN)?iyP:null;
   if(KB_IY.has(p)&&!I)return '';const[h,a]=P,[ih,ia]=I||[0,0];
   const simdi=kbSonuc(p,x.c,x.s,ih,ia,h,a);if(simdi===null||simdi===undefined)return '';
-  if(bitti)return simdi?' · <span class="ky-tt">✓ tuttu</span>':'';
-  if(!simdi)return '';
+  if(bitti)return simdi?' · <span class="ky-tt">✓ tuttu</span>':' · <span class="ky-tt ky-yt">✗ yattı</span>';
+  if(!simdi){/* 31 Ara 16:44 (Ersoy 'ev sahibi 2 gol atmis ama yatti gozukmuyor'): hicbir gol bunu kurtaramiyorsa yatti */
+    let kurtar=false;
+    for(let a1=0;a1<=3&&!kurtar;a1++)for(let b1=0;b1<=3&&!kurtar;b1++)for(let a2=0;a2<=3&&!kurtar;a2++)for(let b2=0;b2<=3&&!kurtar;b2++){
+      if(!ilk&&(a1||b1))continue;const r=kbSonuc(p,x.c,x.s,ih+a1,ia+b1,h+a1+a2,a+b1+b2);if(r!==0)kurtar=true}
+    return kurtar?'':' · <span class="ky-tt ky-yt">✗ yattı</span>'}
   let kesin=true;
   for(let a1=0;a1<=3&&kesin;a1++)for(let b1=0;b1<=3&&kesin;b1++)for(let a2=0;a2<=3&&kesin;a2++)for(let b2=0;b2<=3&&kesin;b2++){
     if(!ilk&&(a1||b1))continue;const r=kbSonuc(p,x.c,x.s,ih+a1,ia+b1,h+a1+a2,a+b1+b2);if(r!==1)kesin=false}
