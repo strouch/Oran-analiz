@@ -627,6 +627,7 @@ html.acik .arma{width:52px!important;height:52px!important;font-size:16px!import
 .ky-cn.bt{color:#475569}.ky-cn.bk{color:#64748b;font-weight:700}
 @keyframes kyNabiz{0%,100%{opacity:1}50%{opacity:.25}}
 
+html.acik .ky-al span.ky-tt{color:#16a34a!important;font-weight:800}html.acik .ky-al span.ky-tt.ky-ty{color:#0d9488!important}.ky-al span.ky-tt{color:#22c55e;font-weight:800}
 html.acik .ky-al span.ky-cn{color:#dc2626!important;font-size:12px}html.acik .ky-al .ky-cn b{text-decoration:none!important;color:#0f172a!important;display:inline}html.acik .ky-al span.ky-cn.bt{color:#475569!important}html.acik .ky-al span.ky-cn.bk{color:#64748b!important}
 </style>
 </head>
@@ -1801,13 +1802,55 @@ function kyMacBul(x){const g=x.b?new Date(+x.b+3*36e5).toISOString().slice(0,10)
 /* 31 Ara 00:18 (Ersoy 'Lan gene yok dakika ve skor... Adam akilli yap'): gece yarisindan sonra gun degisince eski gunun maclari bulunamiyordu. Artik dogrudan canli veriden (veri/canli.json) okunur; canli veri, kuponda oynanan mac varken gun fark etmeksizin cekilir. */
 function kyCanliGerek(){const n=Date.now(),L=[];try{for(const k of kyArkListe())for(const x of (k.b||[]))L.push(x.b)}catch(_){}for(const x of (typeof kSlip!=='undefined'?kSlip:[]))L.push(x.b);return L.some(b=>b&&n>=b-5*60e3&&n-b<3.5*36e5)}
 let kyCanliZ=0;function kyCanliTazele(){if(Date.now()-kyCanliZ<45000||!kyCanliGerek())return;kyCanliZ=Date.now();canliAl().then(()=>{try{canliIsle()}catch(_){}if(anaS==='kyap'&&!location.hash)kyYenidenCiz()}).catch(()=>{})}
+/* 31 Ara 15:47 (Ersoy 'Kuponda tutan bahisler oldugunda tuttu ya da tutuyor yazsin'): canli skora gore bacak durumu. PC kupon_oranlari.bacak_sonuc'un JS hali */
+const KB_SAB={11:['t',1.5],12:['t',2.5],13:['t',3.5],66:['t',1.5],67:['t',2.5],68:['t',3.5],14:['i',1.5],15:['i',2.5],69:['i',.5],70:['i',1.5],71:['i',2.5],20:['h',1.5],29:['a',1.5],86:['a',1.5],207:['t',.5],208:['t',.5],209:['i',.5],212:['h',.5],284:['h',.5],256:['a',.5],257:['a',.5],280:['s',.5],281:['s',1.5],282:['s',2.5],285:['h',1.5],320:['h',2.5],326:['h',2.5],321:['h',3.5],327:['h',3.5],322:['a',2.5],328:['a',2.5],323:['a',3.5],329:['a',3.5]};
+const KB_CIZ={155:'t',156:'t',277:'t',157:'i',158:'i',161:'h',286:'h',164:'a',165:'a',283:'s',455:'ih',456:'ih',457:'ia',458:'ia'};
+const KB_IY=new Set([5,7,61,8,62,9,64,10,65,14,15,69,70,71,209,280,281,282,283,157,158,455,456,457,458,288,452,453,290,599,600,44,45,332,48,108,324,450,278,279,528,529,459,460,416,417]);
+function kbMs(x,y){return x>y?1:x<y?3:2}
+function kbSonuc(p,c,s,ih,ia,h,a){s=+s||0;const cz=parseFloat(c)||0,sh=h-ih,sa=a-ia,T={t:h+a,i:ih+ia,s:sh+sa,h,a,ih,ia},B=x=>x?1:0,CS={1:[1,2],2:[1,3],3:[2,3]};
+  const au=(d,l,se)=>d===l?null:B(se===1?d<l:d>l);
+  if(p===1||p===53)return B(kbMs(h,a)===s);if(p===3||p===55)return B((CS[s]||[]).includes(kbMs(h,a)));
+  if(p===5)return B((kbMs(ih,ia)-1)*3+kbMs(h,a)===s);if(p===7||p===61)return B(kbMs(ih,ia)===s);if(p===8||p===62)return B((CS[s]||[]).includes(kbMs(ih,ia)));
+  if(p===9||p===64)return B(kbMs(sh,sa)===s);if(p===10||p===65)return B((CS[s]||[]).includes(kbMs(sh,sa)));
+  if(KB_SAB[p]){const[k,l]=KB_SAB[p];return au(T[k],l,s)}if(KB_CIZ[p])return au(T[KB_CIZ[p]],cz,s);
+  if(p===38||p===287)return B((h>0&&a>0)===(s===1));if([288,452,453].includes(p))return B((ih>0&&ia>0)===(s===1));if([290,599,600].includes(p))return B((sh>0&&sa>0)===(s===1));
+  if(p===41)return B({1:h>0&&a===0,2:a>0&&h===0,3:h>0&&a>0,4:h===0&&a===0}[s]);
+  if(p===43){const t=h+a;return B({1:t<=1,2:t>=2&&t<=3,3:t>=4&&t<=5,4:t>=6}[s])}
+  if(p===44)return B(Math.min(ih+ia,2)+1===s);if(p===45)return B(Math.min(sh+sa,2)+1===s);if(p===332)return B(Math.min(ih+ia,4)+1===s);if(p===297)return B(Math.min(h+a,6)+1===s);
+  if(p===48||p===108){const i=ih+ia,ss=sh+sa;return B((i>ss?1:i===ss?2:3)===s)}
+  if(p===49||p===109)return B(((h+a)%2===1)===(s===1));if(p===324||p===450)return B(((ih+ia)%2===1)===(s===1));
+  if(p===214)return B((a===0)===(s===1));if(p===215)return B((h===0)===(s===1));
+  if([272,273,342,343].includes(p)){const l=p===342?1.5:p===343?2.5:cz,t=h+a;if(t===l)return null;return B(kbMs(h,a)===(s-1)%3+1&&(s<=3?t<l:t>l))}
+  if(p===459||p===460){const t=ih+ia;if(t===cz)return null;return B(kbMs(ih,ia)===(s-1)%3+1&&(s<=3?t<cz:t>cz))}
+  if([278,279,528,529].includes(p)){const l=(p===278||p===279||!cz)?1.5:cz,ust=p===278||p===529;return B((ust?(ih+ia>l&&sh+sa>l):(ih+ia<l&&sh+sa<l))===(s===1))}
+  if(p===295)return B((ih>0&&sh>0)===(s===1));if(p===296)return B((ia>0&&sa>0)===(s===1));
+  if([410,446,447].includes(p)){const l=p===446?2.5:p===447?1.5:cz,t=h+a,kg=h>0&&a>0;if(t===l)return null;return B({1:t<l&&kg,2:t>l&&kg,3:t<l&&!kg,4:t>l&&!kg}[s])}
+  if(p===414||p===415)return B(kbMs(h,a)===Math.floor((s+1)/2)&&(h>0&&a>0)===(s%2===1));
+  if(p===416||p===417)return B(kbMs(ih,ia)===Math.floor((s+1)/2)&&(ih>0&&ia>0)===(s%2===1));
+  if(p>=530&&p<=535){const t=h+a,kz={530:1,531:1,532:3,533:3,534:2,535:2}[p],alt=[530,532,534].includes(p);return B((kbMs(h,a)===kz||(alt?t<cz:t>cz))===(s===1))}
+  if(p===584)return B((ih>ia||sh>sa)===(s===1));if(p===585)return B((ia>ih||sa>sh)===(s===1));
+  return null}
+function kyCanliDurum(x,skor,iy,dk,bitti){try{
+  const P=String(skor||'').split('-').map(Number);if(P.length!==2||P.some(isNaN))return '';const p=+x.p;
+  let ilk=false,I=null;const d=String(dk||''),iyP=iy?String(iy).split('-').map(Number):null;
+  if(d==='İY')I=P;
+  else if(!bitti&&/^\d+/.test(d)&&(parseInt(d)<=45&&!iyP)){ilk=true;I=P}
+  else I=iyP&&iyP.length===2&&!iyP.some(isNaN)?iyP:null;
+  if(KB_IY.has(p)&&!I)return '';const[h,a]=P,[ih,ia]=I||[0,0];
+  const simdi=kbSonuc(p,x.c,x.s,ih,ia,h,a);if(simdi===null||simdi===undefined)return '';
+  if(bitti)return simdi?' · <span class="ky-tt">✓ tuttu</span>':'';
+  if(!simdi)return '';
+  let kesin=true;
+  for(let a1=0;a1<=3&&kesin;a1++)for(let b1=0;b1<=3&&kesin;b1++)for(let a2=0;a2<=3&&kesin;a2++)for(let b2=0;b2<=3&&kesin;b2++){
+    if(!ilk&&(a1||b1))continue;const r=kbSonuc(p,x.c,x.s,ih+a1,ia+b1,h+a1+a2,a+b1+b2);if(r!==1)kesin=false}
+  return kesin?' · <span class="ky-tt">✓ tuttu</span>':' · <span class="ky-tt ky-ty">tutuyor</span>'}catch(e){return ''}}
 function kyMacDurum(x){if(!x.b||x.b>Date.now())return '';
   const c=canli&&canli.maclar&&canli.maclar[String(x.k)],bayat=canli&&canli.ms&&Date.now()-canli.ms>20*60000;
-  if(c&&!(bayat&&c.d!=='post')){if(c.d==='live'){const dk=String(c.dk||'');return ` · <span class="ky-cn"><i></i>${esc(dk?(/^\d+$/.test(dk)?dk+"'":dk):'canlı')} · <b>${esc(c.s||'0-0')}</b></span>`}
-    if(c.d==='post'&&c.s)return ` · <span class="ky-cn bt">MS <b>${esc(c.s)}</b>${c.iy?' (İY '+esc(c.iy)+')':''}</span>`}
+  if(c&&!(bayat&&c.d!=='post')){if(c.d==='live'){const dk=String(c.dk||'');return ` · <span class="ky-cn"><i></i>${esc(dk?(/^\d+$/.test(dk)?dk+"'":dk):'canlı')} · <b>${esc(c.s||'0-0')}</b></span>`+kyCanliDurum(x,c.s||'0-0',c.iy,dk,false)}
+    if(c.d==='post'&&c.s)return ` · <span class="ky-cn bt">MS <b>${esc(c.s)}</b>${c.iy?' (İY '+esc(c.iy)+')':''}</span>`+kyCanliDurum(x,c.s,c.iy,'MS',true)}
   const m=kyMacBul(x);if(!m||!m.mds)return x.b<Date.now()?' · <span class="ky-cn bk">başladı</span>':'';
-  if(canliMi(m)){const dk=dkY(m.mds);return ` · <span class="ky-cn"><i></i>${esc(dk?(/^\d+$/.test(String(dk))?dk+"'":dk):'canlı')} · <b>${esc(m.mds.s||'0-0')}</b></span>`}
-  if(m.mds.d==='post'&&m.mds.s)return ` · <span class="ky-cn bt">MS <b>${esc(m.mds.s)}</b>${m.mds.iy?' (İY '+esc(m.mds.iy)+')':''}</span>`;
+  if(canliMi(m)){const dk=dkY(m.mds);return ` · <span class="ky-cn"><i></i>${esc(dk?(/^\d+$/.test(String(dk))?dk+"'":dk):'canlı')} · <b>${esc(m.mds.s||'0-0')}</b></span>`+kyCanliDurum(x,m.mds.s||'0-0',m.mds.iy,String(dk||''),false)}
+  if(m.mds.d==='post'&&m.mds.s)return ` · <span class="ky-cn bt">MS <b>${esc(m.mds.s)}</b>${m.mds.iy?' (İY '+esc(m.mds.iy)+')':''}</span>`+kyCanliDurum(x,m.mds.s,m.mds.iy,'MS',true);
   return ''}
 async function kyBacakEkle(x0){const kod=+x0.k;await kyListeAl();const m=((KY.liste&&KY.liste.m)||[]).find(z=>z[0]===kod);
   if(!m||m[1]<=Date.now())return {ok:false,neden:'maç başlamış'};const d=await kyMacAl(kod,true);if(!d)return {ok:false,neden:'oranlar alınamadı'};
