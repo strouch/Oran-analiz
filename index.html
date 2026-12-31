@@ -676,7 +676,9 @@ async function al(yol){
   const r=await getir('https://api.github.com/repos/'+DEPO+'/contents/'+yol+'?ref=main&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'}});if(!r.ok)throw new Error(r.status);return await r.json();
 }
 function canliVar(){const n=Date.now();let k=false;try{k=kyCanliGerek()}catch(_){}return k||!!(veri&&(veri.maclar||[]).some(m=>m.bas&&n-m.bas<3.5*3600000&&m.bas-n<5*60000))}
+let MDS=null,mdsZ=0;async function mdsAl(){if(Date.now()-mdsZ<50000)return;mdsZ=Date.now();try{const r=await getir('https://raw.githubusercontent.com/'+DEPO+'/main/veri/mds.json?t='+Date.now());if(r.ok)MDS=await r.json()}catch(e){}}
 async function canliAl(){
+  if(typeof kyCanliGerek==='function'&&kyCanliGerek())await mdsAl();
   const u='veri/canli.json';
   try{const r=await getir('https://api.github.com/repos/'+DEPO+'/contents/'+u+'?ref=canli&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'}});if(r.ok){canli=await r.json();return}}catch(e){}
   try{const r=await getir('https://raw.githubusercontent.com/'+DEPO+'/canli/'+u+'?t='+Date.now());if(r.ok)canli=await r.json()}catch(e){}
@@ -1848,7 +1850,8 @@ function kyMacDurum(x){if(!x.b||x.b>Date.now())return '';
   const c=canli&&canli.maclar&&canli.maclar[String(x.k)],bayat=canli&&canli.ms&&Date.now()-canli.ms>20*60000;
   if(c&&!(bayat&&c.d!=='post')){if(c.d==='live'){const dk=String(c.dk||'');return ` · <span class="ky-cn"><i></i>${esc(dk?(/^\d+$/.test(dk)?dk+"'":dk):'canlı')} · <b>${esc(c.s||'0-0')}</b></span>`+kyCanliDurum(x,c.s||'0-0',c.iy,dk,false)}
     if(c.d==='post'&&c.s)return ` · <span class="ky-cn bt">MS <b>${esc(c.s)}</b>${c.iy?' (İY '+esc(c.iy)+')':''}</span>`+kyCanliDurum(x,c.s,c.iy,'MS',true)}
-  const m=kyMacBul(x);if(!m||!m.mds)return x.b<Date.now()?' · <span class="ky-cn bk">başladı</span>':'';
+  let m=kyMacBul(x);if((!m||!m.mds)&&MDS&&MDS[String(x.k)])m={bas:x.b,mds:MDS[String(x.k)]};/* 31 Ara: listede olmayan maclar Mackolik tum-mac durumundan */
+  if(!m||!m.mds)return x.b<Date.now()?' · <span class="ky-cn bk">başladı</span>':'';
   if(canliMi(m)){const dk=dkY(m.mds);return ` · <span class="ky-cn"><i></i>${esc(dk?(/^\d+$/.test(String(dk))?dk+"'":dk):'canlı')} · <b>${esc(m.mds.s||'0-0')}</b></span>`+kyCanliDurum(x,m.mds.s||'0-0',m.mds.iy,String(dk||''),false)}
   if(m.mds.d==='post'&&m.mds.s)return ` · <span class="ky-cn bt">MS <b>${esc(m.mds.s)}</b>${m.mds.iy?' (İY '+esc(m.mds.iy)+')':''}</span>`+kyCanliDurum(x,m.mds.s,m.mds.iy,'MS',true);
   return ''}
