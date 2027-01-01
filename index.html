@@ -1008,6 +1008,8 @@ function secimlerHam(m){const L=new Map();/* 15 Ara (Ersoy 'en durust en objekti
   const u=L.get('en az 4 gol (3,5 üst)'),al=L.get('en fazla 3 gol (3,5 alt)');if(u&&al){L.delete('en az 4 gol (3,5 üst)');L.delete('en fazla 3 gol (3,5 alt)')}   // celisen isaretler: ikisi de gosterilmez
   /* 14 Ara 12:41 (Ersoy '3'): %85 altindaki secimler uygulamada hic gorunmez (arka plan takibi secim_takip.py ile surer); 4,5 Alt hic gosterilmez */
   for(const x of L.values()){const q=pzOlas(m,x.ad);x.olc=q!=null;x.y=q==null?x.y0:Math.round(100*Math.min(.99,q+fdK(sKey(x.ad),q)))}
+  /* 1 Oca 2027 20:35 (Ersoy 'Ilk sik'): %75'i gecen kucuk arti kurallari kendi gercek tutma oraniyla gosterilir (4 Ara-1 Oca: MS&1,5 saglam 17 mac %82, Dep IY 0,5 Alt potansiyel 80 mac %79, Handikap ev+1 saglam 104 mac %76). secim_takip.py ayni */
+  try{const KK_={'MS & 1,5|1&Üst|sağlam':82,'Deplasman ilk yarı 0,5 gol|Alt|potansiyel':79,'Handikaplı MS (ev +1)|1|sağlam':76};for(const a of ((m.ek&&m.ek.artilar)||[])){if(a.yon!=='+')continue;const yy=KK_[a.ad+'|'+a.sec+'|'+a.guc];if(!yy)continue;const z=L.get(String(ARTI_AD[a.ad]).toLocaleLowerCase('tr'));if(z){z.y=Math.max(z.y,yy);z.s='s';z.olc=true;z.tag=z.tag||'🤝'}}}catch(e){}
   /* 21 Ara 23:50 (Ersoy 'en iyi birlesimleri sisteme al'): ARTI DESTEKLI - saglam kucuk arti + ayni yondeki secim. Yuzde DEGISMEZ (TEK KURAL); secim sağlam'a alinir ve 🤝 ile isaretlenir.
      A) Handikap ev+1 (1,00-1,30) devrede + Ev sahibi kaybetmez/kazanir: 23 Kas-21 Ara 536 secim, gosterilen %82 -> gelen %89 (iki donemde de +7)
      D) Ev kaz & 1,5U (1,00-1,30) devrede + Ev sahibi kazanir / ev gol atar + en az: 46 mac %84 -> %92; arti yokken 94 mac %84 -> %77. Kor test 22 Ara-20 Oca (uyg_ek kayit birlesim-A/D). */
