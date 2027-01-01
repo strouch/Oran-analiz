@@ -1898,7 +1898,7 @@ async function benzerAc(k){const m=veri&&veri.maclar.find(x=>String(x.kod)===k);
   if(!(v.o1&&v.ox&&v.o2)){BZ[k]={hata:'Bu maçın şu anki maç sonucu oranı yok (maç başlamış ya da Nesine\'de kapalı).'};try{ciz()}catch(_){}return}
   const org=m&&m.org&&m.org!=='lig'?(m.org==='kupa'?'kupa':'uluslararasi'):'lig';
   const q=Object.entries(v).filter(([a,b])=>b>1).map(([a,b])=>a+'='+b).join('&');
-  BZ[k]={src:'arsiv/index.html#'+q+'&org='+org+'&gomulu=1',zaman:d&&d.z?'oranlar '+new Date(d.z).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'}):''};try{ciz()}catch(_){}}
+  BZ[k]={src:'arsiv/index.html#'+q+'&org='+org+'&gomulu=1'+(m&&m.lig?'&ml='+encodeURIComponent(m.lig):''),zaman:d&&d.z?'oranlar '+new Date(d.z).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'}):''};try{ciz()}catch(_){}}
 function arsivSayfa(){return `<div class="ars-bas"><button id="geri" aria-label="Geri">‹</button><b>📚 Oran Arşivi</b></div><div class="kucuk" style="padding:0 4px 6px">Oranları yaz, arşivde benzer oranlı maçların nasıl bittiğini gör. Arşiv her sabah kendiliğinden güncellenir.</div><iframe class="arsiv-if tam" src="arsiv/index.html" title="Oran arşivi"></iframe>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-benzer]');if(b){b.disabled=true;b.textContent='Oranlar alınıyor… (ilk açılışta arşiv biraz sürer)';benzerAc(b.dataset.benzer);return}
   const a=e.target.closest('[data-arsiv]');if(a){location.hash='arsiv';window.scrollTo(0,0)}});
