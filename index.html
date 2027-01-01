@@ -435,6 +435,7 @@ body.kyfisli main{padding-bottom:150px}
 .ky-kr2>button{border:1px solid var(--cizgi);background:var(--kart2);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:800}.ky-kr2.kapali{opacity:.55}
 #kytoast{position:fixed;left:12px;right:12px;bottom:calc(140px + env(safe-area-inset-bottom));z-index:60;background:#1b2a44;color:#fff;border:1px solid #2ee68a66;border-radius:14px;padding:12px 14px;font-size:13px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;max-width:616px;margin:0 auto}
 #kytoast.on{opacity:1;transform:none;pointer-events:auto}#kytoast u{color:#4bf29c;cursor:pointer}
+.ky-ara{padding:0 0 8px}.ky-ara input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid #cbd5e1;font-size:16px;background:#fff;color:#0f172a}
 .ky-ekle{margin-left:8px;border:1px solid #2ee68a88;background:rgba(46,230,138,.12);color:#4bf29c;border-radius:99px;width:30px;height:30px;font-weight:900;font-size:16px;line-height:1;flex:none}
 .ky-ekle.ok{background:#2ee68a;color:#08101f}
 .ky-aktar{display:block;width:100%;margin-top:10px;border:0;border-radius:12px;padding:12px;font-weight:800;font-size:14px;background:linear-gradient(135deg,#17b46a,#1479c9);color:#fff}
@@ -1593,17 +1594,20 @@ function kySayfa(){
   if(KY.gor==='ark')return h+kyArkSayfa();
   if(!KY.liste)return h+'<div class="bos">Oranlar yükleniyor…</div>';
   const su=Date.now();const L=(KY.liste.m||[]).filter(m=>m[1]>su);
-  h+=`<div class="filtre ky-filtre" id="kyfiltre">${kyFiltreHtml(L)}</div><div class="kucuk" style="padding:2px 4px">Oranlar ${new Date(KY.liste.z).toTimeString().slice(0,5)} itibarıyla · yaklaşan maçlar (2 saat) ~2-3 dk, diğerleri ~10 dk'da bir yenilenir · ${L.length} maç</div><div id="kylist">${kyListeHtml(L)}</div>`;
+  h+=`<div class="ky-ara"><input id="kyara" type="search" placeholder="🔍 Takım ara" value="${esc(KY.ara||'')}" autocomplete="off" enterkeyhint="search"></div><div class="filtre ky-filtre" id="kyfiltre">${kyFiltreHtml(L)}</div><div class="kucuk" style="padding:2px 4px">Oranlar ${new Date(KY.liste.z).toTimeString().slice(0,5)} itibarıyla · yaklaşan maçlar (2 saat) ~2-3 dk, diğerleri ~10 dk'da bir yenilenir · ${L.length} maç</div><div id="kylist">${kyListeHtml(L)}</div>`;
   return h}
 /* 30 Ara 02:29 (Ersoy 'takim ya da lig arama kismini buradaki gibi butun ligler butun saatler gibi yap'): arama kutusu yerine Maclar sayfasindaki gibi iki secim kutusu */
+/* 1 Oca (Ersoy 'Takim adiyla arama olsun') */
+const kyNorm=t=>String(t||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 const kySaatAd=ms=>kyGun(ms)+' '+kySaat(ms);
 function kyFiltreHtml(L){const ligler=[...new Set(L.map(m=>m[4]||'Diğer'))].sort((a,b)=>a.localeCompare(b,'tr'));if(KY.lig&&!ligler.includes(KY.lig))KY.lig='';
   const LL=KY.lig?L.filter(m=>(m[4]||'Diğer')===KY.lig):L;const saatler=[...new Set(LL.map(m=>kySaatAd(m[1])))];if(KY.saat&&KY.saat!=='ilk11'&&KY.saat!=='kural'&&!saatler.includes(KY.saat))KY.saat='';
   return `<select id="kylig" aria-label="Lig seç"><option value="">Bütün ligler</option>${ligler.map(l=>`<option value="${esc(l)}"${l===KY.lig?' selected':''}>${esc(l)} (${L.filter(m=>(m[4]||'Diğer')===l).length})</option>`).join('')}</select><select id="kysaat" aria-label="Saat seç"><option value="">Bütün saatler</option><option value="ilk11"${KY.saat==='ilk11'?' selected':''}>✅ İlk 11 gelenler</option><option value="kural"${KY.saat==='kural'?' selected':''}>★ Sistemin seçimi olanlar</option>${saatler.map(t=>`<option value="${esc(t)}"${t===KY.saat?' selected':''}>${esc(t)}</option>`).join('')}</select><select id="kysira" aria-label="Sırala"><option value="saat"${KY.sira==='saat'?' selected':''}>⏱ Saate göre sırala</option><option value="secim"${KY.sira==='secim'?' selected':''}>★ Seçim sayısına göre (çoktan aza)</option></select>`}
 function kyListeHtml(L){
+  const aq=kyNorm(KY.ara);if(aq)L=L.filter(m=>kyNorm(m[2]+' '+m[3]).includes(aq));
   const F=L.filter(m=>(!KY.lig||(m[4]||'Diğer')===KY.lig)&&(!KY.saat||(KY.saat==='ilk11'?!!(KY.kural[m[0]]&&KY.kural[m[0]].i11):KY.saat==='kural'?!!(KY.kural[m[0]]&&KY.kural[m[0]].s.length):kySaatAd(m[1])===KY.saat)));
   if(!F.length&&(KY.saat==='ilk11'||KY.saat==='kural'))return `<div class="bos">${KY.saat==='ilk11'?'Şu an ilk 11\'i açıklanmış maç yok. İlk 11 bilgisi sadece sistemin analiz ettiği maçlar için gelir (genelde maça ~1 saat kala).':'Listede sistemin seçimi olan maç yok.'}</div>`;const q=KY.lig||KY.saat;
-  if(!F.length)return '<div class="bos">Maç bulunamadı.</div>';
+  if(!F.length)return `<div class="bos">${aq?'“'+esc(KY.ara)+'” adında takım bulunamadı.':'Maç bulunamadı.'}</div>`;
   let h='',gg='';const sec=new Set(kSlip.map(x=>x.k));
   /* 30 Ara 03:04 (Ersoy 'secim sayilarina sahip maclari en fazla secimden en aza siralayabilecegimiz bi secenek'): */
   const nS=m=>(KY.kural[m[0]]&&KY.kural[m[0]].s.length)||0;
@@ -1928,6 +1932,7 @@ document.addEventListener('click',e=>{
   const f=t.dataset.kfis;
   if(f==='ac'){KY.fis=true;kyFisCiz()}else if(f==='kapa'){KY.fis=false;kyFisCiz()}else if(f==='temizle'){kSlip=[];kyKaydet();KY.fis=false;KY.kis='';kyListeYenile();kyFisCiz()}else if(f==='kaydet')kyKaydetGonder()});
 function kyListeYenile(){const el=document.getElementById('kylist');if(el&&KY.liste){const y=window.scrollY;el.innerHTML=kyListeHtml((KY.liste.m||[]).filter(m=>m[1]>Date.now()));window.scrollTo(0,y)}const ms=document.querySelector('.ky-msj');if(ms){if(KY.msj)ms.textContent=KY.msj;else ms.remove()}else if(KY.msj&&anaS==='kyap'){const u=document.querySelector('.ky-ust');if(u)u.insertAdjacentHTML('afterend',`<div class="ky-msj">${esc(KY.msj)}</div>`)}}
+document.addEventListener('input',e=>{if(e.target.id!=='kyara')return;KY.ara=e.target.value;KY.acik=null;const L=((KY.liste&&KY.liste.m)||[]).filter(m=>m[1]>Date.now());const el=document.getElementById('kylist');if(el)el.innerHTML=kyListeHtml(L)});
 document.addEventListener('change',e=>{if(e.target.id==='kysira'){KY.sira=e.target.value;sakla('kSira',KY.sira);KY.acik=null;kyListeYenile();return}if(e.target.id==='kylig'||e.target.id==='kysaat'){if(e.target.id==='kylig'){KY.lig=e.target.value;KY.saat=''}else KY.saat=e.target.value;sakla('kLig',KY.lig);KY.acik=null;const L=((KY.liste&&KY.liste.m)||[]).filter(m=>m[1]>Date.now());const f=document.getElementById('kyfiltre');if(f)f.innerHTML=kyFiltreHtml(L);const el=document.getElementById('kylist');if(el)el.innerHTML=kyListeHtml(L)}});
 document.addEventListener('input',e=>{if(e.target.id==='kyisim')sakla('kIsim',e.target.value);else if(e.target.id==='kytutar'){sakla('kTutar',e.target.value);const f=document.querySelector('#kyfa .ky-ozet');if(f){const tu=parseFloat(e.target.value.replace(',','.'))||0,t=kyTop(kSlip);f.innerHTML=`<span>Toplam oran <b>${kyOran(t)}</b></span>${tu?`<span>Maks. kazanç <b>${(t*tu).toLocaleString('tr-TR',{maximumFractionDigits:2})} TL</b></span>`:''}`}}});
 setInterval(()=>{if(anaS==='kyap'&&!document.hidden&&!location.hash){const odak=document.activeElement&&document.activeElement.tagName==='INPUT';if(KY.gor==='ark'){kyArkAl().then(()=>{if(!odak)kyYenidenCiz()})}else{kyListeAl(true).then(()=>{if(!odak){if(KY.acik)kyMacAl(KY.acik,true).then(kyListeYenile);else kyListeYenile()}})}}},60000);
