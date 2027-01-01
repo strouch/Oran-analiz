@@ -436,7 +436,8 @@ body.kyfisli main{padding-bottom:150px}
 #kytoast{position:fixed;left:12px;right:12px;bottom:calc(140px + env(safe-area-inset-bottom));z-index:60;background:#1b2a44;color:#fff;border:1px solid #2ee68a66;border-radius:14px;padding:12px 14px;font-size:13px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;max-width:616px;margin:0 auto}
 #kytoast.on{opacity:1;transform:none;pointer-events:auto}#kytoast u{color:#4bf29c;cursor:pointer}
 #mara{flex:1 1 100%;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid #cbd5e1;font-size:16px;background:#fff;color:#0f172a;order:-1;margin-bottom:6px}
-.ky-ara{padding:0 0 8px}.ky-ara input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid #cbd5e1;font-size:16px;background:#fff;color:#0f172a}
+.ky-ara{padding:0 0 8px}
+.cl-kart .cl-p{padding:8px 0;border-top:1px solid rgba(0,0,0,.06)}.cl-pb{font-size:13px;font-weight:600;margin-bottom:6px}.cl-ps{display:flex;flex-wrap:wrap;gap:6px}.cl-o{flex:1 1 30%;min-width:84px;display:flex;flex-direction:column;align-items:center;padding:7px 4px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:12px}.cl-o b{font-size:15px}.cl-o.on{background:#19713e;color:#fff;border-color:#19713e}.cl-o:disabled{opacity:.45}.cl-kilit{background:#fff4e5;color:#7a4b00;border-radius:10px;padding:8px 10px;font-size:13px;margin:4px 0 6px}.cl-tum{width:100%;margin-top:8px;padding:9px;border-radius:10px;border:1px dashed #94a3b8;background:transparent;font-weight:600}.cl-rozet{color:#c0262d;font-weight:700}.ky-ara input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid #cbd5e1;font-size:16px;background:#fff;color:#0f172a}
 .ky-ekle{margin-left:8px;border:1px solid #2ee68a88;background:rgba(46,230,138,.12);color:#4bf29c;border-radius:99px;width:30px;height:30px;font-weight:900;font-size:16px;line-height:1;flex:none}
 .ky-ekle.ok{background:#2ee68a;color:#08101f}
 .ky-aktar{display:block;width:100%;margin-top:10px;border:0;border-radius:12px;padding:12px;font-weight:800;font-size:14px;background:linear-gradient(135deg,#17b46a,#1479c9);color:#fff}
@@ -1236,6 +1237,7 @@ function detay(m){
     try{h+=benzerKart(m)}catch(e){}
     h+=m.radarOnly?'':secimKart(m,SK);{const _x=radarBul(m);const _b=_x?biL(_x,m):[];if(_b.length)h+=biKart(_b,SK);}/* radar macinda 'saglam secim yok' yazmaz, radar secimi asagida */
     {const x=radarBul(m);/* 22 Ara (Ersoy 'hepsini duzelt'): detay karti da ana radar kartinin esikleriyle - zayif macta (3,5Ü %20 gibi) cikmaz */if(x){const kr=radarKural(x,m),gl=x.p>=(RADAR_POT?40:50)||(x.p25!=null&&x.p25>=70),al=x.p25!=null&&100-x.p25>=60;if(kr||gl||al)h+=`<div class="kart"><div class="baslik">${kr?'⭐ GOL RADARI':gl?'🎯 GOL RADARI':'🧊 GOLSÜZ RADAR (2,5 Alt)'}</div><div class="ikili"><div class="kutu"><span>3,5 Üst</span><b>%${x.p}</b></div><div class="kutu"><span>${al&&!kr&&!gl?'2,5 Alt':'2,5 Üst'}</span><b>${x.p25!=null?'%'+(al&&!kr&&!gl?100-x.p25:x.p25):'–'}</b></div></div>${(()=>{const s=radarSec(x,m);if(!s)return '';let d='';if(SK)d=isaret(s.ok(SK.e+SK.d));else if(canliMi(m)&&m.mds&&m.mds.s){const q=String(m.mds.s).split('-').map(Number);if(q.length===2&&!q.some(isNaN)){const t=q[0]+q[1],ok=s.ok(t);d=s.ad.includes('Alt')?(ok?' <span class="du e">şu an tutuyor</span>':' <span class="du h">tutmadı</span>'):(ok?' <span class="du e">✓ tuttu</span>':'')}}return `<div class="satir" style="margin-top:8px"><span><b>Radar seçimi:</b> ${esc(s.ad)}${d}</span><b>%${s.y}</b></div>`})()}</div>`}}
+    try{h+=canliBahisKart(m)}catch(e){}
     try{h+=acilisKart(m)}catch(e){}
     if(!m.secim){const GU=gucluSay(B);if(O.length)h+=`<div class="kart"><div class="baslik">ORTAK NOKTALAR</div>${O.map(o=>`<div class="satir"><span>${esc(o.ad)}${isaret(tutar(o.ad,SK))}</span><b>%${gy(m,o.ad,o.y)}</b></div>`).join('')}</div>`;
       if(Kr.length)h+=`<div class="kart"><div class="baslik">UYAN KURALLAR</div>${Kr.map(k=>`<div class="satir"><span>${esc(k.ad)}${isaret(tutar(k.ad,SK))}</span>${k.y!=null?`<b>%${gy(m,k.ad,k.y)}</b>`:''}</div>`).join('')}</div>`;}
@@ -1655,13 +1657,13 @@ function kyOpSec(v){const [k,p,c,s,a]=v.split('|');const kod=+k,pp=+p;const m=(K
 function kyFisCiz(){let f=document.getElementById('kyfis');if(!f){f=document.createElement('div');f.id='kyfis';document.body.appendChild(f)}
   if(!kSlip.length||location.hash||anaS!=='kyap'||KY.gor==='ark'){f.innerHTML='';f.className='';document.body.classList.remove('kyfisli');return}
   document.body.classList.add('kyfisli');
-  const t=kyTop(kSlip),mb=kyMbs(kSlip),eks=Math.max(0,mb-kyMacSay()),su=Date.now();const bas=kSlip.filter(x=>x.b<=su);
+  const t=kyTop(kSlip),mb=kyMbs(kSlip),eks=Math.max(0,mb-kyMacSay()),su=Date.now();const bas=kSlip.filter(x=>x.b<=su&&!x.cl);
   if(!KY.fis){f.className='kapali';f.innerHTML=`<button data-kfis="ac"><span>🎫 Kupon · ${kyKupSay()}</span><b>Oran ${kyOran(t)}</b><em>Aç ▲</em></button>`;return}
   const tu=parseFloat(String(oku('kTutar','')).replace(',','.'))||0;
   f.className='acik';
   if(!f.querySelector('#kyisim')){f.innerHTML=`<div class="ky-fb"><b>Kupon</b><button data-kfis="kapa">Kapat ▼</button></div><div id="kyfl"></div><div class="ky-fa"><label>Adın<input id="kyisim" maxlength="30" placeholder="Kuponu kim kaydediyor?" autocomplete="off"></label><label>Tutar (TL, isteğe bağlı)<input id="kytutar" inputmode="decimal" placeholder="örn. 50"></label></div><div id="kyfa"></div>`;
     f.querySelector('#kyisim').value=GIR.ad||oku('kIsim','');if(GIR.ad){f.querySelector('#kyisim').readOnly=true}f.querySelector('#kytutar').value=oku('kTutar','')}
-  f.querySelector('#kyfl').innerHTML=kSlip.map((x,i)=>`<div class="ky-fs${x.b<=su?' bas':''}"><div data-kyac="${esc(x.k)}" data-kyb="${x.b||0}"><small>${kySaat(x.b)} · ${esc(x.l||'')}</small><b>${esc(x.e)} – ${esc(x.d)}</b><span>${esc(x.t)}</span>${x.b<=su?'<em>Maç başladı, çıkar</em>':''}</div><strong>${kyOran(x.o)}</strong><button data-ksil="${i}" aria-label="Çıkar">✕</button></div>`).join('');
+  f.querySelector('#kyfl').innerHTML=kSlip.map((x,i)=>`<div class="ky-fs${x.b<=su&&!x.cl?' bas':''}"><div data-kyac="${esc(x.k)}" data-kyb="${x.b||0}"><small>${x.cl?`<span class="cl-rozet">🔴 CANLI</span> ${esc(clDkYaz(x.dk0))} · ${(x.sk0||[])[2]}-${(x.sk0||[])[3]} iken`:kySaat(x.b)+' · '+esc(x.l||'')}</small><b>${esc(x.e)} – ${esc(x.d)}</b><span>${esc(x.t)}</span>${x.b<=su&&!x.cl?'<em>Maç başladı, çıkar</em>':''}</div><strong>${kyOran(x.o)}</strong><button data-ksil="${i}" aria-label="Çıkar">✕</button></div>`).join('');
   f.querySelector('#kyfa').innerHTML=`${eks?`<div class="ky-uy">MBS kuralı nedeniyle en az ${eks} maç daha eklemelisin (en düşük maç sayısı ${mb}).</div>`:''}<div class="ky-ozet"><span>Toplam oran <b>${kyOran(t)}</b></span>${tu?`<span>Maks. kazanç <b>${(t*tu).toLocaleString('tr-TR',{maximumFractionDigits:2})} TL</b></span>`:''}</div>${KY.kis?`<div class="ky-uy">${esc(KY.kis)}</div>`:''}<div class="ky-btn"><button data-kfis="temizle" class="ky-sil">Temizle</button><button data-kfis="kaydet" class="ky-kay"${eks||bas.length||KY._kay?' disabled':''}>${KY._kay?'Kaydediliyor…':'Kuponu Kaydet'}</button></div>`}
 async function kyKaydetGonder(){
   const isim=(document.getElementById('kyisim')||{}).value||'';const tus=(document.getElementById('kytutar')||{}).value||'';
@@ -1669,13 +1671,15 @@ async function kyKaydetGonder(){
   sakla('kIsim',isim.trim());sakla('kTutar',tus);
   KY._kay=1;KY.kis='';kyFisCiz();
   let degisti=0,kapandi=0;
-  for(const x of kSlip){const d=await kyMacAl(x.k,true);const r=d&&d.o.find(y=>y[0]===x.p&&y[1]===x.c&&String(y[2])===String(x.s)&&(y[4]||'')===(x.a||''));if(!r){kapandi++;continue}if(Math.abs(r[3]-x.o)>1e-9){x.o=r[3];degisti++}}
+  if(kSlip.some(x=>x.cl)){try{await canliAl()}catch(_){}
+    for(const x of kSlip.filter(x=>x.cl)){const r=kyCanliTazeBacak(x);if(r==='kapali')kapandi++;else if(r.startsWith('kilit:')){KY._kay=0;KY.kis=`${x.e} – ${x.d}: ${r.slice(6)}`;kyKaydet();kyFisCiz();return}else if(r)degisti++}}
+  for(const x of kSlip){if(x.cl)continue;const d=await kyMacAl(x.k,true);const r=d&&d.o.find(y=>y[0]===x.p&&y[1]===x.c&&String(y[2])===String(x.s)&&(y[4]||'')===(x.a||''));if(!r){kapandi++;continue}if(Math.abs(r[3]-x.o)>1e-9){x.o=r[3];degisti++}}
   kyKaydet();
   if(kapandi){KY._kay=0;KY.kis=`${kapandi} seçimin pazarı kapanmış, onu çıkarıp tekrar dene.`;kyFisCiz();return}
   if(degisti&&!KY._onay){KY._kay=0;KY._onay=1;KY.kis=`${degisti} seçimin oranı değişti, yeni oranlar yazıldı. Kaydetmek için tekrar bas.`;kyFisCiz();return}
   KY._onay=0;
   const tu=parseFloat(String(tus).replace(',','.'));
-  const kp={v:1,kod:GIR.kod||undefined,i:(GIR.ad||isim).trim().slice(0,30),tu:isFinite(tu)&&tu>0?Math.round(tu*100)/100:null,b:kSlip.map(x=>({k:x.k,e:x.e,d:x.d,b:x.b,p:x.p,c:x.c,s:x.s,a:x.a||'',o:x.o,t:x.t}))};
+  const kp={v:1,kod:GIR.kod||undefined,i:(GIR.ad||isim).trim().slice(0,30),tu:isFinite(tu)&&tu>0?Math.round(tu*100)/100:null,b:kSlip.map(x=>Object.assign({k:x.k,e:x.e,d:x.d,b:x.b,p:x.p,c:x.c,s:x.s,a:x.a||'',o:x.o,t:x.t},x.cl?{cl:1,sk0:x.sk0,dk0:x.dk0}:{}))};
   try{const r=await fetch(KAYIT,{method:'POST',body:JSON.stringify(kp)});if(!r.ok)throw new Error(r.status);const j=await r.json();if(!j.ok)throw new Error(j.hata||'red');
     kSlip=[];kyKaydet();KY.fis=false;KY._kay=0;KY.gor='ark';sakla('kGor','ark');KY.msj='Kupon kaydedildi. Orandaş’ta herkes görüyor.';KY.az=0;kyYenidenCiz();window.scrollTo(0,0)}
   catch(e){KY._kay=0;KY.kis='Kupon gönderilemedi (internet ya da pano sorunu). Biraz sonra tekrar dene.';kyFisCiz()}}
@@ -1686,7 +1690,7 @@ function kyHaftaBas(ms){const t=new Date(ms+3*36e5);const g=(t.getUTCDay()+6)%7;
 KY.sos={takip:{},aldi:{}};KY.as=oku('kAs','akis');KY.prof='';
 function kyBen(){return GIR.ad||(KY.yon?'Ersoy':'')}
 function kyTL(v){return (v<0?'−':'')+Math.abs(v).toLocaleString('tr-TR',{maximumFractionDigits:0})+' TL'}
-function kyIst(A,ad){const x={i:ad,n:0,t:0,y:0,b:0,o:0,en:0,yat:0,kaz:0};for(const k of A){if(ad&&k.i!==ad)continue;x.n++;
+function kyIst(A,ad){const x={i:ad,n:0,t:0,y:0,b:0,o:0,en:0,yat:0,kaz:0};for(const k of A){if(ad&&k.i!==ad)continue;if(k.durum==='gecersiz')continue;x.n++;
     if(k.durum==='tuttu'){const o=k.gto||k.to;x.t++;x.o+=o;x.en=Math.max(x.en,o);if(k.tu){x.yat+=k.tu;x.kaz+=k.tu*o}}
     else if(k.durum==='yatti'){x.y++;if(k.tu)x.yat+=k.tu}else x.b++}
   x.bit=x.t+x.y;x.yz=x.bit?Math.round(100*x.t/x.bit):null;x.net=x.kaz-x.yat;return x}
@@ -1704,10 +1708,10 @@ function kyTablo(A){
   h+=`<div class="ky-tr ky-th"><span>#</span><span>İsim</span><span>Tutan</span><span>%</span><span>Oran</span><span>Kazanç</span></div>`;
   L.forEach((x,i)=>{const m=x.t?['🥇','🥈','🥉'][i]||i+1:i+1;h+=`<div class="ky-tr${i===0&&x.t?' bir':''}" data-kprof="${esc(x.i)}"><span>${m}</span><span class="ky-ti"><b>${esc(x.i)}</b><small>${x.n} kupon${x.b?` · ${x.b} bekliyor`:''}${x.y?` · ${x.y} yattı`:''}</small></span><span><b>${x.t}</b>/${x.n}</span><span>${x.yz==null?'–':'%'+x.yz}</span><span><b>${x.o?x.o.toFixed(2):'–'}</b></span><span class="${x.kaz>0?'ky-art':x.yat?'ky-eks':''}">${x.kaz>0?kyTL(x.kaz):x.yat?'−'+kyTL(x.yat):'–'}</span></div>`});
   return h+`</div>`}
-function kyKart(k){const d=new Date(k.z);const RS={tuttu:['✓','ok'],yatti:['✕','no'],iade:['↺',''],bilinmiyor:['?','']};const DU={tuttu:'TUTTU',yatti:'YATTI',bekliyor:'BEKLİYOR',belirsiz:'SONUÇ EKSİK'};
+function kyKart(k){const d=new Date(k.z);const RS={tuttu:['✓','ok'],yatti:['✕','no'],iade:['↺',''],bilinmiyor:['?','']};const DU={tuttu:'TUTTU',yatti:'YATTI',bekliyor:'BEKLİYOR',belirsiz:'SONUÇ EKSİK',gecersiz:'GEÇERSİZ'};
   const B=k.b||[],ilk=Math.min(...B.map(x=>x.b||0).filter(Boolean)),acik=B.some(x=>(x.b||0)>Date.now()),al=kyAldi(k.id),ben=kyBen(),o=k.gto||k.to;
   return `<div class="kart ky-ak ${k.durum||'bekliyor'}"><div class="ky-akb"><b class="ky-isim" data-kprof="${esc(k.i)}">${esc(k.i)}</b><span>${d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})} ${d.toTimeString().slice(0,5)}</span><em class="ky-du ${k.durum||'bekliyor'}">${DU[k.durum]||'BEKLİYOR'}</em>${KY.yon?`<button class="ky-silb" data-ksilk="${esc(k.id)}">🗑 Sil</button>`:''}</div>`+
-    B.map(x=>{const r=RS[x.r]||null;return `<div class="ky-al" data-kyac="${esc(x.k)}" data-kyb="${x.b||0}"><div><small>${x.b?kyGun(x.b)+' '+kySaat(x.b):''}${x.sk?` · Skor ${x.sk[2]}-${x.sk[3]} (İY ${x.sk[0]}-${x.sk[1]})`:kyMacDurum(x)}</small><b>${esc(x.e)} – ${esc(x.d)}</b><span>${esc(x.t)}</span></div><strong>${kyOran(x.o)}</strong><i class="${r?r[1]:''}">${r?r[0]:'•'}</i></div>`}).join('')+
+    B.map(x=>{const r=RS[x.r]||null;return `<div class="ky-al" data-kyac="${esc(x.k)}" data-kyb="${x.b||0}"><div><small>${x.b?kyGun(x.b)+' '+kySaat(x.b):''}${x.sk?` · Skor ${x.sk[2]}-${x.sk[3]} (İY ${x.sk[0]}-${x.sk[1]})`:kyMacDurum(x)}</small><b>${esc(x.e)} – ${esc(x.d)}</b><span>${x.cl?`<span class="cl-rozet">🔴 CANLI ${esc(clDkYaz(x.dk0))} · ${(x.sk0||[])[2]}-${(x.sk0||[])[3]} iken</span> `:''}${esc(x.t)}</span></div><strong>${kyOran(x.o)}</strong><i class="${r?r[1]:''}">${r?r[0]:'•'}</i></div>`}).join('')+(k.durum==='gecersiz'&&k.neden?`<div class="ky-uy">Geçersiz: ${esc(k.neden)}</div>`:'')+
     `<div class="ky-ako"><span>${B.length} maç · Oran <b>${kyOran(o)}</b></span>${k.tu?`<span>Tutar ${k.tu} TL · ${k.durum==='tuttu'?'Kazanç':'Maks.'} <b>${(k.tu*o).toLocaleString('tr-TR',{maximumFractionDigits:2})} TL</b></span>`:''}</div>`+
     `<div class="ky-sos"><span>👥 ${al.length?`<b>${al.length}</b> kişi aldı`:'Henüz alan yok'}${al.length&&al.length<=4?` <small>(${al.map(esc).join(', ')})</small>`:''}</span>${(k.durum||'bekliyor')==='bekliyor'&&ilk>Date.now()?`<span>⏳ İlk maça ${kyKalan(ilk)}</span>`:''}${kyTakipBtn(k.i)}</div>`+
     (acik?`<button class="ky-aktar" data-karkaktar="${esc(k.id)}">🎫 Bu kuponu ${al.includes(ben)?'tekrar ':''}kupona aktar${B.some(x=>(x.b||0)<=Date.now())?' (başlamamış maçlar)':''}</button>`:'')+`</div>`}
@@ -1870,8 +1874,71 @@ function kbSonuc(p,c,s,ih,ia,h,a){s=+s||0;const cz=parseFloat(c)||0,sh=h-ih,sa=a
   if(p===416||p===417)return B(kbMs(ih,ia)===Math.floor((s+1)/2)&&(ih>0&&ia>0)===(s%2===1));
   if(p>=530&&p<=535){const t=h+a,kz={530:1,531:1,532:3,533:3,534:2,535:2}[p],alt=[530,532,534].includes(p);return B((kbMs(h,a)===kz||(alt?t<cz:t>cz))===(s===1))}
   if(p===584)return B((ih>ia||sh>sa)===(s===1));if(p===585)return B((ia>ih||sa>sh)===(s===1));
+  if(p===6||p===60||p===268)return B(kbMs(h+cz,a)===s);
+  if(p===411||p===412){if(h===a)return null;return B(kbMs(h,a)===(s===1?1:3))}
+  if(p===586)return B((ih>sh?1:ih===sh?2:3)===s);if(p===587)return B((ia>sa?1:ia===sa?2:3)===s);
+  if(p===588){const f=h-a,v=f===0?7:f>0?(f>=3?1:f===2?2:3):(f===-1?4:f===-2?5:6);return B(v===s)}
+  if(p===589)return B((h>a&&a===0)===(s===1));if(p===590)return B((a>h&&h===0)===(s===1));
+  if(p===591)return B((ih>ia&&sh>sa)===(s===1));if(p===592)return B((ia>ih&&sa>sh)===(s===1));
   return null}
+/* 1 Oca 2027 (Ersoy 'Simdi sistemi canli mac oynanirken de bahis yapilabilecek hale getir' -> 'Kilit koy', 'Nesine'nin actigi hepsi'):
+   canli bahis. Oranlar PC'nin Nesine canli kaydindan (dakikada bir). Kilit: oran 2,5 dk'dan eskiyse ya da son 2 dk'da gol/kirmizi kart varsa kapali.
+   PC kupon aninda ayni kurallarla tekrar bakar; uymayan kupon 'gecersiz' olur. Korner/kart/oyuncu pazarlari yok (skordan sonuclanmaz). */
+const CLM={"41":["Gol Atacak Takım","Yalnız 1|Yalnız 2|Her İkisi|Hiçbiri"],"43":["Toplam Gol Aralığı","0-1 Gol|2-3 Gol|4-5 Gol|6+ Gol"],"44":["1. Yarı Gol Sayısı","0 Gol|1 Gol|2+ Gol"],"45":["2. Yarı Gol Sayısı","0 Gol|1 Gol|2+"],"48":["En Çok Gol Olacak Yarı","1. Y|Eşit|2. Y"],"49":["Tek/Çift","Tek|Çift"],"53":["Maç Sonucu","MS 1|MS X|MS 2"],"55":["Çifte Şans","ÇŞ 1-X|ÇŞ 1-2|ÇŞ X-2"],"56":["Kalan Süreyi Kim Kazanır?","1|X|2"],"60":["Handikaplı Maç Sonucu ({{handicap}})","HMS 1|HMS X|HMS 2"],"61":["1. Yarı Sonucu","1.Y 1|1.Y X|1.Y 2"],"62":["1. Yarı Çifte Şans","1.Y 1-X|1.Y 1-2|1.Y X-2"],"64":["2. Yarı Sonucu","2.Y 1|2.Y X|2.Y 2"],"65":["2. Yarı Çifte Şans","2.Y 1-X|2.Y 1-2|2.Y X-2"],"66":["1,5 Gol Alt/Üst","Alt|Üst"],"67":["2,5 Gol Alt/Üst","Alt|Üst"],"68":["3,5 Gol Alt/Üst","Alt|Üst"],"69":["1. Yarı 0,5 Alt/Üst","Alt|Üst"],"70":["1. Yarı 1,5 Alt/Üst","Alt|Üst"],"71":["1. Yarı 2,5 Alt/Üst","Alt|Üst"],"86":["Deplasman 1,5 Gol Alt/Üst","Alt|Üst"],"95":["Sıradaki Gol ({{handicap}}.Gol)","Ev.|Olmaz|Dep."],"108":["En Çok Gol Olacak Yarı","1. Y|Eşit|2. Y"],"109":["Tek/Çift","Tek|Çift"],"155":["{{handicap}} Gol Alt/Üst","Alt|Üst"],"156":["{{handicap}} Gol Alt/Üst","Alt|Üst"],"157":["1. Yarı {{handicap}} Alt/Üst","Alt|Üst"],"158":["1. Yarı {{handicap}} Alt/Üst","Alt|Üst"],"161":["Ev Sahibi {{handicap}} Gol Alt/Üst","Alt|Üst"],"164":["Deplasman {{handicap}} Gol Alt/Üst","Alt|Üst"],"165":["Deplasman {{handicap}} Gol Alt/Üst","Alt|Üst"],"205":["Maç Skoru","1-0|2-0|2-1|3-0|3-1|3-2|4-0|4-1|4-2|5-0|5-1|6-0|0-0|1-1|2-2|3-3|0-1|0-2|1-2|0-3|1-3|2-3|0-4|1-4|2-4|0-5|1-5|0-6|Diğer"],"206":["Maç Skoru","1-0|2-0|2-1|3-0|3-1|3-2|0-0|1-1|2-2|3-3|0-1|0-2|1-2|0-3|1-3|2-3|Diğer"],"208":["0,5 Gol Alt/Üst","Alt|Üst"],"214":["Ev Sahibi Gol Yemez","Evet|Hayır"],"215":["Deplasman Gol Yemez","Evet|Hayır"],"257":["Deplasman 0,5 Gol Alt/Üst","Alt|Üst"],"272":["Maç Sonucu ve {{handicap}} Alt/Üst","MS1 & Alt|MSX & Alt|MS2 & Alt|MS1 & Üst|MSX & Üst|MS2 & Üst"],"273":["Maç Sonucu ve {{handicap}} Alt/Üst","MS1 & Alt|MSX & Alt|MS2 & Alt|MS1 & Üst|MSX & Üst|MS2 & Üst"],"275":["Maç Skoru","1-0|2-0|2-1|3-0|3-1|3-2|4-0|4-1|4-2|5-0|5-1|6-0|0-0|1-1|2-2|3-3|0-1|0-2|1-2|0-3|1-3|2-3|0-4|1-4|2-4|0-5|1-5|0-6"],"276":["1. Yarı Skoru","1-0|2-0|2-1|0-0|1-1|2-2|0-1|0-2|1-2|Diğer"],"277":["{{handicap}} Gol Alt/Üst","Alt|Üst"],"278":["Her İki Yarıda da 1,5 Gol Üst","Evet|Hayır"],"279":["Her İki Yarıda da 1,5 Gol Alt","Evet|Hayır"],"280":["2.Yarı 0,5 Gol Alt/Üst","Alt|Üst"],"281":["2.Yarı 1,5 Gol Alt/Üst","Alt|Üst"],"282":["2.Yarı 2,5 Gol Alt/Üst","Alt|Üst"],"283":["2. Yarı {{handicap}} Alt/Üst","Alt|Üst"],"284":["Ev Sahibi 0,5 Gol Alt/Üst","Alt|Üst"],"285":["Ev Sahibi 1,5 Gol Alt/Üst","Alt|Üst"],"286":["Ev Sahibi {{handicap}} Gol Alt/Üst","Alt|Üst"],"287":["Karşılıklı Gol","Var|Yok"],"288":["1. Yarı Karşılıklı Gol","Var|Yok"],"290":["2. Yarı Karşılıklı Gol","Var|Yok"],"295":["Ev Sahibi İki Yarıda da Gol","Atar|Atamaz"],"296":["Deplasman İki Yarıda da Gol","Atar|Atamaz"],"297":["Toplam Gol Sayısı","0 Gol|1 Gol|2 Gol|3 Gol|4 Gol|5 Gol|6+ Gol"],"320":["Ev Sahibi 2,5 Gol Alt/Üst","Alt|Üst"],"321":["Ev Sahibi 3,5 Gol Alt/Üst","Alt|Üst"],"322":["Deplasman 2,5 Gol Alt/Üst","Alt|Üst"],"323":["Deplasman 3,5 Gol Alt/Üst","Alt|Üst"],"332":["1. Yarı Gol Sayısı","0 Gol|1 Gol|2 Gol|3 Gol|4+ Gol"],"342":["Maç Sonucu ve 1,5 Alt/Üst","MS1 & Alt|MSX & Alt|MS2 & Alt|MS1 & Üst|MSX & Üst|MS2 & Üst"],"343":["Maç Sonucu ve 2,5 Alt/Üst","MS1 & Alt|MSX & Alt|MS2 & Alt|MS1 & Üst|MSX & Üst|MS2 & Üst"],"410":["{{handicap}} Alt/Üst ve Karşılıklı Gol","Alt & Var|Üst & Var|Alt & Yok|Üst & Yok"],"411":["Beraberlikte İade","B.İade 1|B.İade 2"],"412":["Beraberlikte İade","B.İade 1|B.İade 2"],"413":["1.Y Kalan Süreyi Kim Kazanır?","1.Y 1|1.Y X|1.Y 2"],"414":["Maç Sonucu ve Karşılıklı Gol","MS1 & Var|MSX & Var|MS2 & Var|MS1 & Yok|MSX & Yok|MS2 & Yok"],"415":["Maç Sonucu ve Karşılıklı Gol","MS1 & Var|MSX & Var|MS2 & Var|MS1 & Yok|MSX & Yok|MS2 & Yok"],"416":["1. Yarı Sonucu ve 1. Yarı Karşılıklı Gol","1.Y 1 & Var|1.Y X & Var|1.Y 2 & Var|1.Y 1 & Yok|1.Y X & Yok|1.Y 2 & Yok"],"417":["1. Yarı Sonucu ve 1. Yarı Karşılıklı Gol","1.Y 1 & Var|1.Y X & Var|1.Y 2 & Var|1.Y 1 & Yok|1.Y X & Yok|1.Y 2 & Yok"],"446":["2,5 Alt/Üst ve Karşılıklı Gol","Alt & Var|Üst & Var|Alt & Yok|Üst & Yok"],"447":["1,5 Alt/Üst ve Karşılıklı Gol","Alt & Var|Üst & Var|Alt & Yok|Üst & Yok"],"448":["1. Yarı Skoru","1-0|2-0|2-1|0-0|1-1|2-2|0-1|0-2|1-2|Diğer"],"449":["1. Yarı Skoru","1-0|2-0|2-1|0-0|1-1|2-2|0-1|0-2|1-2|Diğer"],"453":["1. Yarı Karşılıklı Gol","Var|Yok"],"455":["Ev Sahibi 1.Y {{handicap}} Gol Alt/Üst","Alt|Üst"],"456":["Ev Sahibi 1.Y {{handicap}} Gol Alt/Üst","Alt|Üst"],"457":["Deplasman 1.Y {{handicap}} Gol Alt/Üst","Alt|Üst"],"458":["Deplasman 1.Y {{handicap}} Gol Alt/Üst","Alt|Üst"],"459":["1.Y Sonucu ve 1.Y {{handicap}} Alt/Üst","1.Y 1 & Alt|1.Y X & Alt|1.Y 2 & Alt|1.Y 1 & Üst|1.Y X & Üst|1.Y 2 & Üst"],"460":["1.Y Sonucu ve 1.Y {{handicap}} Alt/Üst","1.Y 1 & Alt|1.Y X & Alt|1.Y 2 & Alt|1.Y 1 & Üst|1.Y X & Üst|1.Y 2 & Üst"],"528":["Her İki Yarıda da {{handicap}} Alt","Evet|Hayır"],"529":["Her İki Yarı da {{handicap}} Üst","Evet|Hayır"],"530":["Ev Sahibi Kazanır veya {{handicap}} Alt Biter","Evet|Hayır"],"531":["Ev Sahibi Kazanır veya {{handicap}} Üst Biter","Evet|Hayır"],"532":["Deplasman Kazanır veya {{handicap}} Alt Biter","Evet|Hayır"],"533":["Deplasman Kazanır veya {{handicap}} Üst Biter","Evet|Hayır"],"534":["Berabere veya {{handicap}} Alt Biter","Evet|Hayır"],"535":["Berabere veya {{handicap}} Üst Biter","Evet|Hayır"],"584":["Ev Sahibi Herhangi Bir Yarıyı Kazanır","Evet|Hayır"],"585":["Deplasman Herhangi Bir Yarıyı Kazanır","Evet|Hayır"],"586":["Ev Sahibi Hangi Yarıda Daha Çok Gol Atar?","1.|Eşit|2."],"587":["Deplasman Hangi Yarıda Daha Çok Gol Atar?","1.|Eşit|2."],"588":["Hangi Takım Kaç Farkla Kazanır?","Ev. 3+|Ev. 2|Ev. 1|Dep. 1|Dep. 2|Dep. 3+|0"],"589":["Ev Sahibi Gol Yemeden Kazanır","Evet|Hayır"],"590":["Deplasman Gol Yemeden Kazanır","Evet|Hayır"],"591":["Ev Sahibi Her İki Yarıyı da Kazanır","Evet|Hayır"],"592":["Deplasman Her İki Yarıyı da Kazanır","Evet|Hayır"],"599":["2. Yarı Karşılıklı Gol","Var|Yok"],"600":["2. Yarı Karşılıklı Gol","Var|Yok"]};
+const CL_ANA=[53,55,67,66,68,287,95,61,56,60];
+function clCizgi(v){const n=+v;return Number.isInteger(n)?String(n):String(n).replace('.',',')}
+function clBaslik(mt,sov){const d=CLM[mt];if(!d)return 'Pazar '+mt;return d[0].replace('{{handicap}}',clCizgi(sov))}
+function clSecAd(mt,s){const d=CLM[mt];return d?(d[1].split('|')[s-1]||String(s)):String(s)}
+function clDkYaz(d){d=String(d||'');return /^\d+$/.test(d)?d+"'":d}
+function clDk(c){const d=String(c&&c.dk||'');if(d==='İY')return 45;const n=parseInt(d);return isNaN(n)?0:n}
+function kyCanliKilit(c){
+  if(!c||c.d!=='live')return 'Maç şu an canlı değil.';
+  if(!c.co||!c.co.length||!c.cot)return 'Bu maçta şu an açık canlı bahis yok.';
+  if(Date.now()-c.cot>150000)return 'Canlı oranlar güncelleniyor, birazdan tekrar dene.';
+  const d=String(c.dk||''),n=parseInt(d);if(n>90&&!/^90\+/.test(d))return 'Uzatmalarda canlı bahis yok.';
+  const simdi=clDk(c);
+  for(const o of (c.olay||[])){const m=parseInt(o[0]);if(isNaN(m))continue;if((o[1]==='goal'||(o[1]==='card'&&(o[2]==='rc'||o[2]==='y2c')))&&m>=simdi-2&&m<=simdi+1)return '🔒 Son 2 dakikada '+(o[1]==='goal'?'gol':'kırmızı kart')+' oldu. Oranlar yenilenince açılır.'}
+  return ''}
+function clSk0(c){const P=String(c.s||'0-0').split('-').map(Number);const h=P[0]||0,a=P[1]||0;let ih=h,ia=a;const d=String(c.dk||''),n=parseInt(d);
+  const ikinci=d==='İY'||(n>45&&!/^45\+/.test(d));
+  if(ikinci&&c.iy){const I=String(c.iy).split('-').map(Number);if(I.length===2&&!I.some(isNaN)){ih=I[0];ia=I[1]}}
+  return [ih,ia,h,a]}
+function canliBahisKart(m){try{
+  const c=canli&&canli.maclar&&canli.maclar[String(m.kod)];if(!c||c.d!=='live'||!c.co||!c.co.length)return '';
+  const kilit=kyCanliKilit(c);const sec=new Set(kSlip.filter(x=>x.cl&&String(x.k)===String(m.kod)).map(x=>x.p+'|'+(+x.c)+'|'+x.s));
+  const L=c.co.slice().sort((a,b)=>{const ia=CL_ANA.indexOf(a[0]),ib=CL_ANA.indexOf(b[0]);return (ia<0?99:ia)-(ib<0?99:ib)||a[0]-b[0]||a[1]-b[1]});
+  const ac=KY.clAc===String(m.kod);const G=ac?L:L.filter(a=>CL_ANA.includes(a[0])).slice(0,8);
+  const sat=a=>{const [mt,sov,od]=a;return `<div class="cl-p"><div class="cl-pb">${esc(clBaslik(mt,sov))}</div><div class="cl-ps">${od.map((o,i)=>{const s=i+1,on=sec.has(mt+'|'+(+sov)+'|'+s),kap=!(o>1)||!!kilit;return `<button class="cl-o${on?' on':''}" ${kap?'disabled':''} data-klive="${esc(m.kod)}|${mt}|${+sov}|${s}"><small>${esc(clSecAd(mt,s))}</small><b>${o>1?kyOran(o):'–'}</b></button>`}).join('')}</div></div>`};
+  return `<div class="kart cl-kart"><div class="baslik">🔴 CANLI BAHİS · ${esc(clDkYaz(c.dk))} · ${esc(c.s||'0-0')}</div>`+
+    (kilit?`<div class="cl-kilit">${esc(kilit)}</div>`:'')+G.map(sat).join('')+
+    (L.length>G.length||ac?`<button class="cl-tum" data-kclac="${esc(m.kod)}">${ac?'Daha az göster ▲':`Tüm canlı pazarlar (${L.length}) ▼`}</button>`:'')+`</div>`}catch(e){return ''}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kclac]');if(!b)return;KY.clAc=KY.clAc===b.dataset.kclac?'':b.dataset.kclac;try{ciz()}catch(_){}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-klive]');if(!b||b.disabled)return;const [k,mt,sov,s]=b.dataset.klive.split('|');kyCanliEkle(k,+mt,+sov,+s)});
+function kyCanliEkle(kod,mt,sov,s){
+  const c=canli&&canli.maclar&&canli.maclar[String(kod)];const kl=kyCanliKilit(c);if(kl){kyToast(esc(kl));return}
+  const a=(c.co||[]).find(z=>z[0]===mt&&+z[1]===sov);const o=a&&a[2][s-1];if(!(o>1)){kyToast('Bu seçenek şu an kapalı.');return}
+  const m=((veri&&veri.maclar)||[]).find(z=>String(z.kod)===String(kod))||{};
+  const x={k:+kod,e:m.ev||'',d:m.dep||'',b:+m.bas||0,l:m.lig||'',p:mt,c:String(sov),s,a:'',o,t:clBaslik(mt,sov)+': '+clSecAd(mt,s),cl:1,sk0:clSk0(c),dk0:String(c.dk||'')};
+  const i=kSlip.findIndex(z=>String(z.k)===String(x.k)&&+z.p===mt);
+  if(i>=0&&+kSlip[i].c===+x.c&&+kSlip[i].s===s){kSlip.splice(i,1);kyKaydet();kyToast('Canlı seçim kupondan çıkarıldı.');try{ciz()}catch(_){}return}
+  if(kSlip.length>=20&&i<0){kyToast('Bir kupona en fazla 20 seçim eklenebilir.');return}
+  if(i>=0)kSlip[i]=x;else kSlip.push(x);kyKaydet();
+  kyToast(`🔴 Canlı seçim kupona eklendi · ${esc(x.t)} · ${kyOran(o)}<br><small>Kupon Yap ekranından kaydet.</small>`);try{ciz()}catch(_){}}
+function kyCanliTazeBacak(x){
+  const c=canli&&canli.maclar&&canli.maclar[String(x.k)];const kl=kyCanliKilit(c);if(kl)return 'kilit:'+kl;
+  const a=(c.co||[]).find(z=>z[0]===+x.p&&+z[1]===+x.c);const o=a&&a[2][x.s-1];if(!(o>1))return 'kapali';
+  const sk=clSk0(c);let d='';if(sk.join()!==(x.sk0||[]).join()){x.sk0=sk;x.dk0=String(c.dk||'');d='degisti'}
+  if(Math.abs(o-x.o)>1e-9){x.o=o;d='degisti'}return d}
+function kyCanliOzel(x,skor,iy,bitti){try{const p=+x.p,s=+x.s,P=String(skor).split('-').map(Number),h=P[0],a=P[1],h0=+x.sk0[2],a0=+x.sk0[3];
+  const ok=' · <span class="ky-tt">✓ tuttu</span>',no=' · <span class="ky-tt ky-yt">✗ yattı</span>',ty=' · <span class="ky-tt ky-ty">tutuyor</span>';
+  if(p===56){const r=kbMs(h-h0,a-a0)===s;return bitti?(r?ok:no):(r?ty:'')}
+  if(p===413){const I=iy?String(iy).split('-').map(Number):null;if(I&&I.length===2&&!I.some(isNaN))return kbMs(I[0]-h0,I[1]-a0)===s?ok:no;return kbMs(h-h0,a-a0)===s?ty:''}
+  if(p===95){const n=Math.round(+x.c);if(h+a<n)return bitti?(s===2?ok:no):'';const c=canli&&canli.maclar&&canli.maclar[String(x.k)];
+    const G=((c&&c.olay)||[]).filter(o=>o[1]==='goal'&&parseInt(o[0])<=90&&(o[3]==='home'||o[3]==='away')).map(o=>o[3]);
+    if(G.length<n)return '';return (s===(G[n-1]==='home'?1:3))?ok:no}
+  return ''}catch(e){return ''}}
 function kyCanliDurum(x,skor,iy,dk,bitti){try{
+  if(x.cl&&[56,413,95].includes(+x.p))return kyCanliOzel(x,skor,iy,bitti);
   const P=String(skor||'').split('-').map(Number);if(P.length!==2||P.some(isNaN))return '';const p=+x.p;
   let ilk=false,I=null;const d=String(dk||''),iyP=iy?String(iy).split('-').map(Number):null;
   if(d==='İY')I=P;
