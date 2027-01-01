@@ -434,7 +434,7 @@ body.kyfisli main{padding-bottom:150px}
 .ky-bd{position:relative}.ky-bdx{margin-left:auto;border:0;background:transparent;color:var(--sonuk);font-size:15px;padding:2px 6px}
 .ky-boz b.ty{color:#1479c9}.oz-geri{font-style:normal;color:var(--turuncu);font-weight:800}
 .ky-sec3{display:flex;gap:6px;margin:4px 0 8px}.ky-sec3 select{flex:1 1 0;min-width:0;border:1px solid var(--cizgi);background:var(--kart2);color:var(--acik);font:inherit;font-size:13px;font-weight:700;padding:8px 6px;border-radius:99px}
-.ch.radar-b{background:var(--kart2)!important;color:var(--acik)!important}.dg-kart{padding:0;overflow:hidden}.dg-bas{font-size:13px;font-weight:800;padding:10px 12px;border-bottom:1px solid var(--cizgi)}.dg-mac{padding:10px 12px;border-bottom:1px solid var(--cizgi)}.dg-mac:last-child{border-bottom:0}
+.ch.radar-b{background:var(--kart2)!important;color:var(--acik)!important}.dg-ek{display:inline-flex;align-items:center;justify-content:center;width:26px!important;height:26px!important;margin:0 6px 0 -2px!important;font-size:14px!important;cursor:pointer}.dg-kart{padding:0;overflow:hidden}.dg-bas{font-size:13px;font-weight:800;padding:10px 12px;border-bottom:1px solid var(--cizgi)}.dg-mac{padding:10px 12px;border-bottom:1px solid var(--cizgi)}.dg-mac:last-child{border-bottom:0}
 .ky-sos{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-top:8px;font-size:12px;color:var(--sonuk)}.ky-sos b{color:var(--yazi)}.ky-sos small{font-size:11px}
 .ky-tkp{margin-left:auto;border:1px solid #1479c9;background:transparent;color:#5fb0ff;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:800;min-height:32px}.ky-tkp.on{background:#1479c9;color:#fff}
 .ky-gz{font-size:12px;font-weight:900;color:#ffc857;letter-spacing:.5px;padding:6px 4px 0}
@@ -1059,7 +1059,8 @@ function digerSat(m){const S=skorlar(m);const cl=canliMi(m);const v=(m.secim||[]
 function digerDurum(d){const L=((veri&&veri.diger)||[]).filter(m=>(m.secim||[]).length&&mAra(m)&&(!fLig||m.lig===fLig));return L.filter(m=>d==='biten'?bitti(m):d==='canli'?(canliMi(m)&&!bitti(m)):(!bitti(m)&&!canliMi(m)))}
 function digerRow(m){const S=skorlar(m),cl=canliMi(m);
   const sag=cl?`<span class="rozet canli"><i class="nabiz"></i>${esc(m.mds.s||'0-0')} · ${esc(dkY(m.mds)||'canlı')}</span>`:S?`<span class="rozet">MS ${S.e}-${S.d}</span>`:'';
-  const ch=(m.secim||[]).map(x=>`<span class="ch ${secTur(x[0])}">${esc(x[0])} <b>%${x[1]}</b>${S?isaret(tutar(x[0],S)):canliDurum(x[0],m)}</span>`).join('');
+  const ac=!S&&!cl&&m.bas>Date.now();/* 1 Oca 20:10 (Ersoy 'kucuk + lar ne oldu'): eski Diger ligler kartindaki kupona ekle dugmeleri geri */
+  const ch=(m.secim||[]).map(x=>`<span class="ch ${secTur(x[0])}">${esc(x[0])} <b>%${x[1]}</b>${S?isaret(tutar(x[0],S)):canliDurum(x[0],m)}</span>${ac&&KYPAZ[x[0]]?`<span class="ky-ekle dg-ek" role="button" data-kyek="${esc(m.kod)}" data-ad="${esc(x[0])}" aria-label="Kupona ekle">＋</span>`:''}`).join('');
   return `<div class="mac" style="cursor:default"><span class="takimlar"><span><i class="tn" style="background:${forma(m.ev)}"></i>${esc(m.ev)}</span><span><i class="tn" style="background:${forma(m.dep)}"></i>${esc(m.dep)}</span></span><span class="sag">${sag}</span><span class="chipsw"><span class="chips">${ch}</span></span></div>`}
 const dgIsa=L=>L.map(m=>{m._dg=1;return m});
 function digerKart(){const L=((veri&&veri.diger)||[]).filter(mAra);if(!L.length)return '';
