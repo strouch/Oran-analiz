@@ -433,6 +433,7 @@ body.kyfisli main{padding-bottom:150px}
 .ky-tabac{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;font-size:12px;font-weight:800;color:var(--sonuk);padding:8px 0 2px}
 .ky-bd{position:relative}.ky-bdx{margin-left:auto;border:0;background:transparent;color:var(--sonuk);font-size:15px;padding:2px 6px}
 .ky-boz b.ty{color:#1479c9}.oz-geri{font-style:normal;color:var(--turuncu);font-weight:800}
+.ky-sec3{display:flex;gap:6px;margin:4px 0 8px}.ky-sec3 select{flex:1 1 0;min-width:0;border:1px solid var(--cizgi);background:var(--kart2);color:var(--acik);font:inherit;font-size:13px;font-weight:700;padding:8px 6px;border-radius:99px}
 .ky-sos{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-top:8px;font-size:12px;color:var(--sonuk)}.ky-sos b{color:var(--yazi)}.ky-sos small{font-size:11px}
 .ky-tkp{margin-left:auto;border:1px solid #1479c9;background:transparent;color:#5fb0ff;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:800;min-height:32px}.ky-tkp.on{background:#1479c9;color:#fff}
 .ky-gz{font-size:12px;font-weight:900;color:#ffc857;letter-spacing:.5px;padding:6px 4px 0}
@@ -1744,6 +1745,7 @@ function kyDfSatir(){return `<div class="ky-kat">${KYDF.map(([k,a])=>`<button da
 function kyDf(L){if(!KY.df)return L;if(KY.df==='dev')return L.filter(k=>!['tuttu','yatti','gecersiz'].includes(k.durum));return L.filter(k=>k.durum===KY.df)}
 function kyBacakOzet(B){if(B.length<2)return '';let t=0,y=0,ty=0,b=0;for(const x of B){if(x.r==='tuttu')t++;else if(x.r==='yatti')y++;else if(x.r==='iade')continue;else{let d='';try{d=kyMacDurum(x)||''}catch(_){}if(/ky-yt/.test(d))y++;else if(/✓ tuttu/.test(d))t++;else if(/ky-ty/.test(d))ty++;else b++}}if(!t&&!y&&!ty)return '';const P=[];if(t)P.push(`<b class="ok">${t} tuttu</b>`);if(ty)P.push(`<b class="ty">${ty} tutuyor</b>`);if(y)P.push(`<b class="no">${y} yattı</b>`);if(b)P.push(`${b} bekliyor`);return `<span class="ky-boz">${P.join(' · ')}</span>`}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-ktabac],[data-kbdgiz],#kysecdug');if(a){e.stopPropagation();if(a.dataset.ktabac)KY.tabAc=!KY.tabAc;else if(a.dataset.kbdgiz)sakla('kBdGiz','1');else{KY.saat=KY.saat==='kural'?'':'kural';KY.acik=null}kyYenidenCiz();return}},true);
+document.addEventListener('change',e=>{const id=e.target.id;if(id==='kykisi')KY.fi=e.target.value;else if(id==='kytgs')KY.tg=e.target.value;else if(id==='kydfs')KY.df=e.target.value;else return;kyYenidenCiz()});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-kdf]');if(!t)return;e.stopPropagation();KY.df=t.dataset.kdf;kyYenidenCiz()},true);
 function kyKart(k){const d=new Date(k.z);const RS={tuttu:['✓','ok'],yatti:['✕','no'],iade:['↺',''],bilinmiyor:['?','']};const DU={tuttu:'TUTTU',yatti:'YATTI',bekliyor:'BEKLİYOR',belirsiz:'SONUÇ EKSİK',gecersiz:'GEÇERSİZ'};
   const B=k.b||[],ilk=Math.min(...B.map(x=>x.b||0).filter(Boolean)),acik=B.some(x=>(x.b||0)>Date.now()),al=kyAldi(k.id),ben=kyBen(),o=k.gto||k.to;
@@ -1780,7 +1782,10 @@ function kyGunFiltre(L){const bg=kyTG(Date.now());const eski=L.filter(k=>kyTG(k.
   const F=KY.tg?L.filter(k=>kyTG(k.z)===KY.tg):L.filter(k=>!es.has(k));
   const ad=g=>new Date(g+'T12:00:00Z').toLocaleDateString('tr-TR',{day:'numeric',month:'long',timeZone:'UTC'});
   const sat=gunler.length?`<div class="ky-kat">${['',...gunler].map(g=>`<button data-ktg="${g}" class="${(KY.tg||'')===g?'on':''}">${g?'📅 '+ad(g):'Bugün'}</button>`).join('')}</div>`:'';
-  return {F,sat}}
+  /* 1 Oca 2027 19:05 (Ersoy 'Cevir'): isim / gun / durum tek satirda acilir menu */
+  const sel=`<select id="kytgs" aria-label="Gün">${['',...gunler].map(g=>`<option value="${g}"${(KY.tg||'')===g?' selected':''}>${g?'📅 '+ad(g):'📅 Bugün'}</option>`).join('')}</select>`;
+  return {F,sat,sel}}
+function kyDfSel(){return `<select id="kydfs" aria-label="Durum">${KYDF.map(([k,a])=>`<option value="${k}"${KY.df===k?' selected':''}>${k?a:'Durum: hepsi'}</option>`).join('')}</select>`}
 function kyArkSayfa(){
   const A=kyArkListe();setTimeout(kyCanliTazele,0);const S=[['akis','Akış'],['takip','Takip ettiklerim'],['kupondas','Kupondaşlar'],['k10','Kazanan 10']];
   let h=`<div class="ky-kat">${S.map(([k,a])=>`<button data-kas="${k}" class="${(KY.as===k||(KY.as==='profil'&&KY.asOnce===k))?'on':''}">${a}</button>`).join('')}</div>`;h+=kyBdHtml();if((KY.as==='akis'||KY.as==='takip')&&kyCanliGerek())h+=canliGunc();
@@ -1791,11 +1796,10 @@ function kyArkSayfa(){
   else if(KY.as==='takip'){const T=kyTakipEttiklerim();
     if(!kyBen())h+='<div class="bos">Takip için uygulamaya kendi giriş kodunla girmiş olman gerekir.</div>';
     else if(!T.length)h+='<div class="bos">Henüz kimseyi takip etmiyorsun. <u data-kas="kupondas">Kupondaşlar</u> bölümünden takip edebilirsin.</div>';
-    else{const G=kyGunFiltre(A.filter(k=>T.includes(k.i)));h+=G.sat+kyDfSatir();const F=kyDf(G.F);h+=F.length?F.slice(0,150).map(kyKart).join(''):'<div class="bos">Takip ettiklerinin bugün kuponu yok.</div>'}}
+    else{const G=kyGunFiltre(A.filter(k=>T.includes(k.i)));h+=`<div class="ky-sec3">${G.sel}${kyDfSel()}</div>`;const F=kyDf(G.F);h+=F.length?F.slice(0,150).map(kyKart).join(''):'<div class="bos">Takip ettiklerinin bugün kuponu yok.</div>'}}
   else{const GF=kyGunFiltre(A);const g=KY.tg?null:kyGozde(GF.F);if(g)h+=`<div class="ky-gz">⭐ GÜNÜN GÖZDE KUPONU</div>`+kyKart(g);
     h+=kyTablo(A);const isimler=[...new Set(A.map(k=>k.i))];const fi=KY.fi&&isimler.includes(KY.fi)?KY.fi:'';
-    h+=`<div class="ky-kat">${['',...isimler].map(n=>`<button data-kfi="${esc(n)}" class="${n===fi?'on':''}">${n?esc(n):'Hepsi'}</button>`).join('')}</div>`;
-    h+=GF.sat+kyDfSatir();const F=kyDf(fi?GF.F.filter(k=>k.i===fi):GF.F);const bt=F.filter(k=>k.durum==='tuttu'||k.durum==='yatti');
+    h+=`<div class="ky-sec3"><select id="kykisi" aria-label="Kişi"><option value="">👤 Herkes</option>${isimler.map(n=>`<option value="${esc(n)}"${n===fi?' selected':''}>${esc(n)}</option>`).join('')}</select>${GF.sel}${kyDfSel()}</div>`;const F=kyDf(fi?GF.F.filter(k=>k.i===fi):GF.F);const bt=F.filter(k=>k.durum==='tuttu'||k.durum==='yatti');
     if(bt.length)h+=`<div class="kucuk" style="padding:0 4px">${fi?esc(fi)+': ':''}Biten ${bt.length} kuponun ${bt.filter(k=>k.durum==='tuttu').length} tanesi tuttu</div>`;
     h+=F.length?F.slice(0,150).map(kyKart).join(''):'<div class="bos">Bugün henüz kupon yok.</div>'}
   h+=kyYonHtml()+kyKodHtml();
