@@ -690,6 +690,7 @@ html.acik .ky-al span.ky-cn{color:#dc2626!important;font-size:12px}html.acik .ky
 .nb-pz{display:flex;gap:8px;background:var(--kart);border-bottom:1px solid var(--cizgi);padding:8px 4px}.nb-pt{width:108px;flex:none;font-size:12.5px;font-weight:700;padding-top:15px;line-height:1.25}.nb-pt .ky-mbs{display:inline-block;margin:3px 0 0}.nb-pz .nb-od{flex:1;min-width:0}
 .nb-akb{display:flex;align-items:center;gap:10px}.nb-av{width:34px;height:34px;border-radius:50%;background:#1e2a4a;color:#fff!important;font-size:15px!important;display:flex;align-items:center;justify-content:center;font-weight:900;flex:none;cursor:pointer}.nb-ai{flex:1;min-width:0;display:flex;flex-direction:column}.nb-ai span{font-size:11.5px;color:var(--sonuk)}
 .nb-kozet{display:grid;grid-template-columns:repeat(4,1fr);background:var(--kart2);border-radius:8px;padding:7px 4px;text-align:center;margin:8px 0 4px}.nb-kozet small{display:block;color:var(--sonuk);font-size:10.5px}.nb-kozet b{font-size:13px}
+.nb-ust2{border-radius:10px;margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -1279,6 +1280,7 @@ function detay(m){
   if({Form:1,Eksikler:1,Olaylar:1}[sekme])sekme={Form:'Takımlar',Eksikler:'Kadro',Olaylar:'Sonuç'}[sekme];
   const olayVar=m.olay&&(m.olay.olay||[]).length;const sek=m.radarOnly?(m.cn?['Canlı','Analiz']:['Analiz']):(m.cn?['Canlı']:[]).concat(['Analiz','Takımlar','Oranlar','Kadro']).concat(m.sonuc||(!m.cn&&olayVar)?['Sonuç']:[]);
   if(!sek.includes(sekme))sekme='Analiz';
+  if(!m.radarOnly&&(+m.bas||0)>Date.now())h+=`<div class="nb-dtab nb-ust2"><button data-kyoran="${esc(String(m.kod))}">Oranlar</button><span class="on">Analiz</span></div>`;
   h+=`<div class="sekmeler">${sek.map(s=>`<button class="sekme${s===sekme?' sec':''}" data-sekme="${s}">${s}</button>`).join('')}</div>`;
   const bolum=ad=>{
   if(ad==='Canlı'&&m.cn){
@@ -1942,7 +1944,7 @@ if(/[?&]orandas=1/.test(location.search)){bdOrandasAc();try{history.replaceState
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.orandas){bdOrandasAc();try{ciz()}catch(_){}window.scrollTo(0,0)}});
 
 /* 30 Ara 18:58 (Ersoy 'Kupona koyulan maclarin da tiklaninca analiz sayfasi acilsin'): kupon bacagina dokununca mac analizi */
-async function kyAnalizAc(kod,b){kod=String(kod);const g=+b?new Date(+b+3*36e5).toISOString().slice(0,10):gun;
+async function kyAnalizAc(kod,b){kod=String(kod);KY._anzDen=anaS==='kyap'&&KY.acik===+kod?+kod:0;const g=+b?new Date(+b+3*36e5).toISOString().slice(0,10):gun;
   if(!GV[g]){try{GV[g]=await al('veri/'+g+'.json')}catch(e){}}
   const v=GV[g];const mm=v&&(v.maclar||[]).find(x=>String(x.kod)===kod&&!x.radarOnly);
   if(!mm){kyToast('Bu maçın analiz sayfası yok (sistemin takip etmediği bir lig).');return}
@@ -2178,11 +2180,11 @@ document.addEventListener('click',e=>{
   if(t.dataset.ksilk){kySil(t.dataset.ksilk,t);return}
   if(t.dataset.khafta){KY.hafta=t.dataset.khafta;kyYenidenCiz();return}
   if(t.dataset.kgor){KY.gor=t.dataset.kgor;sakla('kGor',KY.gor);KY.msj='';if(KY.gor==='ark')KY.az=0;else kyListeAl(true).then(kyYenidenCiz);kyYenidenCiz();return}
-  if(t.dataset.kmac){const k=+t.dataset.kmac;KY._y=window.scrollY;KY.acik=k;KY.sek='Genel';KY.aco=false;KY.msj='';kyYenidenCiz();window.scrollTo(0,0);return}
+  if(t.dataset.kmac){const k=+t.dataset.kmac;KY._y=window.scrollY;KY.acik=k;KY.sek='Genel';KY.aco=false;KY.msj='';gcIt();kyYenidenCiz();window.scrollTo(0,0);return}
   if(t.dataset.kkat){KY.sek=t.dataset.kkat;kyListeYenile();return}
   if(t.dataset.kog){KY.og=t.dataset.kog;sakla('kOg',KY.og);const o=document.getElementById('kyog');if(o)o.innerHTML=kyOgHtml();kyListeYenile();return}
   if(t.dataset.klo){kyListeSec(t.dataset.klo);return}
-  if(t.dataset.kgeri){KY.acik=null;kyYenidenCiz();setTimeout(()=>window.scrollTo(0,KY._y||0),30);return}
+  if(t.dataset.kgeri){if(history.state&&history.state.nv&&history.state.k)history.back();else{KY.acik=null;kyYenidenCiz();setTimeout(()=>window.scrollTo(0,KY._y||0),30)}return}
   if(t.dataset.kbol!==undefined){const b=+t.dataset.kbol;KY.kap[b]=!KY.kap[b];kyListeYenile();return}
   if(t.dataset.ktog!==undefined){KY.aco=t.dataset.ktog==='1';kyListeYenile();return}
   if(t.dataset.kop){kyOpSec(t.dataset.kop);kyListeYenile();kyFisCiz();return}
@@ -2221,6 +2223,16 @@ document.addEventListener('click',async e=>{
     if(n){KY.fis=true;KY.gor='yap';sakla('kGor','yap');const nb=document.querySelector('[data-nav="kyap"]');if(nb)nb.click();setTimeout(kyFisCiz,300)}
     kyToast(`${n} maç kupona aktarıldı${H.length?'<br>Aktarılamayan: '+H.join('<br>'):''}`);return}
   if(e.target.closest('[data-kygit]')){KY.fis=true;KY.gor='yap';sakla('kGor','yap');const nb=document.querySelector('[data-nav="kyap"]');if(nb)nb.click();setTimeout(kyFisCiz,300)}},true);
+/* 2 Oca (Ersoy 'Telefonun geri tusuna basinca direk uygulamadan cikiyo'): sayfa gecisleri telefonun geri tusuyla geri gelir */
+function gcDurum(){return {nv:1,a:anaS,g:KY.gor,k:KY.acik||0}}
+function gcIt(){try{history.pushState(gcDurum(),'',location.pathname+location.search)}catch(_){}}
+try{if(!location.hash&&!(history.state&&history.state.nv))history.replaceState(gcDurum(),'',location.pathname+location.search)}catch(_){}
+window.addEventListener('popstate',e=>{if(location.hash)return;const st=e.state;if(!st||!st.nv)return;
+  const y=st.k?0:(st.a==='kyap'&&!st.k&&KY.acik?KY._y||0:0);anaS=st.a;sakla('anaS',anaS);KY.gor=st.g||'yap';sakla('kGor',KY.gor);KY.acik=st.k||null;if(KY.acik){KY.sek='Genel';KY.aco=false}
+  try{ciz()}catch(_){}try{navCiz()}catch(_){}setTimeout(()=>window.scrollTo(0,y),30)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kyoran]');if(!b)return;e.preventDefault();e.stopPropagation();const k=+b.dataset.kyoran;
+  if(KY._anzDen===k&&anaS==='kyap'&&KY.acik===k){history.back();return}
+  anaS='kyap';sakla('anaS',anaS);KY.gor='yap';sakla('kGor','yap');KY.acik=k;KY.sek='Genel';KY.aco=false;location.hash='';window.scrollTo(0,0)},true);
 function navCiz(){let n=document.getElementById('altnav');if(!n){n=document.createElement('nav');n.id='altnav';document.body.appendChild(n)}
   /* 30 Ara 19:08 (Ersoy 'Tasarimi uygula'): 5 tus - Ozet, Maclar, ortada buyuk + Kupon Yap, Kuponlar, Orandas. Radar Maclar'in icinde, Saglik sag ustte */
   const h=location.hash,ak=h==='#saglik'||h==='#arsiv'?'':anaS==='kyap'?(KY.gor==='ark'?'orandas':'kyap'):anaS==='radar'?'maclar':anaS;
@@ -2233,7 +2245,7 @@ function kSeritCiz(){let f=document.getElementById('kserit');if(!f){f=document.c
   if(!goster){f.innerHTML='';f.className='';document.body.classList.remove('seritli');return}
   document.body.classList.add('seritli');const t=kyTop(kSlip);
   f.className='on';f.innerHTML=`<div><small>KUPONUN</small><b>${kyKupSay()} · oran ${kyOran(t)}</b></div><button data-nav="kyap">Kupona git ›</button>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b){let k=b.dataset.nav;if(k==='saglik'){location.hash='saglik';window.scrollTo(0,0);return}if(k==='orandas'){KY.gor='ark';sakla('kGor','ark');KY.az=0;k='kyap'}else if(k==='kyap'){KY.gor='yap';sakla('kGor','yap');if(kSlip.length)KY.fis=true}else if(k==='maclar'&&anaS==='maclar'&&['radar','diger'].includes(aSek)){aSek='oyn';sakla('aSek',aSek)}anaS=k;sakla('anaS',anaS);if(location.hash)location.hash='';else{try{ciz()}catch(_){}}window.scrollTo(0,0);return}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b){let k=b.dataset.nav;if(k==='saglik'){location.hash='saglik';window.scrollTo(0,0);return}if(k==='orandas'){KY.gor='ark';sakla('kGor','ark');KY.az=0;k='kyap'}else if(k==='kyap'){KY.gor='yap';sakla('kGor','yap');if(kSlip.length)KY.fis=true}else if(k==='maclar'&&anaS==='maclar'&&['radar','diger'].includes(aSek)){aSek='oyn';sakla('aSek',aSek)}const once=anaS+'|'+KY.gor+'|'+(KY.acik||0);anaS=k;sakla('anaS',anaS);if(k==='kyap')KY.acik=null;if(location.hash)location.hash='';else{if(once!==anaS+'|'+KY.gor+'|0')gcIt();try{ciz()}catch(_){}}window.scrollTo(0,0);return}
   const f=e.target.closest('[data-foz]');if(f){fOz=fOz===f.dataset.foz&&f.dataset.foz!=='tum'?'tum':f.dataset.foz;sakla('fOz',fOz);try{ciz()}catch(_){}const L=document.getElementById('ozliste');if(L&&f.closest('.oz3'))L.scrollIntoView({behavior:'smooth',block:'start'})}});
 function ciz(){if(typeof kyYaziyor==='function'&&kyYaziyor()){KY._bekCiz=1;return}
   if(anaS==='kyap'&&!location.hash&&document.activeElement&&document.activeElement.id==='kyara')return;
