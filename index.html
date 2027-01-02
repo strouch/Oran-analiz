@@ -1744,7 +1744,7 @@ const KYSIRA=[/^Maç Sonucu$/,/^Çifte Şans$/,/^Handikaplı Maç/,/^İlk Yarı\
 function kySira(p){const n=((PZ[p]||[''])[0])||'';const i=KYSIRA.findIndex(r=>r.test(n));return i<0?99:i}
 function kyDetayHtml(m){
   const d=KY.mac[m[0]];const x=KY.kural[m[0]];
-  let h=`<div class="nb-dbas"><button class="nb-geri" data-kgeri="1">‹ Bülten</button><small>${esc(kyGun(m[1]))} ${kySaat(m[1])} · ${esc(m[4]||'')}</small><b>${esc(m[2])} - ${esc(m[3])}</b></div><div class="nb-dtab"><span class="on">Oranlar</span><button data-kmkanaliz="${m[0]}" data-kmkb="${m[1]}">Analiz</button></div>`;
+  let h=`<div class="nb-dbas"><button class="nb-geri" data-kgeri="1">‹ Bülten</button><small>${esc(kyGun(m[1]))} ${kySaat(m[1])} · ${esc(m[4]||'')}</small><b>${esc(m[2])} - ${esc(m[3])}</b></div><div class="nb-dtab"><span class="on">Oranlar</span>${x&&x.p?`<button data-kmkanaliz="${m[0]}" data-kmkb="${m[1]}">Analiz</button>`:''}</div>`;
   if(x&&(x.p||x.s.length||x.i11)){h+=`<div class="nb-san"><div class="nb-sab"><b>Sistem analizi</b>${x.sk&&x.sk[0]?`<span>Tahmini skor <b>${esc(x.sk[0])}</b>${x.sk.slice(1,3).map(z=>' · '+esc(z)).join('')}</span>`:''}</div>`;
     if(x.p)h+=`<div class="nb-sp"><div><small>Ev sahibi</small><b>%${Math.round(x.p[0]*100)}</b></div><div><small>Beraberlik</small><b>%${Math.round(x.p[1]*100)}</b></div><div><small>Deplasman</small><b>%${Math.round(x.p[2]*100)}</b></div></div>`;
     if(x.i11)h+='<div class="nb-ssc">✅ İlk 11 açıklandı</div>';
