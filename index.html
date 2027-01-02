@@ -801,7 +801,7 @@ async function _yukle(sessiz){
       veri=c&&c.gun===g0?c:{gun:g0,maclar:[]}}}
   try{radarEkle(veri)}catch(e){}
   kupon=null;try{kupon=await al('veri/kupon_'+gun+'.json')}catch(e){}
-  gkupon=null;try{gkupon=await al('veri/gkupon_'+gun+'.json');if(gkupon&&gkupon.kuponlar)gkupon.kuponlar=gkupon.kuponlar.filter(k=>String(k.anahtar||k.hedef)==='2')}catch(e){}   /* 2 Oca: sadece 2'lik (Ersoy) */
+  gkupon=null;try{gkupon=await al('veri/gkupon_'+gun+'.json');if(gkupon&&gkupon.kuponlar)gkupon.kuponlar=gkupon.kuponlar.filter(k=>String(k.anahtar||k.hedef)==='2'||String(k.anahtar||'').startsWith('ev1x'))}catch(e){}   /* 2 Oca: sadece 2'lik + hafif favori ev 1-X (Ersoy) */
   if(!saglik||Date.now()-(saglik._t||0)>3600000){try{saglik=await al('veri/saglik.json');saglik._t=Date.now()}catch(e){}}
   if(!ACZ||Date.now()-(ACZ._t||0)>1800000){try{ACZ=await al('veri/acilis_cizgi.json');ACZ._t=Date.now()}catch(e){}}
   if(gun===yerel(new Date())&&!canli)await canliAl();
