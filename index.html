@@ -1280,7 +1280,8 @@ function detay(m){
   if({Form:1,Eksikler:1,Olaylar:1}[sekme])sekme={Form:'Takımlar',Eksikler:'Kadro',Olaylar:'Sonuç'}[sekme];
   const olayVar=m.olay&&(m.olay.olay||[]).length;const sek=m.radarOnly?(m.cn?['Canlı','Analiz']:['Analiz']):(m.cn?['Canlı']:[]).concat(['Analiz','Takımlar','Oranlar','Kadro']).concat(m.sonuc||(!m.cn&&olayVar)?['Sonuç']:[]);
   if(!sek.includes(sekme))sekme='Analiz';
-  if(!m.radarOnly&&(+m.bas||0)>Date.now())h+=`<div class="nb-dtab nb-ust2"><button data-kyoran="${esc(String(m.kod))}">Oranlar</button><span class="on">Analiz</span></div>`;
+  /* 2 Oca (Ersoy 'Buraya koy dedim'): benzer maclar dugmesi sekmelerin ustunde */
+  if(!m.radarOnly){try{h+=benzerKart(m)}catch(e){}}
   h+=`<div class="sekmeler">${sek.map(s=>`<button class="sekme${s===sekme?' sec':''}" data-sekme="${s}">${s}</button>`).join('')}</div>`;
   const bolum=ad=>{
   if(ad==='Canlı'&&m.cn){
@@ -1315,7 +1316,6 @@ function detay(m){
     {const x=radarBul(m);/* 22 Ara (Ersoy 'hepsini duzelt'): detay karti da ana radar kartinin esikleriyle - zayif macta (3,5Ü %20 gibi) cikmaz */if(x){const kr=radarKural(x,m),gl=x.p>=(RADAR_POT?40:50)||(x.p25!=null&&x.p25>=70),al=x.p25!=null&&100-x.p25>=60;if(kr||gl||al)h+=`<div class="kart"><div class="baslik">${kr?'⭐ GOL RADARI':gl?'🎯 GOL RADARI':'🧊 GOLSÜZ RADAR (2,5 Alt)'}</div><div class="ikili"><div class="kutu"><span>3,5 Üst</span><b>%${x.p}</b></div><div class="kutu"><span>${al&&!kr&&!gl?'2,5 Alt':'2,5 Üst'}</span><b>${x.p25!=null?'%'+(al&&!kr&&!gl?100-x.p25:x.p25):'–'}</b></div></div>${(()=>{const s=radarSec(x,m);if(!s)return '';let d='';if(SK)d=isaret(s.ok(SK.e+SK.d));else if(canliMi(m)&&m.mds&&m.mds.s){const q=String(m.mds.s).split('-').map(Number);if(q.length===2&&!q.some(isNaN)){const t=q[0]+q[1],ok=s.ok(t);d=s.ad.includes('Alt')?(ok?' <span class="du e">şu an tutuyor</span>':' <span class="du h">tutmadı</span>'):(ok?' <span class="du e">✓ tuttu</span>':'')}}return `<div class="satir" style="margin-top:8px"><span><b>Radar seçimi:</b> ${esc(s.ad)}${d}</span><b>%${s.y}</b></div>`})()}</div>`}}
     try{h+=canliBahisKart(m)}catch(e){}
     try{h+=acilisKart(m)}catch(e){}
-    try{h+=benzerKart(m)}catch(e){}
     if(!m.secim){const GU=gucluSay(B);if(O.length)h+=`<div class="kart"><div class="baslik">ORTAK NOKTALAR</div>${O.map(o=>`<div class="satir"><span>${esc(o.ad)}${isaret(tutar(o.ad,SK))}</span><b>%${gy(m,o.ad,o.y)}</b></div>`).join('')}</div>`;
       if(Kr.length)h+=`<div class="kart"><div class="baslik">UYAN KURALLAR</div>${Kr.map(k=>`<div class="satir"><span>${esc(k.ad)}${isaret(tutar(k.ad,SK))}</span>${k.y!=null?`<b>%${gy(m,k.ad,k.y)}</b>`:''}</div>`).join('')}</div>`;}
   }else if(ad==='Form'){
